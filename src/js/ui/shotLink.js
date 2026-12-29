@@ -1,4 +1,4 @@
-// Treffer per Link („#treffer?…“, z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App): Link übernehmen,
+// Treffer per Link („#treffer?…“, z. B. aus einer Fotoauswertung in einer KI-App): Link übernehmen,
 // eingefügten Text öffnen und der Auftrag für die KI-App (Einstellungen → Funktionen).
 import { PAGES_URL } from '../core/appinfo.js';
 import { isCardLink } from '../core/cards.js';
@@ -69,7 +69,7 @@ export function getAppUrl() {
   return `${PAGES_URL}Schiesstagebuch.html`;
 }
 
-// Einstellungen → Funktionen: Auftrag für das Claude-Projekt bzw. den Gemini-Skill, Link einfügen
+// Einstellungen → Funktionen: Auftrag für die KI, Antwort einfügen
 export function bindShotLinkEvents() {
   const textEl = byId('photoInstructionsText');
   const fillText = () => { textEl.value = buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards, store.scoringProfiles); };
@@ -81,7 +81,7 @@ export function bindShotLinkEvents() {
     fillText();
     try {
       await navigator.clipboard.writeText(textEl.value);
-      showToast('Auftrag kopiert – als Anweisung im Claude-Projekt bzw. Gemini-Skill einfügen');
+      showToast('Auftrag kopiert. Hinterlege ihn in deiner KI-App als feste Anweisung.');
     } catch {
       textEl.classList.remove('hidden');
       textEl.select();
@@ -92,7 +92,7 @@ export function bindShotLinkEvents() {
   const linkInput = byId('inputShotLink');
   const openPasted = () => {
     const hash = extractShotLink(linkInput.value);
-    if (!hash) return showToast('Kein Treffer-Link gefunden – er enthält „#treffer?…“.');
+    if (!hash) return showToast('Kein Treffer-Link gefunden. Kopiere die ganze Antwort der KI und füge sie noch einmal ein.');
     linkInput.value = '';
     importShotLink(hash);
   };

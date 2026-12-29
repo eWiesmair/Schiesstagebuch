@@ -1,0 +1,343 @@
+      <!-- Hilfeseiten der Einstellungen (Nutzer 2026-12-29): Anleitungen (settingsInfo…) und Schnittstellen (api…).
+           Aufbau einer Anleitung: Wofür, Einrichten, Verwenden, Wenn etwas nicht klappt. Aufbau einer Schnittstelle: Zweck, Beispiel, Angaben, Bei Fehlern.
+           data-app-link: ui/help.js setzt die Adresse dieser App davor. Grenzwerte und Beispiele prüft tests/help.test.js. -->
+      <!-- Anleitung: KI-Scheibenfoto -->
+      <section id="settingsInfoKi" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Du fotografierst die Scheibe, eine KI erkennt die Treffer, und das Schießtagebuch trägt sie ein. Du brauchst dafür eine KI-App, die Fotos auswerten kann. Welche, ist dir überlassen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Einmal einrichten</h3>
+          <ol><li>Tippe auf „Auftrag kopieren“.</li><li>Lege in deiner KI-App eine feste Anweisung an. Je nach App heißt das Projekt, Assistent oder Skill.</li><li>Füge den Auftrag dort ein und speichere.</li></ol>
+          <p>Änderst du Scheiben oder Scheibenkarten in den Stammdaten, kopiere den Auftrag neu.</p>
+        </div>
+        <div class="set-card">
+          <h3>Bei jeder Serie</h3>
+          <ol><li>Fotografiere die Scheibe, bevor du sie abklebst.</li><li>Schicke das Foto an die KI. Hilfreich sind Serie, Kaliber und Schusszahl.</li><li>Tippe in der Antwort auf „Im Schießtagebuch übernehmen“.</li><li>Prüfe das Trefferbild. Gelbe Treffer liegen knapp an einer Ringlinie. Du kannst Treffer verschieben, löschen und ergänzen.</li><li>Tippe auf „Übernehmen“. Nach der letzten Serie speicherst du den Eintrag.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Das kannst du dazuschreiben</h3>
+          <dl class="is-text"><dt>„Serie 2, 9 mm“</dt><dd>Runde und Kaliber</dd><dt>„5 Schuss“</dt><dd>Die KI vergleicht die Anzahl</dd><dt>„bis 11“</dt><dd>Der Innenzehner zählt 11</dd><dt>„von gestern“</dt><dd>Foto von einem anderen Tag</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>So gelingt das Foto</h3>
+          <ul><li>Möglichst gerade von vorne</li><li>Der ganze schwarze Spiegel ist im Bild</li><li>Gleichmäßiges Licht, keine Schatten</li><li>Alte Treffer sind sauber abgeklebt</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Wenn etwas nicht klappt</h3>
+          <ul><li><b>Der Link öffnet die App nicht:</b> Kopiere die ganze Antwort und füge sie unter „Antwort einfügen“ ein. Am iPhone ist das der übliche Weg, weil der Link dort Safari öffnet.</li><li><b>Treffer fehlen oder sitzen falsch:</b> Korrigiere sie im Trefferbild oder mache ein neues Foto.</li><li><b>Falscher Eintrag:</b> Mit einer Scheibenkarte im Bild findet die App den richtigen selbst.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Datenschutz</h3>
+          <p>Das Foto schickst du selbst an deinen KI-Anbieter, dafür gelten dessen Bedingungen. Das Schießtagebuch erhält nur die Lage der Treffer.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Ballistik -->
+      <section id="settingsInfoBallistics" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Der Rechner zeigt dir für jede Entfernung, wie weit du den Turm verstellst oder wo du im Absehen anhältst.</p>
+        </div>
+        <div class="set-card">
+          <h3>Einrichten</h3>
+          <ol><li>Schalte die Funktion ein.</li><li>Trage unter Stammdaten → Munition V0, BC und Modell ein. Die Werte stehen auf der Packung oder beim Hersteller.</li><li>Lege unter Stammdaten → Optiken dein Zielfernrohr mit Klickwert und Absehen an.</li><li>Verbinde unter Stammdaten → Kombinationen Waffe, Optik und Munition. Ergänze Visierhöhe und Fleck.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Verwenden</h3>
+          <ol><li>Öffne die Ballistik auf der Startseite und wähle die Kombination.</li><li>Stelle Entfernung, Wind und Wetter ein.</li><li>Lies Höhe und Seite ab, als Klicks oder als Haltepunkt.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Genauer werden</h3>
+          <p>Sitzt die Gruppe am Stand, tippe auf „Treffer bestätigen“ und halte fest, was du wirklich verstellt hast. Mit diesen Messpunkten passt du die Rechnung an deine Waffe an.</p>
+        </div>
+        <div class="set-card">
+          <h3>Wichtig</h3>
+          <p>Die Werte sind berechnet. Prüfe sie immer am Stand, bevor du dich darauf verlässt.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: MantisX -->
+      <section id="settingsInfoMantis" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Übernimmt deine Sessions aus der MantisX-App, mit Score, Zeiten und Fehlerbildern je Durchgang. Bei Training und DryFire kannst du die Werte auch von Hand eintragen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Importieren</h3>
+          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in MantisX den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien wählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Das passiert mit den Daten</h3>
+          <ul><li>Trockentraining wird je Tag und Waffe ein DryFire-Eintrag.</li><li>Scharfes Training kommt zum Training desselben Tages. Gibt es keines, legt die App eines an.</li><li>Bereits importierte Sessions werden übersprungen, auch wenn du den Eintrag geändert oder gelöscht hast.</li><li>Vorhandene Einträge werden nie gelöscht.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Rückgängig machen</h3>
+          <p>Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen, höchstens 30 Tage lang.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Laser Academy -->
+      <section id="settingsInfoLaser" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Übernimmt deine Sessions aus der Mantis Laser Academy, mit Treffern auf den Laser-Scheiben.</p>
+        </div>
+        <div class="set-card">
+          <h3>Importieren</h3>
+          <ol><li>Schalte die Funktion ein.</li><li>Erstelle in der Laser Academy den CSV-Export. Du erhältst zwei Dateien: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</li><li>Tippe auf „CSV-Dateien wählen“ und wähle beide Dateien.</li><li>Prüfe die Vorschau und tippe auf „Importieren“. Tutorials werden übersprungen, außer du nimmst das Häkchen weg.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Gut zu wissen</h3>
+          <ul><li>Sessions werden eigene DryFire-Einträge.</li><li>Die Punkte vergibt die Laser Academy, die App rechnet sie nicht um.</li><li>Hast du mehrere Scheiben aufgestellt, steht im Export nicht immer, welche getroffen wurde. Solche Treffer sind als unklar gekennzeichnet.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Rückgängig machen</h3>
+          <p>Unter Daten &amp; Sicherung → Wiederherstellen kannst du den letzten Import zurücknehmen, höchstens 30 Tage lang.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Garmin IPSC -->
+      <section id="settingsInfoIpsc" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Eine Uhr-App zählt die Schüsse je Stage und übergibt sie als Link. Das Schießtagebuch trägt sie in den IPSC-Eintrag ein.</p>
+        </div>
+        <div class="set-card">
+          <h3>Stand</h3>
+          <p>Die Uhr-App ist in Vorbereitung. Das Schießtagebuch kann den Link schon übernehmen. Eigene Programme können ihn nutzen, der Aufbau steht unter Hilfe → Schnittstelle.</p>
+        </div>
+        <div class="set-card">
+          <h3>Verwenden</h3>
+          <ol><li>Öffne den Link von der Uhr am Handy.</li><li>Prüfe die Schüsse je Stage.</li><li>Wähle den Eintrag vom selben Tag oder lege einen neuen an.</li><li>Speichere den Eintrag.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Wenn etwas nicht klappt</h3>
+          <p>Öffnet der Link die App nicht, kopiere ihn und füge ihn unter „Link einfügen“ ein.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Garmin Ballistik -->
+      <section id="settingsInfoWatchBallistics" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Überträgt deine Kombinationen auf die Uhr. Dort rechnet die Uhr-App ohne Handy.</p>
+        </div>
+        <div class="set-card">
+          <h3>Stand</h3>
+          <p>Die Uhr-App ist in Vorbereitung. Der Text lässt sich schon kopieren, sein Aufbau steht unter Hilfe → Schnittstelle.</p>
+        </div>
+        <div class="set-card">
+          <h3>So wird es funktionieren</h3>
+          <ol><li>Tippe auf „Für Uhr kopieren“. Fehlen bei einer Kombination Angaben, nennt die App sie.</li><li>Öffne in Garmin Connect die Einstellungen der Uhr-App.</li><li>Füge den Text ins Feld „Daten“ ein und speichere.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Wann neu kopieren?</h3>
+          <p>Immer wenn du Waffe, Optik, Munition oder Kombination geändert hast.</p>
+        </div>
+      </section>
+
+      <!-- Anleitung: Scheibenkarten (Stammdaten → Scheibenkarten) -->
+      <section id="settingsInfoCards" class="help-page hidden">
+        <div class="set-card">
+          <h3>Wofür ist das?</h3>
+          <p>Eine Scheibenkarte steht für Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus. Liegt sie neben der Scheibe, landet das Foto im richtigen Eintrag.</p>
+        </div>
+        <div class="set-card">
+          <h3>Anlegen und drucken</h3>
+          <ol><li>Tippe unter Stammdaten → Scheibenkarten auf „Neue Karte“ und wähle die Angaben. Das Kürzel entsteht von selbst.</li><li>Drucke die Karten in Originalgröße, also mit 100&nbsp;%. Auf ein Blatt passen zehn.</li><li>Kopiere den KI-Auftrag neu, damit die KI deine Karten kennt.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Am Stand</h3>
+          <ul><li>Lege die Karte so neben die Scheibe, dass sie keinen Ring verdeckt.</li><li>Fotografiere beides zusammen.</li><li>Ohne Foto: Scanne den QR-Code, die App öffnet den passenden Eintrag.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Gut zu wissen</h3>
+          <ul><li>Passt kein Eintrag von diesem Tag, legt die App einen neuen an.</li><li>Andere Munition ergibt keinen eigenen Eintrag, ein anderes Kaliber schon.</li><li>Bei IPSC und Fallscheiben öffnet der QR-Code den Eintrag. Treffer aus einem Foto gibt es dort nicht.</li><li>Änderst du ein Kürzel in den Stammdaten, musst du die betroffenen Karten neu drucken.</li><li>Den Schlüssel einer Karte kannst du kopieren und in die Notiz eines Termins einfügen.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstellen: Übersicht (Über die App → Schnittstellen) -->
+      <section id="apiOverview" class="help-page hidden">
+        <div class="set-card">
+          <h3>Für eigene Programme</h3>
+          <p>Andere Programme können Daten an das Schießtagebuch übergeben. Sie öffnen dazu einen Link oder liefern einen Text in einem festen Format. Es gibt keinen Server und keine Anmeldung.</p>
+          <p>Alle Angaben stehen im Link hinter dem Zeichen #. Der Browser überträgt diesen Teil nicht ins Internet.</p>
+          <p>Die hier beschriebenen Link- und Textformate darf jeder für eigene Programme verwenden.</p>
+        </div>
+        <div>
+          <h3 class="set-group">Links in die App</h3>
+          <div class="set-list">
+            <button type="button" data-settings-page="api-shot" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Treffer-Link</span><span class="set-sub">Treffer mit Lage übernehmen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" data-settings-page="api-watch" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Uhr-Link</span><span class="set-sub">Schusszahlen je Stage übernehmen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" data-settings-page="api-card" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Karten-Link</span><span class="set-sub">Eintrag mit fertiger Kombination öffnen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3 class="set-group">Texte und Dateien</h3>
+          <div class="set-list">
+            <button type="button" data-settings-page="api-stb1" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Ballistik-Text STB1</span><span class="set-sub">Kombinationen für eine Uhr-App</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" data-settings-page="api-key" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Termin-Schlüssel</span><span class="set-sub">Angaben in Kalendereinträgen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" data-settings-page="api-csv" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">CSV-Dateien</span><span class="set-sub">MantisX und Laser Academy</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="set-card">
+          <h3>Nicht für andere Programme</h3>
+          <p>Der QR-Code unter Cloud-Abgleich → „Weiteres Gerät verbinden“ enthält einen Link mit den Angaben zu deinem eigenen Cloud-Projekt. Er ist nur für deine Geräte gedacht.</p>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Treffer-Link (core/shotLink.js) -->
+      <section id="apiShot" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Öffnet das Trefferbild mit den übergebenen Treffern. Mit „Übernehmen“ kommen sie in den Eintrag, gespeichert wird er danach wie gewohnt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#treffer?v=1&amp;scheibe=praezision&amp;kal=9&amp;serie=2&amp;t=-12.5,30;40,-5;3,-8">…/Schiesstagebuch.html#treffer?v=1&amp;scheibe=praezision&amp;kal=9&amp;serie=2&amp;t=-12.5,30;40,-5;3,-8</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <dl><dt>t</dt><dd><b>Pflicht.</b> Treffer als x,y in mm ab Scheibenmitte, getrennt mit Strichpunkt. x nach rechts, y nach oben, Punkt als Dezimalzeichen. Höchstens 30 Treffer, Werte bis ±400.</dd><dt>v</dt><dd>Version des Formats, derzeit 1.</dd><dt>scheibe</dt><dd>Kennung der Scheibe aus den Stammdaten, zum Beispiel praezision, duell oder lp.</dd><dt>max</dt><dd>Höchstwert der Wertung, zum Beispiel 11.</dd><dt>kal</dt><dd>Geschossdurchmesser in mm, 4 bis 13.</dd><dt>serie</dt><dd>Runde 1 bis 20. Ohne Angabe die nächste freie.</dd><dt>karte</dt><dd>Kürzel einer Scheibenkarte. Bestimmt den Eintrag.</dd><dt>datum</dt><dd>Tag als JJJJ-MM-TT. Ohne Angabe heute.</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ungültige Treffer werden ausgelassen.</li><li>Ohne gültigen Treffer erscheint eine Meldung, es ändert sich nichts.</li><li>Ein ungültiges Datum oder eines in der Zukunft wird durch heute ersetzt, mit Hinweis.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Uhr-Link (core/watchLink.js) -->
+      <section id="apiWatch" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Übergibt die Schusszahlen je Stage an einen IPSC-Eintrag. Die App zeigt sie zuerst an, dann wählst du den Eintrag.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#uhr?v=1&amp;datum=2026-12-29&amp;dauer=42&amp;s=24,12,32,19">…/Schiesstagebuch.html#uhr?v=1&amp;datum=2026-12-29&amp;dauer=42&amp;s=24,12,32,19</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <dl><dt>s</dt><dd><b>Pflicht.</b> Schüsse je Stage in ihrer Reihenfolge, mit Komma getrennt. Ganze Zahlen, höchstens 30 Stages.</dd><dt>v</dt><dd>Version des Formats, derzeit 1.</dd><dt>datum</dt><dd>Tag als JJJJ-MM-TT. Ohne Angabe heute.</dd><dt>dauer</dt><dd>Dauer in ganzen Minuten.</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ist eine Schusszahl unlesbar, wird der ganze Link abgelehnt. Sonst stünden die Schüsse bei der falschen Stage.</li><li>Ein ungültiges Datum oder eines in der Zukunft wird durch heute ersetzt, mit Hinweis.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Karten-Link (core/cards.js) -->
+      <section id="apiCard" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Öffnet den passenden Eintrag von heute oder bereitet einen neuen vor. Dieser Link steckt im QR-Code jeder Scheibenkarte.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#start?karte=DP-9-DS-25-P10">…/Schiesstagebuch.html#start?karte=DP-9-DS-25-P10</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <dl><dt>karte</dt><dd><b>Pflicht.</b> Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus, mit Bindestrich getrennt. Bei IPSC ohne Distanz.</dd><dt>v</dt><dd>Version des Formats, derzeit 1. Darf fehlen.</dd></dl>
+          <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel. Der Link funktioniert auch ohne angelegte Karte, sobald alle Kürzel vergeben sind.</p>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ist das Kürzel unbekannt, erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Ballistik-Text STB1 (core/ballistics/watchExport.js, docs/Garmin-Ballistik-Konzept.md) -->
+      <section id="apiStb1" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Enthält alle Kombinationen, die sich berechnen lassen. Den Text erzeugt Garmin → Ballistik → „Für Uhr kopieren“. Eine Uhr-App kann damit selbst rechnen.</p>
+        </div>
+        <div class="set-card">
+          <h3>Aufbau</h3>
+          <code>STB1;Datum;Anzahl|Kombination 1|Kombination 2</code>
+          <ul><li>Ein senkrechter Strich trennt die Datensätze.</li><li>Ein Strichpunkt trennt die Werte, ein Komma die Listen in einem Wert.</li><li>Punkt als Dezimalzeichen, Datum als JJJJ-MM-TT.</li><li>Ein leerer Wert heißt: keine Angabe.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>24 Werte je Kombination</h3>
+          <dl><dt>0</dt><dd>Name</dd><dt>1</dt><dd>Optik</dd><dt>2</dt><dd>Widerstandsmodell: g1, g7 oder kk</dd><dt>3</dt><dd>BC</dd><dt>4</dt><dd>V0 in m/s</dd><dt>5</dt><dd>Bezugstemperatur der V0 in °C</dd><dt>6</dt><dd>Änderung der V0 in m/s je °C</dd><dt>7</dt><dd>Visierhöhe in mm</dd><dt>8</dt><dd>Fleck in m</dd><dt>9</dt><dd>Temperatur beim Einschießen in °C</dd><dt>10</dt><dd>Luftdruck beim Einschießen in hPa</dd><dt>11</dt><dd>Luftfeuchte beim Einschießen in %</dd><dt>12</dt><dd>Geschossgewicht in grain</dd><dt>13</dt><dd>Geschosslänge in mm, Durchmesser in mm, Drall in Zoll, Richtung r oder l</dd><dt>14</dt><dd>Einheit der Optik: mrad oder moa</dd><dt>15</dt><dd>Klickwert. Leer, wenn nur im Absehen gehalten wird</dd><dt>16</dt><dd>Bildebene: ffp oder sfp</dd><dt>17</dt><dd>Vergrößerung, bei der das Absehen stimmt</dd><dt>18</dt><dd>Vergrößerung von, bis</dd><dt>19</dt><dd>Ausgabe beim Start: t Turm, r Absehen, c kombiniert</dd><dt>20</dt><dd>Mögliche Ausgaben, zum Beispiel trc</dd><dt>21</dt><dd>Haltemarken als Name:mrad</dd><dt>22</dt><dd>Verstellweg über dem Fleck bei Zero-Stop</dd><dt>23</dt><dd>Entfernung: Schritt, von, bis</dd></dl>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Termin-Schlüssel (core/appointmentNote.js) -->
+      <section id="apiKey" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Steht der Schlüssel im Titel oder in der Notiz eines Kalendertermins, ist der Eintrag beim Starten schon ausgefüllt.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code>DP-9-DS-25-P10-3x10</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Bedeutung</h3>
+          <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m. Entfällt bei IPSC</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>Runden und Schüsse je Runde. Darf fehlen</dd></dl>
+          <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel.</p>
+          <p>Weitere Schreibweisen stehen in der Anleitung zu den Terminen.</p>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: CSV-Dateien (core/sensorCsv.js) -->
+      <section id="apiCsv" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Der Import erkennt die Dateien an ihren Spalten. Andere Programme können dieselben Spalten liefern. Trennzeichen ist das Komma, Zeiten sind in UTC, zum Beispiel 2026-11-12 17:48:31 UTC.</p>
+        </div>
+        <div class="set-card">
+          <h3>MantisX: Sessions</h3>
+          <code>ID, Date, Score, Fire Type, Drill Name, Shot Count</code>
+        </div>
+        <div class="set-card">
+          <h3>MantisX: Schüsse</h3>
+          <code>Session ID, Time Stamp, Score</code>
+          <p>Zusätzlich ausgewertet, wenn vorhanden: Problem, Split, Angle, Holster-Total Time, Recovery Time, Recoil Angle, Recoil Width, Muzzle Rise.</p>
+        </div>
+        <div class="set-card">
+          <h3>Laser Academy: Sessions</h3>
+          <code>ID, Targets, Start Time, End Time, Drill Name</code>
+          <p>Zusätzlich ausgewertet, wenn vorhanden: Target Distance Yards.</p>
+        </div>
+        <div class="set-card">
+          <h3>Laser Academy: Schüsse</h3>
+          <code>Session ID, Score, Index, Position X, Position Y, Time</code>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <p>Fehlt eine dieser Spalten, erkennt die App die Datei nicht und meldet es. Es ändert sich nichts.</p>
+        </div>
+      </section>

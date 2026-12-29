@@ -97,7 +97,9 @@ describe('HTML-Gerüst aus src/views/', () => {
     const index = fs.readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
     const views = fs.readdirSync(new URL('../src/views/', import.meta.url)).filter(f => f.endsWith('.html'));
     expect(views.length).toBeGreaterThan(0);
-    for (const view of views) expect(index.split(`<!-- @include views/${view} -->`)).toHaveLength(2);
+    // Auch verschachtelt: help.html steht in backup.html
+    const all = index + views.map(f => fs.readFileSync(new URL(`../src/views/${f}`, import.meta.url), 'utf8')).join('\n');
+    for (const view of views) expect(all.split(`<!-- @include views/${view} -->`), view).toHaveLength(2);
     const template = loadTemplate();
     expect(template).not.toContain('@include');
     for (const id of ['viewHome', 'viewEditor', 'viewMaster', 'pngModal']) expect(template).toContain(`id="${id}"`);

@@ -239,7 +239,7 @@
               </button>
               <button type="button" id="settingsRow-feature-ki" data-settings-page="feature-ki" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">KI-Scheibenfoto</span><span class="set-sub">Auswertung mit Claude oder Gemini</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">KI-Scheibenfoto</span><span class="set-sub">Scheibe fotografieren, Treffer übernehmen</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -283,16 +283,26 @@
         <!-- Ballistik: Schalter (Rechner, Stammdaten Optiken, Laufdaten je Kaliber, Ballistik-Angaben der Munition) -->
         <section id="featureBallistics" class="space-y-4">
           <label class="set-list set-switch">
-            <span class="min-w-0 flex-1"><span class="set-title">Ballistik verwenden</span><span class="set-text">Zeigt den Rechner auf der Startseite und in den Stammdaten Optiken, Laufdaten und Ballistik-Angaben der Munition. Ausschalten blendet nur aus, nichts wird gelöscht.</span></span>
+            <span class="min-w-0 flex-1"><span class="set-title">Ballistik verwenden</span><span class="set-text">Berechnet Haltepunkte und Turmverstellung für deine Waffen. Beim Ausschalten bleiben alle Daten erhalten.</span></span>
             <span class="relative shrink-0">
               <input id="toggleBallistics" type="checkbox" class="sr-only peer" />
               <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
               <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
             </span>
           </label>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-ballistics" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Vom Datenblatt zum Haltepunkt</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
         </section>
 
-        <!-- Termine aus dem Kalender: Link, Holen, Datei wählen, Auftrag für Gemini (ui/appointments.js) -->
+        <!-- Termine aus dem Kalender: Link, Holen, Datei wählen, Auftrag für die KI (ui/appointments.js) -->
         <section id="featureAppointments" class="space-y-4">
           <label class="set-list set-switch">
             <span class="min-w-0 flex-1"><span class="set-title">Termine anzeigen</span><span class="set-text">Nächster Termin und nächster Bewerb auf der Startseite.</span></span>
@@ -309,8 +319,8 @@
               <div class="space-y-1">
                 <label for="inputCalendarUrl" class="field-label">Kalender-Link (ICS)</label>
                 <input id="inputCalendarUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://outlook.live.com/…/calendar.ics" aria-describedby="calendarUrlHint" class="field-input bg-tactical-950" />
-                <span id="calendarUrlError" class="hidden block text-xs font-semibold text-red-300" role="alert">Bitte den ganzen ICS-Link einfügen (beginnt mit https://).</span>
-                <span id="calendarUrlHint" class="field-hint">Wer den Link kennt, sieht den ganzen Kalender.</span>
+                <span id="calendarUrlError" class="hidden block text-xs font-semibold text-red-300" role="alert">Füge den vollständigen ICS-Link ein, er beginnt mit https://.</span>
+                <span id="calendarUrlHint" class="field-hint">Gib den Link nicht weiter: Wer ihn kennt, sieht deinen ganzen Kalender.</span>
               </div>
               <div class="flex flex-wrap gap-2"><button id="btnFetchAppointments" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/></svg><span>Termine holen</span></button></div>
               <p id="calendarStatus" class="set-text"></p>
@@ -327,14 +337,14 @@
             </div>
           </div>
           <div>
-            <h3 class="set-group">Gemini</h3>
+            <h3 class="set-group">KI</h3>
             <div class="set-card">
-              <div><span class="set-title">Auftrag für Gemini</span><p class="set-text">Damit Gemini Termine gleich richtig in den Kalender schreibt.</p></div>
+              <div><span class="set-title">Auftrag für die KI</span><p class="set-text">Damit trägt deine KI Termine in der Schreibweise ein, die das Schießtagebuch versteht.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCopyCalendarInstructions" type="button" class="btn-grey">Auftrag kopieren</button>
                 <button id="btnShowCalendarInstructions" type="button" class="btn-grey">Anzeigen</button>
               </div>
-              <textarea id="calendarInstructionsText" readonly rows="10" aria-label="Auftrag für Gemini" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+              <textarea id="calendarInstructionsText" readonly rows="10" aria-label="Auftrag für die KI" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
             </div>
           </div>
           </div>
@@ -346,28 +356,33 @@
                 <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Schreibweise der Termine</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
+              <button type="button" data-settings-page="api-key" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Termin-Schlüssels</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- Fotoauswertung über ein Claude-Projekt / Gemini-Skill: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
+        <!-- Fotoauswertung mit einer KI-App: Antwort enthält einen Treffer-Link (#treffer?…); immer verfügbar (kein Schalter) -->
         <section id="featureKi" class="space-y-4">
           <div>
             <h3 class="set-group">Einrichten</h3>
             <div class="set-card">
-              <div><span class="set-title">Auftrag für Claude oder Gemini</span><p class="set-text">Einmal hinterlegen. Danach das Foto jeder Serie schicken und den Link in der Antwort antippen.</p></div>
+              <div><span class="set-title">Auftrag für die KI</span><p class="set-text">Er erklärt der KI deine Scheiben und die Form der Antwort. Du hinterlegst ihn einmal, danach genügt pro Serie ein Foto.</p></div>
               <div class="flex flex-wrap gap-2">
                 <button id="btnCopyPhotoInstructions" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Auftrag kopieren</span></button>
                 <button id="btnShowPhotoInstructions" type="button" class="btn-grey">Anzeigen</button>
               </div>
-              <textarea id="photoInstructionsText" readonly rows="10" aria-label="Auftrag für Claude oder Gemini" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+              <textarea id="photoInstructionsText" readonly rows="10" aria-label="Auftrag für die KI" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
             </div>
           </div>
           <div>
-            <h3 class="set-group">Link einfügen</h3>
+            <h3 class="set-group">Antwort einfügen</h3>
             <div class="set-card">
-              <label for="inputShotLink" class="set-text block">Lässt er sich nicht antippen? Antwort oder Link hier einfügen:</label>
-              <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="…#treffer?v=1&amp;t=…" class="field-input bg-tactical-950">
+              <label for="inputShotLink" class="set-text block">Öffnet der Link die App nicht, kopiere die ganze Antwort der KI und füge sie hier ein.</label>
+              <input id="inputShotLink" type="text" inputmode="url" autocomplete="off" placeholder="Antwort oder Link" class="field-input bg-tactical-950">
               <div class="flex flex-wrap gap-2"><button id="btnOpenShotLink" type="button" class="btn-grey">Übernehmen</button></div>
             </div>
           </div>
@@ -376,7 +391,12 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-ki" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und Foto auswerten</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und Treffer übernehmen</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-shot" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Treffer-Links</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -386,7 +406,7 @@
         <!-- MantisX: Schalter + CSV-Import (Import nur bei freigeschaltetem MantisX) -->
         <section id="featureMantis" class="space-y-4">
           <label class="set-list set-switch">
-            <span class="min-w-0 flex-1"><span class="set-title">MantisX verwenden</span><span class="set-text">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ und hier den CSV-Import.</span></span>
+            <span class="min-w-0 flex-1"><span class="set-title">MantisX verwenden</span><span class="set-text">Übernimmt Score, Zeiten und Fehlerbilder in Training und DryFire. Beim Ausschalten bleiben alle Daten erhalten.</span></span>
             <span class="relative shrink-0">
               <input id="toggleMantis" type="checkbox" class="sr-only peer" />
               <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
@@ -396,7 +416,7 @@
           <div id="mantisImportCard" class="hidden">
             <h3 class="set-group">Importieren</h3>
             <div class="set-card">
-              <div><span class="set-title">CSV-Export</span><p class="set-text">Beide Dateien aus MantisX wählen: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
+              <div><span class="set-title">CSV-Export</span><p class="set-text">Wähle beide Dateien aus MantisX: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
               <div class="flex flex-wrap gap-2">
                 <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputMantisCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
               </div>
@@ -417,7 +437,12 @@
             <div class="set-list">
               <button type="button" data-settings-page="info-mantis" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
-                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">So kommen die Daten aus MantisX</span></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Sensor-Daten importieren</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-csv" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Spalten der CSV-Dateien</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>
@@ -427,7 +452,7 @@
         <!-- Mantis Laser Academy: Schalter + CSV-Import (Import nur bei freigeschalteter Laser Academy) -->
         <section id="featureLaser" class="space-y-4">
           <label class="set-list set-switch">
-            <span class="min-w-0 flex-1"><span class="set-title">Laser Academy verwenden</span><span class="set-text">Zeigt hier den CSV-Import. Sessions werden eigene DryFire-Einträge mit Laser-Treffern.</span></span>
+            <span class="min-w-0 flex-1"><span class="set-title">Laser Academy verwenden</span><span class="set-text">Übernimmt Laser-Sessions als DryFire-Einträge mit Treffern. Beim Ausschalten bleiben alle Daten erhalten.</span></span>
             <span class="relative shrink-0">
               <input id="toggleLaser" type="checkbox" class="sr-only peer" />
               <span class="block w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-300 transition-colors"></span>
@@ -437,7 +462,7 @@
           <div id="laserImportCard" class="hidden">
             <h3 class="set-group">Importieren</h3>
             <div class="set-card">
-              <div><span class="set-title">CSV-Export</span><p class="set-text">Beide Dateien aus der Laser Academy wählen: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
+              <div><span class="set-title">CSV-Export</span><p class="set-text">Wähle beide Dateien aus der Laser Academy: <b class="whitespace-nowrap">…-sessions.csv</b> und <b class="whitespace-nowrap">…-shots.csv</b>.</p></div>
               <div class="flex flex-wrap gap-2">
                 <label class="btn-gold cursor-pointer"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span>CSV-Dateien wählen</span><input id="inputLaserCsv" type="file" accept=".csv,text/csv,text/comma-separated-values" multiple class="hidden" /></label>
               </div>
@@ -456,6 +481,21 @@
               </div>
             </div>
           </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-laser" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Laser-Sessions importieren</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-csv" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Spalten der CSV-Dateien</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
         </section>
 
         <!-- Garmin → IPSC: Schusszähler, Link mit den Schüssen je Stage (#uhr?…, ui/watchLink.js); Beispiel nur mit Demo-Daten (Nutzer 2026-12-29) -->
@@ -463,16 +503,31 @@
           <div>
             <h3 class="set-group">Verwenden</h3>
             <div class="set-card">
-              <div><span class="set-title">Schüsse von der Uhr</span><p class="set-text">Ein Link von der Uhr füllt die Stages bzw. Durchgänge eines IPSC-Eintrags mit Schusszahlen. Die App für die Garmin-Uhr gibt es noch nicht.<span id="watchExampleHint" class="hidden"> Das Beispiel zeigt den Ablauf.</span></p></div>
+              <div><span class="set-title">Schüsse von der Uhr</span><p class="set-text">Übernimmt die Schusszahlen je Stage in einen IPSC-Eintrag. Die zugehörige Uhr-App ist in Vorbereitung.<span id="watchExampleHint" class="hidden"> Das Beispiel zeigt den Ablauf.</span></p></div>
               <button id="btnWatchExample" type="button" class="btn-grey hidden">Beispiel ansehen</button>
             </div>
           </div>
           <div>
             <h3 class="set-group">Link einfügen</h3>
             <div class="set-card">
-              <label for="inputWatchLink" class="set-text block">Lässt er sich nicht antippen? Link hier einfügen:</label>
-              <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="…#uhr?v=1&amp;s=…" class="field-input bg-tactical-950">
+              <label for="inputWatchLink" class="set-text block">Öffnet der Link die App nicht, kopiere ihn und füge ihn hier ein.</label>
+              <input id="inputWatchLink" type="text" inputmode="url" autocomplete="off" placeholder="Link von der Uhr" class="field-input bg-tactical-950">
               <div class="flex flex-wrap gap-2"><button id="btnOpenWatchLink" type="button" class="btn-grey">Übernehmen</button></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-ipsc" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Schusszahlen von der Uhr</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-watch" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Uhr-Links</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
         </section>
@@ -482,13 +537,28 @@
           <div>
             <h3 class="set-group">Verwenden</h3>
             <div class="set-card">
-              <div><span class="set-title">Kombinationen kopieren</span><p class="set-text">Alle Kombinationen für die Uhr-App „Ballistik“ kopieren und in Garmin Connect bei den Einstellungen der App ins Feld „Daten“ einfügen. Nur nötig, wenn sich etwas ändert.</p></div>
+              <div><span class="set-title">Kombinationen kopieren</span><p class="set-text">Überträgt deine Kombinationen auf die Uhr. Die zugehörige Uhr-App ist in Vorbereitung.</p></div>
               <div class="flex flex-wrap gap-2"><button id="btnBalWatchCopy" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Für Uhr kopieren</span></button></div>
               <div id="balWatchResult" class="hidden pt-3 border-t border-white/10 text-xs text-slate-300 space-y-0.5" role="status">
                 <span id="balWatchTitle" class="block font-semibold text-slate-100"></span>
                 <span id="balWatchNames" class="block"></span>
                 <span id="balWatchSkipped" class="block text-amber-300"></span>
               </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-watch-ballistics" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Kombinationen auf die Uhr</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-stb1" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Ballistik-Texts</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
         </section>
@@ -1032,6 +1102,13 @@
                 </div>
               </div>
             </section>
+            <div class="set-list">
+              <button type="button" data-settings-page="api" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstellen</span><span class="set-sub">Link- und Textformate für eigene Programme</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
             <!-- Rechtliches: gleicher Wortlaut wie LICENSE und README (Urheberrecht); Zeilen der Bestandteile = THIRD_PARTY in scripts/licenses.mjs -->
             <section id="aboutLegalCard" class="rounded-xl bg-tactical-950 border border-white/10">
               <h3>
@@ -1043,6 +1120,7 @@
               <div id="aboutLegalCardBody" class="master-body hidden px-3 pb-3 space-y-3">
                 <p class="text-xs text-slate-300 leading-relaxed">© 2026 eWiesmair. Alle Rechte vorbehalten.</p>
                 <p class="text-xs text-slate-300 leading-relaxed">Die App darfst du privat kostenlos nutzen, auch als gespeicherte Datei. Code und Gestaltung kopieren, ändern oder weiterverbreiten nur mit schriftlicher Zustimmung. Was du in der App erfasst oder erzeugst, gehört dir.</p>
+                <p class="text-xs text-slate-300 leading-relaxed">Die unter „Schnittstellen“ beschriebenen Link- und Textformate darf jeder für eigene Programme verwenden.</p>
                 <p class="text-xs text-slate-300 leading-relaxed">Alle Angaben ohne Gewähr, Nutzung auf eigene Verantwortung. Ballistik-Werte immer am Stand prüfen.</p>
                 <div class="text-xs">
                   <div class="flex items-start justify-between gap-3 py-1.5 border-b border-white/5 last:border-b-0">
@@ -1087,6 +1165,7 @@
                     <span class="font-semibold text-slate-100 text-right">dein Kalender-Link</span>
                   </div>
                 </div>
+                <p class="text-xs text-slate-300 leading-relaxed">KI-Scheibenfoto: Du schickst das Foto selbst an deinen KI-Anbieter. Die App sendet dabei nichts.</p>
                 <p class="text-[11px] text-slate-400">Cloud-Abgleich, GitHub und Termine nur, wenn du sie einrichtest. Der Herausgeber der App erhält keine deiner Daten.</p>
               </div>
             </section>
@@ -1137,16 +1216,6 @@
             </section>
           </div>
         </div>
-      </section>
-
-      <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): reiner Text, ohne Aufklappen -->
-      <section id="settingsInfoMantis" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3 max-w-3xl">
-        <p class="text-sm text-slate-200 leading-relaxed">Zeigt bei Training und DryFire das Häkchen „MantisX-Daten“ (Score &amp; Zeit je Durchgang). Einträge mit MantisX-Daten zeigen sie immer. Mit Cloud-Abgleich gilt die Einstellung auf allen Geräten.</p>
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 pt-1">Export importieren (CSV)</h3>
-        <p class="text-sm text-slate-300 leading-relaxed">Beide Dateien aus dem MantisX-Export wählen: <b>…-sessions.csv</b> und <b>…-shots.csv</b>. Je Tag und Waffe
-                ein DryFire-Eintrag; Sessions „live fire“ kommen zum Training des Tages (sonst neues Training).
-                Je Session ein Durchgang mit Ø Score aus den Einzelschüssen, Ziehzeit (beste und Ø) bzw. Dauer und Fehlerbildern.
-                Schon importierte Sessions werden übersprungen – auch wenn du den Eintrag danach geändert, einen Durchgang entfernt oder den Eintrag gelöscht hast. Nichts wird gelöscht.</p>
       </section>
 
       <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): Schreibweise der Termine (core/appointments.js, core/appointmentNote.js) -->
@@ -1200,7 +1269,7 @@
         <div class="pt-5 border-t border-white/10 space-y-3">
           <h3 class="text-base font-bold text-white">Woher kommt der Kalender-Link?</h3>
           <ol class="list-decimal pl-5 space-y-1 text-sm text-slate-300 leading-relaxed">
-            <li>Outlook im Browser öffnen, dann <b>Einstellungen → Kalender</b></li>
+            <li>Zum Beispiel in Outlook: im Browser öffnen, dann <b>Einstellungen → Kalender</b></li>
             <li><b>Freigegebene Kalender → Kalender veröffentlichen</b></li>
             <li>Den <b>ICS-Link</b> kopieren und in der App einfügen</li>
           </ol>
@@ -1208,13 +1277,5 @@
         </div>
       </section>
 
-      <!-- Info-Unterseite (Zeile „Anleitung“ der Funktion): reiner Text, ohne Aufklappen -->
-      <section id="settingsInfoKi" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3 max-w-3xl">
-        <p class="text-sm text-slate-300 leading-relaxed">Einmalig in der Claude-App ein <b>Projekt</b> bzw. in der Gemini-App einen <b>Skill</b> anlegen und diesen Auftrag als Anweisung einfügen.
-                Danach das Foto jeder Serie (vor dem Abkleben) dorthin schicken, z.&nbsp;B. mit „Serie 2, 9 mm“ –
-                die Antwort endet mit dem Link „Im Schießtagebuch übernehmen“. Antippen öffnet das Trefferbild zum Prüfen.
-                Funktioniert mit Präzisions-, Schnellfeuer- (Duell) und Luftpistolenscheibe (1–11 + X); die KI erkennt die Scheibe am Foto. Wertung („1–10 + X“/„1–11“ bzw. „1–11 + X“/„1–12“) kommt aus dem Eintrag (Setup) oder aus der Nachricht, z. B. „Serie 2, bis 11“.</p>
-        <p class="text-sm text-slate-300 leading-relaxed">Mit einer <b>Scheibenkarte</b> (Stammdaten → Scheibenkarten, Druckbogen als PNG) neben der Scheibe findet die App den richtigen Eintrag selbst: gleicher Tag, Stand, Waffe, Kaliber, Distanz und Wertung – sonst legt sie einen neuen an. Nach dem Anlegen oder Ändern einer Karte den Auftrag neu kopieren. Foto von einem anderen Tag? „von gestern“ dazuschreiben.</p>
-        <p class="text-[11px] text-slate-400">Auftrag kopieren, Anzeigen und das Einfügefeld für den Link stehen unter Einstellungen → Funktionen → KI-Scheibenfoto.</p>
-      </section>
+<!-- @include views/help.html -->
     </main>

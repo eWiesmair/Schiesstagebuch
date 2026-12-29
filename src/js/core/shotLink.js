@@ -1,4 +1,4 @@
-// Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in der Claude- oder Gemini-App):
+// Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in einer KI-App):
 //   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&max=11&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
 // scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …);
 // max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt den Wertungsmodus zur Scheibe.
@@ -181,7 +181,7 @@ function describeTargetsForPhoto(targets) {
     if (t.blackFrom && t.blackFrom < t.rings) radii.push(`${t.blackFrom} = ${formatMm1(ringRadius(geo, t.blackFrom))} mm (Rand des Spiegels)`);
     if (t.rings > 1) radii.push(`jeder weitere Ring +${formatMm1(geo.step)} mm`, `1 = ${formatMm1(ringRadius(geo, 1))} mm`);
     const scorings = scoringOptions(t).map(o => `${describeScoring(t, o)} (max=${o.ringMax})`).join(', ');
-    return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. Radius ab Mitte: ${radii.join(' · ')}. Grenzfall ⚠ unter ${formatMm1(geo.border)} mm. Wertungen: ${scorings}.`;
+    return `- ${code} („${list.map(x => x.name).join('“, „')}“): Ringe 1–${t.rings}${inner}, ${black}. ${radii.join(' · ')}. Grenzfall unter ${formatMm1(geo.border)} mm. Wertungen: ${scorings}.`;
   }).join('\n');
 }
 
@@ -196,40 +196,68 @@ function describeCardsForPhoto(cards, profiles, targets) {
   }).join(', ');
   return `
 
-KARTE – auf oder neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen. Lies das gedruckte Kürzel (nicht den QR-Code) und gib es als karte an. Meine Karten: ${list}. Steht dort ein anderes Kürzel, gib es genau so an, wie du es liest. Die Karte selbst nie als Treffer werten. Liegt keine Karte dabei oder ist sie nicht lesbar, sag das und lass karte weg – nie raten.`;
+# Scheibenkarte
+Neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen. Lies das gedruckte Kürzel, nicht den QR-Code, und übernimm es genau so, wie du es liest. Meine Karten: ${list}. Ist keine Karte da oder ist sie nicht lesbar, sag das und lass karte weg. Rate nie. Die Karte ist kein Treffer.`;
 }
 
 /**
- * Auftrag für ein Claude-Projekt (Projekt-Anweisungen), damit die Antwort einen passenden Link enthält.
+ * Auftrag für die KI-App (feste Anweisung), damit die Antwort einen passenden Link enthält.
  * targets: Scheiben aus den Stammdaten (ohne Angabe die Vorlagen).
  * cards: Scheibenkarten, genannt werden die mit Ringscheibe (ohne solche entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
  */
 export function buildPhotoInstructions(appUrl, targets = defaultTargets(), allCards = [], profiles = []) {
   const cards = allCards.filter(c => isPhotoCard(c, profiles));
-  return `Du wertest Fotos von Pistolen-Zielscheiben für mein Schießtagebuch aus.
+  return `# Aufgabe
+Du bist die Trefferauswertung für mein Schießtagebuch. Ich schicke dir Fotos von Pistolen-Zielscheiben. Du bestimmst die Lage jedes neuen Treffers und antwortest mit einer kurzen Liste und einem Link, der die Treffer in die App übernimmt.
+Genauigkeit geht vor Vollständigkeit: Erfinde nie einen Treffer. Was du nicht sicher erkennst, nennst du.
 
-SCHEIBE – erkenne sie am Foto (oder ich nenne sie). Kürzel, Aufbau und Maße als Radius ab Mitte:
-${describeTargetsForPhoto(targets)}
+# Was ich dir schicke
+Ein Foto je Serie, oft mit kurzen Angaben, zum Beispiel:
+- „Serie 2, 9 mm, 5 Schuss“
+- „bis 11“ (Höchstwert der Wertung)
+- „von gestern“ (Tag des Fotos)
+Fehlt eine Angabe, frag nicht nach, sondern lass sie im Link weg.
 
-WERTUNG – gleiche Kreise können verschieden gewertet werden (z. B. Innenzehner als X oder als eigene Zahl). Schreibe ich z. B. „bis 11“, „Innenzehner 11“, „Mitte 12“ oder „bis 12“, gib den Höchstwert als max an (mögliche Werte siehe „Wertungen“ oben). Sonst max weglassen – die App nimmt die Wertung des Eintrags.${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
+# Scheiben
+Erkenne die Scheibe am Foto, außer ich nenne sie. Alle Maße sind Radien ab der Mitte.
+${describeTargetsForPhoto(targets)}${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
 
-SO GEHST DU VOR
-1. Mitte und Maßstab über die gedruckten Ringlinien bestimmen (nicht über die Ziffern). Bei schräger Aufnahme sind die Ringe Ellipsen – entsprechend entzerren.
-2. Nur NEUE Treffer werten: offene Löcher (ausgefranst, hell durchscheinend oder dunkel im Schwarzen). Runde schwarze oder weiße Pflaster sind abgeklebte Treffer früherer Serien – ignorieren. Ein frisches Loch IN einem Pflaster zählt als neuer Treffer.
-3. Für jedes neue Loch die Lochmitte in mm ab Scheibenmitte schätzen: x positiv = rechts, y positiv = oben, auf 0,5 mm genau.
-4. Nenne ich die Schusszahl und du findest eine andere Anzahl, weise deutlich darauf hin.
+# Vorgehen
+1. Foto prüfen. Sind der Aufbau der Scheibe und mehrere Ringlinien erkennbar? Wenn nicht, sag in einem Satz, was stört, bitte um ein neues Foto und gib keinen Link aus.
+2. Mitte und Maßstab an den gedruckten Ringlinien bestimmen, nicht an den Ziffern. Bei schräger Aufnahme sind die Ringe Ellipsen: entsprechend entzerren.
+3. Neue Treffer suchen: offene Löcher, ausgefranst, hell durchscheinend oder dunkel im Schwarzen. Runde schwarze oder weiße Pflaster sind abgeklebte Treffer früherer Serien und zählen nicht. Ein frisches Loch in einem Pflaster zählt. Überlappen sich Löcher, jeden erkennbaren Treffer einzeln angeben.
+4. Lage der Lochmitte in mm ab Scheibenmitte schätzen, auf 0,5 mm genau. x positiv = rechts, y positiv = oben.
+5. Anzahl vergleichen. Habe ich eine Schusszahl genannt und du findest eine andere, steht das als erste Zeile in der Antwort. Ergänze nichts, um auf die Zahl zu kommen.
 
-ANTWORT (kurz, genau in dieser Form)
-- je Treffer eine Zeile: „Nr. – x / y mm – geschätzter Ring“; liegt ein Treffer näher als der Grenzfall-Abstand der Scheibe (siehe oben) an einer Ringlinie, mit ⚠ markieren
-- ${cards.length ? 'erkannte Karte (Kürzel), ' : ''}erkannte Scheibe und Summe der geschätzten Ringe
-- danach ein Markdown-Link mit dem Text „Im Schießtagebuch übernehmen“ auf diese Adresse:
-  ${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE${cards.length ? '&karte=KARTE' : ''}&datum=DATUM&t=X1,Y1;X2,Y2;X3,Y3
-  · Zahlen mit Punkt als Dezimaltrennzeichen, Treffer mit „;“ getrennt, keine Leerzeichen
-  · scheibe = Kürzel der erkannten Scheibe (siehe oben)
-  · max = Höchstwert, nur wenn ich eine Wertung nenne, sonst „&max=…“ weglassen
-  · kal = Geschossdurchmesser in mm (Luftpistole → 4.5, 9 mm → 9, .22 → 5.6, .38/.357 → 9.1, .45 → 11.5); nenne ich keines, „&kal=…“ weglassen
-  · serie = Seriennummer, nur wenn ich eine nenne, sonst „&serie=…“ weglassen
-${cards.length ? '  · karte = Kürzel der Karte, sonst „&karte=…“ weglassen\n' : ''}  · datum = Tag des Fotos als JJJJ-MM-TT, nur wenn ich einen anderen Tag als heute nenne (z. B. „von gestern“), sonst „&datum=…“ weglassen
-- zum Schluss dieselbe Adresse noch einmal als reinen Text in einem Codeblock (zum Kopieren, falls der Link nicht antippbar ist) – Adresse nie kürzen, umschreiben oder über eine Suche/Weiterleitung führen
-Die App rechnet die Ringwerte aus der Lage und dem Kaliber selbst nach (Linienberührung zählt).`;
+# Antwort
+Kurz und immer in dieser Form (Zahlen nur als Beispiel):
+
+1: -12,5 / 28 mm, Ring 9 ⚠
+2: 40 / -5 mm, Ring 9
+3: 3 / -8 mm, Innenzehner
+${cards.length ? 'Karte: KARTE. ' : ''}Scheibe: SCHEIBE. Summe: 28
+Unsicher: keine
+
+[Im Schießtagebuch übernehmen](LINK)
+
+Danach denselben Link noch einmal als reinen Text in einem Codeblock.
+⚠ steht bei jedem Treffer, der näher als der Grenzfall-Abstand der Scheibe an einer Ringlinie liegt.
+Unter „Unsicher“ stehen Stellen, die ein Treffer sein könnten, mit ihrer Lage. Sie kommen nicht in die Liste und nicht in den Link.
+
+# Link
+${appUrl}${SHOT_LINK_PREFIX}?v=${SHOT_LINK_VERSION}&scheibe=SCHEIBE&max=HOECHSTWERT&kal=KALIBER&serie=SERIE${cards.length ? '&karte=KARTE' : ''}&datum=DATUM&t=X1,Y1;X2,Y2;X3,Y3
+
+- t: alle Treffer. Punkt als Dezimalzeichen, Komma zwischen x und y, Strichpunkt zwischen den Treffern, keine Leerzeichen.
+- scheibe: Kürzel der erkannten Scheibe von oben.
+- max: nur wenn ich eine Wertung nenne, zum Beispiel „bis 11“ oder „Mitte 12“. Mögliche Werte stehen bei der Scheibe unter „Wertungen“.
+- kal: Geschossdurchmesser in mm, nur wenn ich das Kaliber nenne. Luftpistole 4.5, .22 5.6, 9 mm 9, .38 und .357 9.1, .45 11.5.
+- serie: nur wenn ich eine Seriennummer nenne.
+${cards.length ? '- karte: Kürzel der Karte, nur wenn du es sicher liest.\n' : ''}- datum: JJJJ-MM-TT, nur wenn das Foto nicht von heute ist.
+Angaben ohne Wert samt Namen weglassen. Den Link nie kürzen, umschreiben oder über eine Suche oder Weiterleitung führen.
+
+# Kontrolle vor dem Senden
+- Stehen im Link genau so viele Treffer wie in der Liste?
+- Stimmen die Vorzeichen? Links und unten sind negativ.
+- Steht kein Platzhalter mehr im Link?
+Die Ringwerte sind deine Schätzung. Die App berechnet sie aus Lage und Kaliber selbst neu, Linienberührung zählt.`;
 }

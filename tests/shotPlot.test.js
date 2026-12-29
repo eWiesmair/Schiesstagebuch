@@ -232,12 +232,14 @@ describe('Treffer-Link', () => {
     expect(r.shots).toHaveLength(30);
     expect(r.dropped).toBe(5);
   });
-  it('Auftrag (Claude-Projekt / Gemini-Skill) enthält App-Adresse, Link-Format und Codeblock-Rückfall', () => {
+  it('Auftrag für die KI enthält App-Adresse, Link-Format, Codeblock-Rückfall und die Regeln gegen erfundene Treffer', () => {
     const text = buildPhotoInstructions(base);
     expect(text).toContain(`${base}#treffer?v=1&scheibe=SCHEIBE&max=HOECHSTWERT`);
     expect(text).toContain('Pflaster');
     expect(text).toContain('y positiv = oben');
     expect(text).toContain('Codeblock');
+    ['Erfinde nie einen Treffer', 'bitte um ein neues Foto', 'genau so viele Treffer wie in der Liste'].forEach(t => expect(text).toContain(t));
+    expect(text).not.toMatch(/undefined|null|NaN/);
   });
   it('Karte und Datum (optional); ohne beide bleibt das Ergebnis unverändert', () => {
     const link = buildShotLink(base, { shots: [{ x: 1, y: 2 }], card: 'g17-25', date: '2026-12-22' });
@@ -258,7 +260,7 @@ describe('Treffer-Link', () => {
     const text = buildPhotoInstructions(base, undefined, cards, [{ id: 'p', mode: 'rings', targetId: 'tg_duel', innerScoring: 'x' }]);
     expect(text).toContain('Meine Karten: K1 (scheibe=duell).');
     expect(text).toContain('&serie=SERIE&karte=KARTE&datum=DATUM&t=');
-    expect(text).toContain('· karte = Kürzel der Karte');
+    expect(text).toContain('- karte: Kürzel der Karte');
   });
   it('Auftrag beschreibt die Scheiben aus den Stammdaten (je Kürzel mit Radien und Wertungen)', () => {
     const text = buildPhotoInstructions(base);
@@ -266,7 +268,7 @@ describe('Treffer-Link', () => {
     expect(text).toContain('Innenzehner 12,5 mm · 10 = 25 mm · 7 = 100 mm (Rand des Spiegels)');
     expect(text).toContain('Wertungen: 1–11 + X (max=11), 1–12 (max=12)');
     const own = buildPhotoInstructions(base, [sanitizeTarget({ name: 'Meine 25', code: 'meine', rings: 10, topDiameter: 40, ringWidth: 20, innerDiameter: 0, blackFrom: 0 })]);
-    expect(own).toContain('- meine („Meine 25“): Ringe 1–10, ohne schwarzen Spiegel. Radius ab Mitte: 10 = 20 mm · jeder weitere Ring +20 mm · 1 = 200 mm');
+    expect(own).toContain('- meine („Meine 25“): Ringe 1–10, ohne schwarzen Spiegel. 10 = 20 mm · jeder weitere Ring +20 mm · 1 = 200 mm');
     expect(own).not.toContain('praezision');
   });
 });

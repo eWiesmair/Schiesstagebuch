@@ -51,10 +51,26 @@ const SETTINGS_PAGES = {
   file: { section: 'backupJson', title: 'Datei', parent: 'data', render: [renderBackupStatus] },
   share: { section: 'settingsShare', title: 'Weitergeben und laden', parent: 'data', render: [renderShareSelection, renderDemoImport] },
   about: { section: 'aboutCard', title: 'Über die App', render: [renderAboutCard] },
+  // Hilfe (src/views/help.html): Anleitungen und Schnittstellen. anywhere: von mehreren Stellen erreichbar, „Zurück“ führt dorthin, woher man kam
+  'info-ballistics': { section: 'settingsInfoBallistics', title: 'Anleitung: Ballistik', parent: 'feature-ballistics', render: [] },
   'info-mantis': { section: 'settingsInfoMantis', title: 'Anleitung: MantisX', parent: 'feature-mantis', render: [] },
+  'info-laser': { section: 'settingsInfoLaser', title: 'Anleitung: Laser Academy', parent: 'feature-laser', render: [] },
+  'info-ipsc': { section: 'settingsInfoIpsc', title: 'Anleitung: Garmin IPSC', parent: 'garmin-ipsc', render: [] },
+  'info-watch-ballistics': { section: 'settingsInfoWatchBallistics', title: 'Anleitung: Garmin Ballistik', parent: 'garmin-ballistics', render: [] },
+  'info-cards': { section: 'settingsInfoCards', title: 'Anleitung: Scheibenkarten', anywhere: true, render: [] },
   'info-appointments': { section: 'settingsInfoAppointments', title: 'Anleitung: Termine', parent: 'feature-appointments', render: [] },
-  'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Scheibenfoto', parent: 'feature-ki', render: [] }
+  'info-ki': { section: 'settingsInfoKi', title: 'Anleitung: KI-Scheibenfoto', parent: 'feature-ki', render: [] },
+  api: { section: 'apiOverview', title: 'Schnittstellen', parent: 'about', render: [] },
+  'api-shot': { section: 'apiShot', title: 'Treffer-Link', parent: 'api', anywhere: true, render: [] },
+  'api-watch': { section: 'apiWatch', title: 'Uhr-Link', parent: 'api', anywhere: true, render: [] },
+  'api-card': { section: 'apiCard', title: 'Karten-Link', parent: 'api', anywhere: true, render: [] },
+  'api-stb1': { section: 'apiStb1', title: 'Ballistik-Text STB1', parent: 'api', anywhere: true, render: [] },
+  'api-key': { section: 'apiKey', title: 'Termin-Schlüssel', parent: 'api', anywhere: true, render: [] },
+  'api-csv': { section: 'apiCsv', title: 'CSV-Dateien', parent: 'api', anywhere: true, render: [] }
 };
+
+// Seiten mit anywhere: Ansicht, von der aus sie zuletzt geöffnet wurden (Name für switchView)
+const cameFrom = new Map();
 
 // Übersicht: Kurzinfos (Pillen) der Zeilen Daten & Sicherung, Über die App (setSectionSummary)
 const HUB_RENDER = [renderDataStatus, renderAboutCard];
@@ -67,6 +83,7 @@ export function renderBackupView() {
 
 // Ziel des Zurück-Knopfs einer Unterseite (Name für switchView)
 export function settingsBackTarget(page = store.settingsPage) {
+  if (cameFrom.has(page)) return cameFrom.get(page);
   const parent = SETTINGS_PAGES[page]?.parent;
   return parent ? `backup:${parent}` : 'backup';
 }
@@ -84,6 +101,12 @@ export function applySettingsPage(page) {
   current?.opened?.();
 }
 
+function openFrom(page) {
+  const { activeView, settingsPage } = store;
+  if (SETTINGS_PAGES[page]?.anywhere) cameFrom.set(page, activeView === 'backup' ? `backup:${settingsPage}` : activeView);
+  switchView(`backup:${page}`);
+}
+
 export function bindSettingsNav() {
   bindHomeOptions();
   registerView('backup', {
@@ -91,6 +114,6 @@ export function bindSettingsNav() {
     open: (page) => { applySettingsPage(page); renderBackupView(); },
     page: (name) => (SETTINGS_PAGES[name] ? name : null)
   });
-  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => switchView(`backup:${el.dataset.settingsPage}`)));
+  document.querySelectorAll('[data-settings-page]').forEach(el => el.addEventListener('click', () => openFrom(el.dataset.settingsPage)));
   byId('btnSettingsBack').addEventListener('click', () => switchView(settingsBackTarget()));
 }

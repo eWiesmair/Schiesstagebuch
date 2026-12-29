@@ -189,7 +189,7 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['–', '–', '–', '–', '–']);
 });
 
-test('Einstellungen → Funktionen: Auftrag für Claude/Gemini, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
+test('Einstellungen → Funktionen: Auftrag für die KI, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureKi');
   await page.click('#btnShowPhotoInstructions');

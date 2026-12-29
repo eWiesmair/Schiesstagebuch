@@ -33,7 +33,7 @@ Details: [docs/Speicherkonzept.md](docs/Speicherkonzept.md); Performance bei vie
 | [docs/Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md) | Entwicklung | Konzept: Ballistik-Rechner auf der Garmin-Uhr, Entscheidungen, Garmin-Befunde, Textformat „STB1“ (gebaut: „Für Uhr kopieren“; Uhr-App fehlt) |
 | [docs/Garmin-Schusszaehler-Konzept.md](docs/Garmin-Schusszaehler-Konzept.md) | Entwicklung | Übernahme per Link gebaut, Uhr-App nicht: Schusszähler auf der Garmin-Uhr, Entscheidungen, geprüfter Bauweg, Vorbereitung, offene Fragen |
 | [docs/Code-Analyse-2.md](docs/Code-Analyse-2.md) | Entwicklung | Code-Analyse 2: Wartbarkeit je Bereich (Aufteilung, Wiederverwendung, Sonderlösungen) mit Befunden, Entscheidungen und Status |
-| [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit Claude oder Gemini auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
+| [docs/Scheibenfoto-KI.md](docs/Scheibenfoto-KI.md) | beide | Scheibenfoto mit einer KI-App auswerten: Einrichtung, Ablauf am Stand, Link-Format, Ringberechnung, Trefferbild-PNG |
 | [docs/Offene-Themen.md](docs/Offene-Themen.md) | Entwicklung | Offene Themen mit Einzelheiten: am Gerät zu prüfen, mögliche nächste Schritte, Umbauten prüfen |
 | [docs/Entscheidungen.md](docs/Entscheidungen.md) | Entwicklung | Entscheidungen, Verworfenes und Bauregeln je Bereich |
 | [HANDOFF.md](HANDOFF.md) | Entwicklung | aktueller Arbeitsstand (letzte Themen), nächster Schritt |
@@ -206,10 +206,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Fleck-Wetter der Kombination; ab 3 Treffern; ein zweites Mal ersetzt den Punkt dieses Eintrags).
     Öffnen über den goldenen Knopf **Trefferbild** in der Wertungs-Zeile des Treffer-Tabs (neben „Treffer leeren“;
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht im Setup)
-  - **Scheibenfoto mit KI auswerten (Claude oder Gemini)**: Foto je Serie in ein Claude-Projekt bzw. einen Gemini-Skill
-    schicken, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
+  - **Scheibenfoto mit KI auswerten**: Foto je Serie an eine beliebige KI-App schicken, in der der Auftrag als feste Anweisung
+    hinterlegt ist, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen; Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Scheibenfoto** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
+  - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
+    **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
     Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md)). Der Kopieren-Knopf (Liste und Seite der Karte) legt den Schlüssel in die Zwischenablage, zum Einfügen in die Notiz eines Termins.
@@ -239,7 +241,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   bleibt er auch, mit Hinweis. Ein zu großer Ablauf nennt die Grenze (`2x40`: „max. 30 Schuss je Runde“). Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
   `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geholt wird mit „Termine holen“ und von selbst
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
-  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für Gemini“ erklärt der KI die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  herunterladen und wählen, oder über das eigene Repo bei **GitHub** von selbst holen. „Auftrag für die KI“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`)
 - **GitHub-Ablage** (Einstellungen → Daten & Sicherung → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
   Repo des Nutzers: Ein Zeitplan holt dort einmal am Tag den Kalender, die App liest ihn beim Öffnen, wenn ihr Stand älter als 6 Stunden
@@ -514,7 +516,7 @@ immer mit den lokalen Emulatoren (Auth 9099, Firestore 8080) – nie mit Google.
 ```
 src/
   index.html          HTML-Gerüst mit Platzhaltern für CSS und JS, bindet die Ansichten ein
-  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, item, backup, dialogs),
+  views/              Ansichten als Teildateien (home, editor, logbook, entry, stats, master, proof, item, backup, help = Anleitungen und Schnittstellen, dialogs),
                       eingebunden per <!-- @include views/….html --> (eigene Zeile, auch in eingebundenen Dateien)
     forms/            Formulare der Datensatz-Seite je Art (weapon, ammo, optic, combo, range, target, profile, shooter,
                       club, authority), eingebunden in views/item.html
@@ -599,12 +601,12 @@ src/
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
-                      Kalender-Link, Auftrag für Gemini; appointmentNote.js Angaben und Schlüssel aus der Notiz
+                      Kalender-Link, Auftrag für die KI; appointmentNote.js Angaben und Schlüssel aus der Notiz
       dataStatus.js   Zustand der Sicherung in Worten (Karte und Pille „Daten & Sicherung“)
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
       plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
-      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für Claude-Projekt/Gemini-Skill
+      shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, Auftrag für die KI-App
       watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
@@ -615,7 +617,7 @@ src/
                       style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
-                      Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
+                      Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Beispiel-Links der Hilfeseiten in help; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
       statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
       stages.js       Reiter „Stages“/„Durchgänge“ (IPSC): Liste und geöffnete Stage zeichnen; stageEdit.js Bedienung, activeStage.js welche offen ist, stageRows.js Zeilen (auch Ansicht)
@@ -667,7 +669,8 @@ docs/                 Anleitungen und Konzepte (siehe „Dokumentation“)
 ## Urheberrecht & Nutzung
 
 © 2026 eWiesmair. Alle Rechte vorbehalten. Die App darf privat kostenlos genutzt werden. Code und Gestaltung kopieren,
-ändern oder weiterverbreiten nur mit schriftlicher Zustimmung, Einzelheiten in [LICENSE](LICENSE). Kontakt über
+ändern oder weiterverbreiten nur mit schriftlicher Zustimmung. Die in der App unter „Über die App“ → „Schnittstellen“
+beschriebenen Link- und Textformate darf jeder für eigene Programme verwenden. Einzelheiten in [LICENSE](LICENSE). Kontakt über
 [GitHub Issues](https://github.com/eWiesmair/Schiesstagebuch/issues).
 
 Fremde Bestandteile unter eigenen Lizenzen: Inter und Barlow Condensed (OFL 1.1), Firebase (Apache 2.0), idb (ISC),

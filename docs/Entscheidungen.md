@@ -109,9 +109,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Felder der Notiz gelten für alle Schlüssel, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandenes verschwindet aus der Notiz,
   alles andere bleibt stehen und wird genannt. `Ablauf:` gilt für alle ohne eigenen. Verworfen: eigene Zeile unter dem Bewerb, dann gälte ein `Ablauf:` am Ende nur noch für den letzten.
   `Wertung:` nimmt Kürzel oder Namen des Wertungsmodus; `Scheibe:` bleibt gleichbedeutend, weil es schon in Terminen steht.
-- Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahmen: Weg zum Link und Auftrag für Gemini. Titel und Ort des Kalenders nur zeigen,
+- Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahme: Weg zum Link (Outlook als Beispiel). Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).
-- Der Auftrag für Gemini nennt nur Schießstände, keine Waffen oder Munition.
+- Der Auftrag für die KI nennt nur Schießstände, keine Waffen oder Munition.
 - Die Schreibweise erklärt eine eigene Seite hinter ⓘ (Nutzer 2026-12-26: als Kleintext in der Einstellung nicht lesbar). Feste Beispiele mit den Kürzeln der Demo-Daten;
   `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
 - Startseite: nächster Termin und nächster Bewerb, falls ein anderer. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
@@ -163,7 +163,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Kartengröße 85 × 55 mm nicht ändern** (Nutzer 2026-12-26: passt genau in seine Laminierfolie für Visitenkarten). Gedruckt wird nur der 170 mm breite Kartenblock,
   damit kein Browser die Seite verkleinert. Die Skalierung im Druckdialog kann die App nicht erzwingen, deshalb bleibt die PNG-Datei als zweiter Weg.
 - Karten werden nicht geteilt (Stammdaten-Datei), weil persönlich.
-- Foto über die Claude-/Gemini-App und einen Link. Verworfen: Aufruf der KI-Schnittstelle (Kosten, Schlüssel), eigener Server als Posteingang
+- Auftrag für die KI (Nutzer 2026-12-29, E2 A): Aufgabe · Scheiben · Vorgehen · Antwort · Link · Kontrolle. Genauigkeit vor Vollständigkeit: schlechtes Foto ohne Link zurückweisen,
+  Unsicheres getrennt nennen, nichts ergänzen, um auf die Schusszahl zu kommen. Das Link-Format blieb gleich, ältere Aufträge gelten weiter.
+- Foto über eine beliebige KI-App und einen Link. Verworfen: Aufruf der KI-Schnittstelle (Kosten, Schlüssel), eigener Server als Posteingang
   (bricht die Verschlüsselung), eigene Bilderkennung (fragil bei Pflastern).
 
 ## Stammdaten und Wartung
@@ -205,6 +207,13 @@ welche Datei was macht in der [README](../README.md#struktur).
   hat eine eigene Seite: Schalter · Verwenden · Ausweichweg · Hilfe („Anleitung“ statt ⓘ). Höchstens ein goldener Knopf je Seite, keine Karte in einer Karte, Überschrift
   über der Karte. Bausteine `.set-…` und `.btn-gold`/`.btn-grey` (`styles.css`) statt eigener Klassenlisten. Verworfen: Klapp-Punkte in Klapp-Punkten, Schalter in der Liste,
   „Verfügbar“ als Status.
+- Texte und Hilfe (Nutzer 2026-12-29, E1–E4 je A):
+  - KI-Funktionen heißen immer „KI“, nie nach einem Anbieter (`tests/help.test.js`). In App-Texten nur neutrale Beispiele (Kürzel der Demo-Daten), keine eigenen Namen oder Kürzel.
+  - Jede Funktion hat unten „Hilfe“ mit „Anleitung“ (Wofür · Einrichten · Verwenden · Wenn etwas nicht klappt); wo es Links, Kopiertexte oder Dateien gibt, zusätzlich „Schnittstelle“
+    (Zweck · Beispiel · Angaben · Bei Fehlern). Alle Schnittstellen gesammelt unter „Über die App“. Verworfen: nur eine Sammelseite, nur Doku im Repo.
+  - Neues oder geändertes Link- oder Textformat: Schnittstellenseite in `src/views/help.html` im selben PR anpassen. Die Formate darf jeder verwenden (App, LICENSE, README gleich).
+    Der Geräte-Link `#stb1.…` ist nicht dabei, er enthält Cloud-Angaben des Nutzers.
+  - Hilfeseiten, die man von mehreren Stellen erreicht (`anywhere` in `SETTINGS_PAGES`), führen mit „Zurück“ dorthin, woher man kam.
 - Verworfene Cloud- und Speicherwege: [Firebase-Sync-Konzept.md](Firebase-Sync-Konzept.md), Abschnitt 16.
 - Abgleich bei Backup, Datei, Vorlage und Cloud: keine automatische Entscheidung, Löschungen nie vorausgewählt (Nutzer 2026-12-19).
 - Cloud lesen (Nutzer 2026-12-26): so wenig wie nötig, Kontingent 50.000 je Tag. „Jetzt abgleichen“ liest alles, aber nur einmal (verworfen: nur Änderungen).

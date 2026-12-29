@@ -22,6 +22,7 @@ import { bindStatsEvents } from './ui/statsView.js';
 import { bindBackupEvents } from './ui/backup.js';
 import { bindDataPageEvents } from './ui/dataPage.js';
 import { bindRestorePageEvents } from './ui/restorePage.js';
+import { bindHelpEvents } from './ui/help.js';
 import { bindSettingsNav } from './ui/settingsNav.js';
 import { initNavHistory, leaveLinkEntry } from './ui/navHistory.js';
 import { bindRecordEvents } from './ui/record.js';
@@ -69,7 +70,7 @@ async function removeLegacyData() {
 // Neue Bereiche hier eintragen; Unterbereiche ruft ihr Bereich auf (z. B. Stammdaten → Waffen, Eintrag → MantisX-Schüsse).
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
-  bindBackupEvents, bindDataPageEvents, bindRestorePageEvents, bindSettingsNav, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
+  bindBackupEvents, bindDataPageEvents, bindRestorePageEvents, bindSettingsNav, bindHelpEvents, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
   bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindCardLinkEvents, bindWatchLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindWelcomeEvents, bindAppointmentEvents, bindGithubEvents
 ];
