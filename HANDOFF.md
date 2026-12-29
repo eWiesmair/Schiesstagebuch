@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-hypatia-8zwg7h` (Basis main nach #299) | **Status:** `stabil`, Stand inkl. #300
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/blissful-meitner-c7nxsk` (Basis main nach #300) | **Status:** `stabil`, Stand inkl. #301
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Sprache Deutsch (#301, Nutzer 2026-12-29):** `CLAUDE.md` legt Deutsch als Kommunikationssprache fest (Chat, Commits, PRs, Doku).
 - **Ballistik: Rechner kompakt (#300, Nutzer 2026-12-29, E1–E5 A):** ohne Überschrift und Entfernungs-Schnellwahl; Wind/Wetter/Winkel/Erddrehung als zugeklappte Zeile (gold bei Wind/Winkel ≠ 0), Wind und Winkel bei jedem App-Start 0; Vergrößerung unter dem Absehen; VPA-2-Zahlen einheitlich, X hinter den Strichen.
 - **Ballistik Phase 4: Coriolis und aerodynamischer Sprung (#299, Nutzer 2026-12-29: E1, E3–E7 A, E2 = A + B):** Erddrehung in der Flugbahn (geprüft gegen py-ballisticcalc), Schussrichtung von Hand oder per Handy-Kompass, Breitengrad auf ganze Grad (gerätebezogen); Sprung nach Litz bei Seitenwind; Zeile „Grund Höhe“.
-- **KI-Auftrag einheitlich (#298, Nutzer 2026-12-29, A):** „Termine“ und „KI-Trefferauswertung“ zeigen dieselbe Überschrift „KI-Auftrag“ (vorher „KI“ bzw. „Einrichten“), gleich aufgebauten Text und gleichen Knopf.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.

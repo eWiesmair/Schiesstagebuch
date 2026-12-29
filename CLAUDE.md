@@ -1,3 +1,8 @@
+## Sprache
+
+- Kommunikationssprache ist **Deutsch**: Chat, Fragen, Konzept-Karten, Commit-Nachrichten,
+  PR-Titel und -Beschreibungen, Kommentare, HANDOFF und Doku.
+
 ## Arbeitsweise: erst klären, dann Konzept, dann bauen
 
 - Bei Unklarheiten nachfragen, bis Ziel, Umfang und Verhalten eindeutig sind. Nicht raten.
