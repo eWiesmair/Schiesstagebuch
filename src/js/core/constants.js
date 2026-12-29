@@ -83,7 +83,7 @@ export const SESSION_TYPES = {
     label: 'DryFire', canvasLabel: 'DRYFIRE',
     shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true, feeling: true,
     nameLabel: 'Übung / Programm', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
-    notesTitle: 'Notiz', notesPlaceholder: 'Was wurde geübt, wie lange, was ist aufgefallen …'
+    notesTitle: 'Notiz', notesPlaceholder: 'Übungen, Dauer, Beobachtungen …'
   },
   course: {
     label: 'Weiterbildung', canvasLabel: 'WEITERBILDUNG',

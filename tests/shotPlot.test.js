@@ -250,7 +250,7 @@ describe('Treffer-Link', () => {
     expect(getLinkDay({ date: today }, today).note).toBe('');
     expect(getLinkDay({ date: '2026-12-22' }, today)).toMatchObject({ day: '2026-12-22', note: expect.stringContaining('Eintrag vom') });
     ['2026-12-24', '2026-02-31', 'DATUM'].forEach(date => {
-      expect(getLinkDay({ date }, today)).toMatchObject({ day: today, note: expect.stringContaining('passt nicht') });
+      expect(getLinkDay({ date }, today)).toMatchObject({ day: today, note: expect.stringContaining('ist ungültig') });
     });
   });
   it('Auftrag nennt Karten mit Kürzel und Scheibe, nie Waffe oder Stand', () => {

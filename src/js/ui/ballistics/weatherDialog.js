@@ -60,13 +60,13 @@ function showWeather(next) {
   cancel.textContent = 'Abbrechen';
   const para = (text, cls) => addLine(body, text, cls);
   if (wx.phase === 'consent') {
-    title.textContent = 'Wetter online holen?';
-    para('Dein Standort wird auf etwa 1 km gerundet an den freien Wetterdienst Open-Meteo geschickt. Gespeichert werden nur die Werte, nicht der Ort.');
-    para('Das Handy fragt beim ersten Mal nach der Standort-Freigabe. Ohne Knopfdruck geht nichts ins Netz.', 'text-xs text-slate-400');
-    ok.textContent = 'Wetter holen';
+    title.textContent = 'Wetter online abrufen?';
+    para('Dein Standort wird, auf etwa 1 km gerundet, an den freien Wetterdienst Open-Meteo übermittelt. Gespeichert werden nur die Werte, nicht der Ort.');
+    para('Beim ersten Abruf fragt das Gerät nach der Standort-Freigabe. Eine Übertragung erfolgt nur auf Knopfdruck.', 'text-xs text-slate-400');
+    ok.textContent = 'Wetter abrufen';
   } else if (wx.phase === 'loading') {
     title.textContent = 'Wetter wird geholt …';
-    para('Standort bestimmen und Open-Meteo fragen (höchstens 10 s).', 'text-slate-300');
+    para('Standort wird bestimmt und das Wetter abgerufen (höchstens 10 s).', 'text-slate-300');
     ok.textContent = 'Bitte warten';
     ok.disabled = true;
   } else if (wx.phase === 'error') {
@@ -97,7 +97,7 @@ function showWeather(next) {
     row('Böen', r.windSpeed === null || r.windGust === null ? null : `${formatFixed(r.windGust)} m/s`);
     body.appendChild(dl);
     if (r.windSpeed !== null) {
-      para('Wind in 10 m Höhe – am Stand meist schwächer. Die Richtung stellst du an der Uhr, weil die App deine Schussrichtung nicht kennt.', 'text-xs text-slate-400');
+      para('Wind in 10 m Höhe, am Stand meist schwächer. Stelle die Richtung an der Uhr ein, da die App deine Schussrichtung nicht kennt.', 'text-xs text-slate-400');
       take.classList.remove('hidden');
       byId('balWxTakeWind').checked = false;
       byId('balWxTakeWindText').textContent = `Windstärke ${formatFixed(Math.min(30, r.windSpeed))} m/s auch übernehmen`;

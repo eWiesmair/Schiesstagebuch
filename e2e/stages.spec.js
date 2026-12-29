@@ -34,7 +34,7 @@ test('Bewerb: Stages mit Schuss und Zeit, Ziele freiwillig, Summen, Match-Prozen
   await fillStage(page, { inputPaperTargets: '2', inputSteelTargets: '1' });
   await expect(page.locator('#inputStageShots')).toHaveAttribute('placeholder', '5');
   for (const key of ['a', 'a', 'a', 'c', 's']) await page.keyboard.press(key);
-  await expect(page.locator('#stageInfo')).toContainText('5 Schuss laut Zielen, wird so übernommen · 23 Punkte · Hit Factor 4,6000');
+  await expect(page.locator('#stageInfo')).toContainText('5 Schuss laut Zielen, wird automatisch übernommen · 23 Punkte · Hit Factor 4,6000');
   await fillStage(page, { inputStageShots: '7' });
   await expect(page.locator('#stageInfo')).toContainText('5 laut Zielen, 2 mehr geschossen');
   await page.click('.stage-step-btn[data-field="noShoots"][data-delta="1"]');
@@ -91,7 +91,7 @@ test('Training: Durchgänge wiederholen, blättern, leeren und entfernen mit „
   await expect(page.locator('#inputStageTime')).toHaveValue('');
   await expect(page.locator('#inputPaperTargets')).toHaveValue('3');
   await fillStage(page, { inputStageTime: '3,18', inputStageHitFactor: '9,4' });
-  await expect(page.locator('#stageInfo')).toContainText('Hit Factor 9,4000 (von Hand)');
+  await expect(page.locator('#stageInfo')).toContainText('Hit Factor 9,4000 (manuell)');
   await page.click('#btnStagePrev');
   await expect(page.locator('#inputStageTime')).toHaveValue('3,42');
 

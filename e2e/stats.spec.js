@@ -73,7 +73,7 @@ test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück f
   await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–10 + X');
   await expect(page.locator('#statsVerdict')).toContainText('▼ Zuletzt schwächer');
   await expect(page.locator('#statsVerdictText')).toContainText('85 mm gewandert und liegt jetzt 60 mm links, 60 mm tief');
-  await expect(page.locator('#statsVerdictText')).toContainText('Mittig gesetzt wären es');
+  await expect(page.locator('#statsVerdictText')).toContainText('Bei mittiger Trefferlage wären es');
   await expect(page.locator('#statsPlotCount')).toHaveText('30 Treffer aus 3 Einträgen');
   await visible(page, 'statsPlotBefore');
   await expect(page.locator('#statsNumbers')).toContainText('85 mm');

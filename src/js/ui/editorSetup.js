@@ -48,7 +48,7 @@ export function selectScoringProfileById(id) {
     const hits = countHits(store.state.rounds);
     const stages = countFilledStages(store.state);
     const lost = stages ? `${plural(stages, `${stageWords(store.state).one} mit Ergebnis wird`, `${stageWords(store.state).many} mit Ergebnis werden`)} dabei entfernt.`
-      : `Die ${hits} eingetragenen Treffer werden dabei geleert.`;
+      : `Die ${hits} eingetragenen Treffer werden dabei entfernt.`;
     confirmHitLoss({
       lost: hits + stages,
       title: 'Wertungsart wechseln?',

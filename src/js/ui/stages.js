@@ -55,7 +55,7 @@ function renderStageList() {
     [formatCount(stats.totalShots), 'Schuss'],
     [formatSeconds(stats.time), 'Sekunden'],
     [scored ? formatCount(stats.totalScore) : '–', 'Punkte'],
-    ...(stats.hitFactor === null ? [] : [[formatHitFactor(stats.hitFactor), `Hit Factor${stats.hitFactorManual ? ' (von Hand)' : ''}`]])
+    ...(stats.hitFactor === null ? [] : [[formatHitFactor(stats.hitFactor), `Hit Factor${stats.hitFactorManual ? ' (manuell)' : ''}`]])
   ].map(([value, label], i) => {
     const box = document.createElement('div');
     box.className = `min-w-0 ${i === 4 ? 'col-span-4 mt-1 flex items-baseline justify-center gap-2 border-t border-white/10 pt-2' : ''}`;
@@ -113,12 +113,12 @@ export function renderStageInfo() {
   byId('stageInfo').textContent = [
     hasTargets(stage) ? describePlanned(stage, planned) : '',
     st.scored ? `${st.totalScore} Punkte${penalties ? ` (${st.hitPoints} − ${st.penalties}: ${penalties})` : ''}` : '',
-    st.hitFactor !== null ? `Hit Factor ${formatHitFactor(st.hitFactor)}${st.hitFactorManual ? ' (von Hand)' : ''}` : (st.scored ? 'für den Hit Factor fehlt die Zeit' : '')
-  ].filter(Boolean).join(' · ') || 'Schuss und Zeit genügen.';
+    st.hitFactor !== null ? `Hit Factor ${formatHitFactor(st.hitFactor)}${st.hitFactorManual ? ' (manuell)' : ''}` : (st.scored ? 'Für den Hit Factor fehlt die Zeit' : '')
+  ].filter(Boolean).join(' · ') || 'Schuss und Zeit sind ausreichend.';
 }
 
 function describePlanned(stage, planned) {
-  if (stage.shots === '') return `${planned} Schuss laut Zielen, wird so übernommen`;
+  if (stage.shots === '') return `${planned} Schuss laut Zielen, wird automatisch übernommen`;
   const extra = stage.shots - planned;
   return `${planned} laut Zielen${extra > 0 ? `, ${extra} mehr geschossen` : extra < 0 ? `, ${-extra} weniger geschossen` : ''}`;
 }

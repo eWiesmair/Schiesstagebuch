@@ -764,7 +764,7 @@ test('Trainingsnachweis: offener Dialog übernimmt Optionen aus dem Abgleich, ei
   await expect(page2.locator('#homeRecentList')).toBeVisible();
   await expect(page2.locator('#homeTrendsList')).toBeHidden();
 
-  // Gerät A: Dialog offen, eigene Änderung (Spalte Standaufsicht aus) – noch nicht gespeichert
+  // Gerät A: Dialog offen, eigene Änderung (Spalte Standaufsicht aus) erstellt, noch nicht gespeichert
   await page.click('#btnHeaderHome');
   await page.click('#homeActivityAll');
   await page.click('#btnOpenRecord');

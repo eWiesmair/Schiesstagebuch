@@ -76,7 +76,7 @@ function buildEntryButton(ask, target) {
 // Anderer Eintrag mit ungespeicherten Änderungen offen: erst nachfragen; „Abbrechen“ führt zurück zum Fenster, der Link ginge sonst verloren
 const leaveOpenEntry = (ask, action) => confirmDiscard(action, {
   title: 'Ungespeicherter Eintrag',
-  message: 'Im Editor ist noch ein anderer, ungespeicherter Eintrag offen. Verwerfen und die Schüsse von der Uhr übernehmen?',
+  message: 'Ein anderer, ungespeicherter Eintrag ist geöffnet. Möchtest du ihn verwerfen und die Schüsse von der Uhr übernehmen?',
   okLabel: 'Verwerfen',
   onCancel: () => showWatchModal(ask)
 });
@@ -88,7 +88,7 @@ function startNewEntry(ask) {
       sessionType: ask.type, day: ask.day, sessions: store.sessions, profiles: store.scoringProfiles, targets: store.targets
     }), { tab: 'hits' });
     markDirty(); // die Schüsse stehen nur hier, bis der Nutzer speichert
-    showToast(`Neuer Eintrag mit ${shotsText(ask.link)} – noch nicht gespeichert`, { ms: 5000 });
+    showToast(`Neuer Eintrag mit ${shotsText(ask.link)} erstellt, noch nicht gespeichert`, { ms: 5000 });
   });
 }
 
@@ -109,7 +109,7 @@ function fillOpenEntry({ link }) {
   const { updatedAt } = st;
   deleteWithUndo({
     done: `${shotsText(link)} von der Uhr übernommen`,
-    undone: 'Schüsse von der Uhr zurückgenommen',
+    undone: 'Übernahme der Schüsse rückgängig gemacht',
     remove: () => {
       applyWatchShots(st, link);
       store.activeTab = 'hits';
@@ -142,7 +142,7 @@ export function bindWatchLinkEvents() {
   const input = byId('inputWatchLink');
   const openPasted = () => {
     const hash = extractWatchLink(input.value);
-    if (!hash) return showToast('Kein Link von der Uhr gefunden. Kopiere ihn vollständig und füge ihn noch einmal ein.');
+    if (!hash) return showToast('Kein Link von der Uhr gefunden. Kopiere ihn vollständig und füge ihn erneut ein.');
     input.value = '';
     openWatchLink(hash);
   };

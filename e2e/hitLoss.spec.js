@@ -32,7 +32,7 @@ test('Ablauf verkleinern, Wertungsart wechseln und Ziele verringern fragen vor d
   await page.click('#tabBtnSetup');
   await page.selectOption('#selectScoringProfile', 'sp_ipsc');
   await expect(page.locator('#confirmTitle')).toHaveText('Wertungsart wechseln?');
-  await expect(page.locator('#confirmMessage')).toContainText('werden dabei geleert');
+  await expect(page.locator('#confirmMessage')).toContainText('werden dabei entfernt');
   await page.click('#btnConfirmCancel');
   await expect(page.locator('#selectScoringProfile')).toHaveValue('sp_rings');
   await page.selectOption('#selectScoringProfile', 'sp_ipsc');

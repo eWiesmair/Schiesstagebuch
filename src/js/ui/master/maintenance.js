@@ -94,7 +94,7 @@ export function renderMaintenanceCard(weapon, host) {
     grid.id = 'maintenanceCounters';
     status.counters.forEach(c => counterTile(grid, c, status.counters.length > 1 ? c.caliber : '', today));
   } else {
-    addLine(card, 'Noch keine Reinigung eingetragen. Ab der ersten zählt die App die Schüsse seither.', 'text-xs text-slate-400');
+    addLine(card, 'Noch keine Reinigung eingetragen. Ab der ersten Reinigung zählt die App die Schüsse.', 'text-xs text-slate-400');
   }
   addLine(card, describeTotals(status.counters), 'text-xs text-slate-300');
   if (status.unassigned.entries) {
@@ -177,7 +177,7 @@ function closeMaintenanceDialog() {
 
 async function saveMaintenanceDialog() {
   const date = cleanIsoDate(byId('maintenanceDate').value);
-  if (!date) return setError('maintenanceError', 'Bitte ein Datum angeben.');
+  if (!date) return setError('maintenanceError', 'Bitte gib ein Datum an.');
   if (date > getTodayIso()) return setError('maintenanceError', 'Das Datum liegt in der Zukunft.');
   const { weaponId, id, type, caliber } = dialog;
   const rec = { id: id || `m_${createId()}`, date, type, caliber, note: byId('maintenanceNote').value };
@@ -260,11 +260,11 @@ export function readMaintenanceForm() {
     return n === null ? undefined : n;
   };
   const cleanAfterShots = read(byId('weaponFormCleanShots').value, MAX_CLEAN_SHOTS);
-  if (cleanAfterShots === undefined) return { error: `„Reinigung fällig nach“: bitte eine ganze Zahl bis ${formatCount(MAX_CLEAN_SHOTS)} Schuss angeben.` };
+  if (cleanAfterShots === undefined) return { error: `„Reinigung fällig nach“: Bitte gib eine ganze Zahl ein, höchstens ${formatCount(MAX_CLEAN_SHOTS)} Schuss.` };
   const cleanAfterMonths = read(byId('weaponFormCleanMonths').value, MAX_CLEAN_MONTHS);
-  if (cleanAfterMonths === undefined) return { error: `„Reinigung fällig nach“: bitte eine ganze Zahl bis ${MAX_CLEAN_MONTHS} Monate angeben.` };
+  if (cleanAfterMonths === undefined) return { error: `„Reinigung fällig nach“: Bitte gib eine ganze Zahl ein, höchstens ${MAX_CLEAN_MONTHS} Monate.` };
   const shotsBefore = formCalibers.map(caliber => ({ caliber, shots: read(formShotsBefore.get(normalizeCaliber(caliber)), MAX_SHOTS_BEFORE) }));
-  if (shotsBefore.some(b => b.shots === undefined)) return { error: '„Schuss vor der App“: bitte eine ganze Zahl angeben.' };
+  if (shotsBefore.some(b => b.shots === undefined)) return { error: '„Schuss vor der App“: Bitte gib eine ganze Zahl ein.' };
   return { values: { cleanAfterShots, cleanAfterMonths, shotsBefore } };
 }
 

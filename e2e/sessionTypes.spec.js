@@ -247,7 +247,7 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   await page.fill('#inputCompetitionName', 'Landesmeisterschaft IPSC');
   await page.fill('#inputManualHitFactor', '5,1234');
   await page.click('#tabBtnHits');
-  await expect(page.locator('#stageTotals')).toContainText('5,1234Hit Factor (von Hand)');
+  await expect(page.locator('#stageTotals')).toContainText('5,1234Hit Factor (manuell)');
   await saveSession(page);
 
   // Siegerehrung mit IPSC: Hit Factor als Ergebnis, kein Höchstwert, kein Hit Factor von Hand
@@ -265,7 +265,7 @@ test('IPSC-Bewerb: Hit Factor von Hand; Siegerehrung IPSC ohne Höchstwert', asy
   await expect(entry).toContainText('HF 5,1234');
   await entry.click();
   await visible(page, 'viewEntry');
-  await expect(page.locator('#entryDetails')).toContainText('5,1234 (von Hand)');
+  await expect(page.locator('#entryDetails')).toContainText('5,1234 (manuell)');
 });
 
 test('Training ohne Ablauf: keine Treffer, Distanz bleibt, Schusszahl von Hand, Nachweis ohne Ablauf', async ({ page }) => {

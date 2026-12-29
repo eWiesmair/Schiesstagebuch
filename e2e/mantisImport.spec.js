@@ -269,7 +269,7 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
   await page.getByRole('textbox', { name: 'Datum' }).fill('2026-11-13');
   await expect(page.locator('#viewEditor')).toContainText('Geändert 13.11.');
   await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
-  await expect(page.locator('#sensorMoveHint')).toHaveText('Ungespeicherte Änderungen – erst speichern, dann verschieben.');
+  await expect(page.locator('#sensorMoveHint')).toHaveText('Ungespeicherte Änderungen vorhanden. Speichere sie vor dem Verschieben.');
 
   // Speichern hebt die Sperre auf (zurück in der Ansicht, erneut bearbeiten)
   await saveSession(page);
@@ -290,7 +290,7 @@ test('Durchgang verschieben: im Editor gesperrt bei ungespeicherten Änderungen 
   await expect(page.locator('#sensorMoveWrap')).toBeHidden(); // noch kein Durchgang eingetragen
   await page.locator('#sensorRuns [data-field="drill"]').first().fill('Neu');
   await expect(page.locator('#btnSensorMoveRun')).toBeDisabled();
-  await expect(page.locator('#sensorMoveHint')).toHaveText('Erst speichern, dann verschieben.');
+  await expect(page.locator('#sensorMoveHint')).toHaveText('Speichere den Eintrag vor dem Verschieben.');
 });
 
 test('MantisX-CSV-Import: Einzelschüsse bei schon importierten Durchgängen nachtragen', async ({ page }) => {

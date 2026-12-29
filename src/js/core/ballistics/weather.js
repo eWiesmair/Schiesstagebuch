@@ -82,11 +82,11 @@ export async function fetchWeather(lat, lon, { fetchImpl = globalThis.fetch, tim
 }
 
 export const WEATHER_ERRORS = {
-  denied: 'Standort nicht freigegeben – Wetter bitte selbst eintragen oder die Standort-Freigabe im Browser erlauben.',
-  position: 'Standort nicht ermittelbar – Wetter bitte selbst eintragen.',
-  offline: 'Wetterdienst nicht erreichbar (kein Netz?) – die Felder bleiben, wie sie sind.',
-  timeout: 'Wetterdienst antwortet nicht (10 s) – später noch einmal versuchen.',
-  http: 'Wetterdienst meldet einen Fehler – später noch einmal versuchen.',
-  data: 'Antwort des Wetterdienstes unbrauchbar – Wetter bitte selbst eintragen.',
-  unsupported: 'Dieser Browser kann keinen Standort liefern – Wetter bitte selbst eintragen.'
+  denied: 'Standort nicht freigegeben. Erlaube die Standort-Freigabe im Browser oder trage das Wetter manuell ein.',
+  position: 'Standort nicht ermittelbar. Bitte trage das Wetter manuell ein.',
+  offline: 'Wetterdienst nicht erreichbar. Bitte prüfe die Internetverbindung. Die Felder bleiben unverändert.',
+  timeout: 'Der Wetterdienst antwortet nicht. Bitte versuche es später erneut.',
+  http: 'Der Wetterdienst meldet einen Fehler. Bitte versuche es später erneut.',
+  data: 'Die Antwort des Wetterdienstes ist ungültig. Bitte trage das Wetter manuell ein.',
+  unsupported: 'Dieser Browser unterstützt keine Standortbestimmung. Bitte trage das Wetter manuell ein.'
 };

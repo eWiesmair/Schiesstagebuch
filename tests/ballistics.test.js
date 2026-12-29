@@ -222,12 +222,12 @@ describe('Kombination: Rechnung', () => {
 
   it('Hinweise: KK-Modell, kurzer Lauf ohne gemessene V0, fehlendes Widerstandsmodell', () => {
     expect(buildSetup(combo(), refs).hints).toEqual([
-      'KK-Modell rechnet wie G1 mit dem BC der Packung; deine Treffer gleichen es später ab.',
+      'Das KK-Modell rechnet wie G1 mit dem BC der Packung. Mit deinen Treffern gleichst du es später ab.',
       'Lauf (457 mm) kürzer als der Testlauf (610 mm): V0 möglichst messen.'
     ]);
     expect(buildSetup(combo({ measuredV0: 320 }), refs).hints).toHaveLength(1);
     const noModel = { ...refs, ammo: [{ ...ammo[0], ballistics: { ...ammo[0].ballistics, dragModel: '' } }] };
-    expect(buildSetup(combo(), noModel).hints[0]).toBe('Widerstandsmodell nicht angegeben – G1 angenommen.');
+    expect(buildSetup(combo(), noModel).hints[0]).toBe('Widerstandsmodell nicht angegeben, G1 wird verwendet.');
   });
 
   it('V0: Packung bei 15 °C, gemessene V0 bei der Fleck-Temperatur, Temperatur-Einfluss', () => {

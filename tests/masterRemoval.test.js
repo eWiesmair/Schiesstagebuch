@@ -77,12 +77,12 @@ describe('Stammdaten löschen', () => {
 
   it('Texte: Sperre und Rückfrage', () => {
     expect(describeRemovalBlock('Testpistole', planMasterRemoval('weapon', 'w1', data)))
-      .toBe('„Testpistole“ wird noch verwendet: Kombinationen „Testpistole · Testoptik · Testmunition“, „Zweite“ – dort zuerst ändern oder löschen.');
+      .toBe('„Testpistole“ wird noch verwendet: Kombinationen „Testpistole · Testoptik · Testmunition“, „Zweite“ (bitte zuerst dort ändern oder löschen).');
     expect(describeRemovalQuestion('Stand', { blockers: [], sessions: 1 }))
-      .toBe('„Stand“ löschen? In 1 Eintrag verwendet – gespeicherte Einträge behalten ihre Angaben.');
+      .toBe('„Stand“ löschen? In 1 Eintrag verwendet. Gespeicherte Einträge behalten ihre Angaben.');
     expect(describeRemovalQuestion('Verein', { blockers: [], sessions: 0 })).toBe('„Verein“ löschen?');
     expect(describeRemovalQuestion('K', { blockers: [], sessions: 3 }, 'Waffe bleibt.'))
-      .toBe('„K“ löschen? In 3 Einträgen verwendet – gespeicherte Einträge behalten ihre Angaben. Waffe bleibt.');
+      .toBe('„K“ löschen? In 3 Einträgen verwendet. Gespeicherte Einträge behalten ihre Angaben. Waffe bleibt.');
   });
 
   it('Wiederherstellen an der alten Stelle, ohne doppelte ID', () => {

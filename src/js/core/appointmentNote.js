@@ -154,7 +154,7 @@ export function readAppointmentNote(note, codes, refs) {
       const written = rawFormat || (own ? own[2] : '');
       const card = cardFromKey(key, codes, refs);
       if (!card) {
-        out.problems.push(`Schlüssel „${key}“ nicht ganz bekannt`);
+        out.problems.push(`Schlüssel „${key}“ nicht vollständig bekannt`);
         rest.push(`${label ? `${label}: ` : ''}${line.slice(start, at)}`);
         return;
       }
@@ -223,6 +223,6 @@ export function planEntries({ keys, fields }, { titleCard = null, titleFormat = 
   // Eigener Ablauf muss passen, „Ablauf:“ wenigstens bei einem Eintrag ohne eigenen
   const shared = entries.filter(e => !e.ownFormat && e.wanted);
   const unfit = entries.find(e => e.ownFormat && !e.format) || (shared.some(e => e.format) ? null : shared[0]);
-  if (unfit) problems.push(unfit.wanted.ipsc ? 'Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC' : 'Ablauf bei IPSC als Papier + Stahl schreiben, z. B. „8+4“');
+  if (unfit) problems.push(unfit.wanted.ipsc ? 'Ablauf mit „+“ (Papier + Stahl) gilt nur bei IPSC' : 'Bei IPSC wird der Ablauf als Papier + Stahl angegeben, z. B. „8+4“');
   return { entries: entries.map(({ ownProfile, ownFormat, wanted, ...e }) => e), problems };
 }

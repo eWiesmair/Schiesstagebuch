@@ -55,7 +55,7 @@ function currentDopeCard() {
   return { card, filename: dopeCardFilename(title, date) };
 }
 
-const NO_CARD = 'Keine Schusstafel – erst die fehlenden Daten der Kombination ergänzen.';
+const NO_CARD = 'Keine Schusstafel möglich. Ergänze zuerst die fehlenden Daten der Kombination.';
 
 // Bild synchron erzeugen: iPhone/Safari öffnet das Teilen-Menü nur direkt nach dem Antippen
 function dopeCardBlob(card) {

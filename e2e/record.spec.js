@@ -38,7 +38,7 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await editItem(page, 'clubList', 'SV Musterdorf');
   await page.fill('#clubFormHomepage', 'javascript:alert(1)');
   await page.click('#btnClubFormSave');
-  await expect(page.locator('#clubFormError')).toContainText('gültige Homepage');
+  await expect(page.locator('#clubFormError')).toContainText('gültige Webseite');
   await page.fill('#clubFormHomepage', 'www.sv-musterdorf.at');
   await page.fill('#clubFormCity', 'Linz');
   await page.fill('#clubFormPhone', '+43 732 123456');

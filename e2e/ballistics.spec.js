@@ -709,7 +709,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
 
   // ohne Standort-Freigabe: Hinweis, dann Fehlertext, Felder bleiben
   await page.click('#btnBalFetchWeather');
-  await expect(page.locator('#balWxTitle')).toHaveText('Wetter online holen?');
+  await expect(page.locator('#balWxTitle')).toHaveText('Wetter online abrufen?');
   await expect(page.locator('#balWxBody')).toContainText('etwa 1 km gerundet');
   await page.click('#btnBalWxOk');
   await expect(page.locator('#balWxTitle')).toHaveText('Kein Wetter');
@@ -751,7 +751,7 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
 
   // unbrauchbare Antwort: Fehlertext, Werte bleiben; Zurück-Taste schließt den Dialog
   await page.click('#btnBalFetchWeather');
-  await expect(page.locator('#balWxBody')).toContainText('unbrauchbar');
+  await expect(page.locator('#balWxBody')).toContainText('ungültig');
   await page.goBack();
   await expect(page.locator('#balWxModal')).toBeHidden();
   await expect(page.locator('#viewBallistics')).toBeVisible();
@@ -995,7 +995,7 @@ test('Abgleich: aus Messpunkten die wirksame V0 – Vorschau, Haken, Übernehmen
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing?.points).toBe(2);
   expect((await readMeta(page, 'customCombos'))[0].truing.v0).toBe(first.v0);
   await page.click('#btnBalTrueUndo');
-  await expect(page.locator('#toast')).toContainText('Abgleich zurückgenommen');
+  await expect(page.locator('#toast')).toContainText('Abgleich entfernt');
   await expect(page.locator('#btnBalTrueUndo')).toBeDisabled();
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].truing).toBeNull();
   await page.keyboard.press('Escape');
@@ -1091,7 +1091,7 @@ test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, o
   await goHome(page);
   await page.locator('#homeRecentList > button').first().click();
   await visible(page, 'entryDope');
-  await expect(page.locator('#entryDopeMissing')).toHaveText('Für einen Messpunkt die Distanz des Trainings eintragen (z. B. „100 m“).');
+  await expect(page.locator('#entryDopeMissing')).toHaveText('Trage für einen Messpunkt die Distanz des Trainings ein (z. B. „100 m“).');
   await expect(page.locator('#entryDopeForm')).toBeHidden();
 });
 

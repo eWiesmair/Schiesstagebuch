@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #294) | **Status:** `stabil`, Stand inkl. #295
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #295) | **Status:** `stabil`, Stand inkl. #296
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Texte im Rest der App sachlich (#296, Nutzer 2026-12-29, alles A; Schritt 3):** Erfassen, Tagebuch, Stammdaten, Analyse, Nachweis, Ballistik, Dialoge und Meldungen neu formuliert; Reiter „Setup“ heißt „Angaben“, „Home“ „Startseite“, „Wetter holen“ „Wetter abrufen“.
 - **„Startseite“, „Über die App“ und „Termine“ neu aufgebaut (#295, Nutzer 2026-12-29, alles A; Schritt 2, letzter Teil):** neue Seiten „App installieren“, „Problem melden“, „Technische Angaben“ u. a.; Anleitungen „Startseite“, „Kalender verbinden“ (Outlook, Google), „Termine eintragen“; Übersicht nutzt dieselben Bausteine.
 - **Einstellungstexte sachlich, „Daten & Sicherung“ neu gereiht (#294, Nutzer 2026-12-29, E1–E3 A; Schritt 2, Teil 3):** Zustand · Speicherorte · Datenverwaltung · Erinnerung · Hilfe; alle Einstellungsseiten, Anleitungen und Meldungen neu formuliert (Wortwahl: `docs/Entscheidungen.md`).
-- **„Daten & Sicherung“ neu geordnet (#293, Nutzer 2026-12-29, E1–E4 A; Schritt 2, Teil 2):** „Wiederherstellen“ und „Teilen“ getrennt, neue Seite „Vorlage und Demo-Daten“, Erinnerung direkt auf der Seite, Anleitungen „Sichern“ und „Teilen“, Schnittstelle „Stammdaten-Datei“.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
@@ -34,7 +34,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - Am echten Gerät zu prüfen, Ideen, bekannte Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
-- **Schritt 3:** Texte im Rest der App (außerhalb der Einstellungen) sachlich formulieren; zuerst Konzept mit Vorher/Nachher-Textliste zeigen, Bau erst nach Freigabe. Danach verteilt der Nutzer die App. Regeln: `docs/Entscheidungen.md`, „Einstellungen, Sicherung und Cloud“.
+- Der Nutzer verteilt die App an andere; Rückmeldungen abwarten. Textüberarbeitung (Schritte 1–3) ist abgeschlossen.
 - Google-Kalender-Schritte in „Kalender verbinden“ am echten Konto ansehen (nicht geprüft).
 - Nutzer vergleicht den neuen KI-Auftrag mit 2–3 echten Fotos; Bilder vom CSV-Export in MantisX/Laser Academy erbeten.
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).

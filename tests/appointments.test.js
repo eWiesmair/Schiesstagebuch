@@ -27,7 +27,7 @@ describe('Titel des Termins', () => {
     expect(read('Training - CS2-K-FSV-25-P10')).toMatchObject({ type: 'training', range: { id: 'r1' }, card: { weaponId: 'w1', distance: '25m', profileId: 'sp_rings' }, problem: '' });
     const half = read('Training - XX-K-FSV-25-P10');
     expect(half).toMatchObject({ range: { id: 'r1' }, card: null });
-    expect(half.problem).toContain('nicht ganz bekannt');
+    expect(half.problem).toContain('nicht vollständig bekannt');
   });
   it('Veranstaltung: nur ansehen, Ort als Kürzel oder frei; gleiche Schreibweise, keine Sonderlösung', () => {
     expect(read('Veranstaltung - FSV - Weihnachtsfeier')).toMatchObject({ type: 'event', typeLabel: 'Veranstaltung', name: 'Weihnachtsfeier', place: 'FSV Musterstadt', range: { id: 'r1' }, problem: '' });
@@ -184,7 +184,7 @@ describe('Angaben aus der Notiz', () => {
   });
   it('unlesbarer Ablauf und unbekannter Schlüssel werden genannt, die übrigen zählen', () => {
     const a = readNote(`${K}-3x100 ${K}-abc XX-K-FSV-25-P10-2x5 ${K}-2x5`);
-    expect(a.noteProblems).toEqual(['Ablauf „3x100“: max. 30 Schuss je Runde', 'Ablauf „abc“ nicht lesbar', 'Schlüssel „XX-K-FSV-25-P10“ nicht ganz bekannt']);
+    expect(a.noteProblems).toEqual(['Ablauf „3x100“: max. 30 Schuss je Runde', 'Ablauf „abc“ nicht lesbar', 'Schlüssel „XX-K-FSV-25-P10“ nicht vollständig bekannt']);
     expect(a.entries.map(e => e.format && e.format.roundsCount)).toEqual([null, null, 2]);
   });
   it('bisherige Schreibweise ohne Zeilenumbruch: Bezeichnung, Ablauf und Angaben gehören zum richtigen Schlüssel', () => {
@@ -244,8 +244,8 @@ describe('Angaben aus der Notiz', () => {
     expect(make(a, a.entries[1])).toMatchObject({ scoringMode: 'plates', scoringProfileId: 'sp_plates', distance: '10m', roundsCount: 2, shotsPerRound: 6 });
     expect(a.entries[2].card.name).toBe('CS2-K-FSV-IPMI'); // Distanz zählt bei IPSC nicht
     expect(readNote('', 'Bewerb - CS2-K-FSV-IPMI - Cup')).toMatchObject({ problem: '', name: 'Cup', range: { id: 'r1' }, entries: [{ card: { profileId: 'sp_ipsc' } }] });
-    expect(readNote('', 'Bewerb - CS2-K-FSV-ZZ - Cup')).toMatchObject({ problem: 'Schlüssel „CS2-K-FSV-ZZ“ nicht ganz bekannt', range: { id: 'r1' } });
-    expect(readNote('CS2-K-FSV-ZZ').noteProblems).toEqual(['Schlüssel „CS2-K-FSV-ZZ“ nicht ganz bekannt']);
+    expect(readNote('', 'Bewerb - CS2-K-FSV-ZZ - Cup')).toMatchObject({ problem: 'Schlüssel „CS2-K-FSV-ZZ“ nicht vollständig bekannt', range: { id: 'r1' } });
+    expect(readNote('CS2-K-FSV-ZZ').noteProblems).toEqual(['Schlüssel „CS2-K-FSV-ZZ“ nicht vollständig bekannt']);
     expect(readNote('Tee-und-Brot-dabei\n0664-12-34-56')).toMatchObject({ noteText: 'Tee-und-Brot-dabei\n0664-12-34-56', noteProblems: [] }); // kein Schlüssel
     expect(readNote('CS2-K-FSV-IPMI\nWertung: P10').noteProblems).toEqual(['Wertung „Ringwertung“ passt nicht zum Schlüssel']);
   });
@@ -257,7 +257,7 @@ describe('Angaben aus der Notiz', () => {
   it('Unbekanntes und Unpassendes wird genannt und bleibt in der Notiz', () => {
     const problems = (note, title) => readNote(note, title).noteProblems;
     const a = readNote('Waffe: XX\nCS2-K-FSV-25-ZZ');
-    expect(a.noteProblems).toEqual(['Waffe „XX“ unbekannt', 'Schlüssel „CS2-K-FSV-25-ZZ“ nicht ganz bekannt']);
+    expect(a.noteProblems).toEqual(['Waffe „XX“ unbekannt', 'Schlüssel „CS2-K-FSV-25-ZZ“ nicht vollständig bekannt']);
     expect(a.noteText).toBe('Waffe: XX\nCS2-K-FSV-25-ZZ');
     expect(a.entries).toHaveLength(1);
     expect(problems('Kaliber: K')).toEqual(['Kaliber ohne Waffe']);

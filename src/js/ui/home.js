@@ -32,7 +32,7 @@ export function renderHomeView() {
 
   const weapon = getWeaponLabel(store.state);
   byId('homeEditorInfo').textContent = store.isDirty
-    ? `⚠ Ungespeicherter Eintrag offen${weapon ? ` (${weapon})` : ''}`
+    ? `⚠ Ungespeicherter Eintrag geöffnet${weapon ? ` (${weapon})` : ''}`
     : 'Neuer Eintrag';
   renderAppointments();
   renderRecent(sessions);

@@ -114,5 +114,5 @@ test('Neue App: ein offener Entwurf bleibt über die Startseite erreichbar', asy
   await visible(page, 'shotPlotModal');
   await page.click('#btnPlotApply');
   await page.click('#btnHeaderHome');
-  await expect(page.locator('#homeEditorInfo')).toContainText('Ungespeicherter Eintrag offen');
+  await expect(page.locator('#homeEditorInfo')).toContainText('Ungespeicherter Eintrag geöffnet');
 });

@@ -81,7 +81,7 @@ test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftra
   await page.fill('#cardFormDistance', '25');
   await expect(page.locator('#cardFormKey')).toHaveText(K9);
   await page.click('#btnCardFormSave');
-  await expect(page.locator('#cardFormError')).toContainText('gibt es schon');
+  await expect(page.locator('#cardFormError')).toContainText('ist bereits vorhanden');
   await page.fill('#cardFormDistance', '1000');
   await page.selectOption('#cardFormProfile', { label: 'Duell' });
   await expect(page.locator('#cardFormKey')).toHaveText('G17-9-TN-1000-S10');
@@ -303,7 +303,7 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-IPMI: neuer Eintrag vorbereitet');
   await expect(page.locator('#stageListPanel')).toBeVisible();
   await go(page, shots('G17-9-TN-IPMI'));
-  await expect(page.locator('#toast')).toContainText('nur mit Ringscheibe');
+  await expect(page.locator('#toast')).toContainText('nur bei Ringscheiben möglich');
   await expect(page.locator('#shotPlotModal')).toBeHidden();
   await go(page, '#start?karte=G17-9-TN-10-FS');
   await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-10-FS: neuer Eintrag vorbereitet');
@@ -389,7 +389,7 @@ test('Karten drucken: alle Bögen in einem Druck, Karte genau 85 × 55 mm, danac
   await openCards(page);
   await page.click('#btnPrintCards');
   await expect(checkedCards(page)).toHaveCount(0);
-  await expect(page.locator('#cardPrintCount')).toHaveText('Alle schon gedruckt');
+  await expect(page.locator('#cardPrintCount')).toHaveText('Alle bereits gedruckt');
   await expect(page.locator('#btnCardPrintPreview')).toBeDisabled();
   await page.click('#btnCardPrintClose');
   await page.click('#btnNewCard');
@@ -409,7 +409,7 @@ test('Karten drucken: Auswahl bleibt bei „‹ Auswahl“, PNG je Bogen, Zurüc
   await seedCards(page, 12);
   await page.click('#btnPrintCards');
   await page.click('#btnCardPrintNone');
-  await expect(page.locator('#cardPrintCount')).toHaveText('Keine Karte gewählt');
+  await expect(page.locator('#cardPrintCount')).toHaveText('Keine Karte ausgewählt');
   await page.locator('#cardPrintList label').filter({ hasText: K22 }).click();
   await page.click('#btnCardPrintPreview');
   await expect(page.locator('.card-sheet img')).toHaveCount(1);

@@ -43,13 +43,13 @@ export function importShotLink(hash) {
 
 function importWithoutCard(link, on) {
   if (link.code && !store.targets.some(t => t.code === link.code)) {
-    showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben – Treffer kommen auf die Scheibe des Eintrags.`);
+    showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben. Die Treffer werden auf der Scheibe des Eintrags angezeigt.`);
     link.code = '';
   }
   if (acceptsLinkShots(store.state, on.day)) return openLinkShots(link, on);
   confirmDiscard(() => openLinkShots(link, on), {
     title: 'Ungespeicherter Eintrag',
-    message: 'Im Editor ist noch ein ungespeicherter Eintrag offen, in den die Treffer nicht passen. Verwerfen und einen neuen Eintrag für die Treffer anlegen?',
+    message: 'Ein ungespeicherter Eintrag ist geöffnet, zu dem die Treffer nicht passen. Möchtest du ihn verwerfen und einen neuen Eintrag für die Treffer anlegen?',
     okLabel: 'Verwerfen & neu',
     cancelLabel: 'Abbrechen'
   });
@@ -85,14 +85,14 @@ export function bindShotLinkEvents() {
     } catch {
       textEl.classList.remove('hidden');
       textEl.select();
-      showToast('Kopieren nicht erlaubt – Text markieren und kopieren');
+      showToast('Kopieren nicht möglich. Bitte markiere und kopiere den Text.');
     }
   });
   // Rückfallweg: Link bzw. ganze KI-Antwort einfügen
   const linkInput = byId('inputShotLink');
   const openPasted = () => {
     const hash = extractShotLink(linkInput.value);
-    if (!hash) return showToast('Kein Treffer-Link gefunden. Kopiere die ganze Antwort der KI und füge sie noch einmal ein.');
+    if (!hash) return showToast('Kein Treffer-Link gefunden. Kopiere die vollständige Antwort der KI und füge sie erneut ein.');
     linkInput.value = '';
     importShotLink(hash);
   };

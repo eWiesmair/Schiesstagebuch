@@ -118,7 +118,7 @@ function renderRangeList() {
   wrap.innerHTML = '';
   setMasterSummary('masterRanges', String(store.customRanges.length));
   if (!store.customRanges.length) {
-    wrap.appendChild(emptyHint('Noch keine Schießstände. Über „+ Neuer Stand“ anlegen – im Eintrag wählst du ihn dann nur noch aus.'));
+    wrap.appendChild(emptyHint('Noch keine Schießstände angelegt. Tippe auf „+ Neuer Schießstand“. Im Eintrag wählst du ihn dann aus.'));
     return;
   }
   sortByName(store.customRanges).forEach(r => wrap.appendChild(createMasterRow({
@@ -170,7 +170,7 @@ async function saveRangeForm() {
   if (badDay) return setError('rangeFormError', `${badDay.label}: „Bis“ muss nach „Von“ liegen.`);
   if (!isValidEmail(raw.email)) return setError('rangeFormError', EMAIL_ERROR);
   const rec = sanitizeRange({ ...raw, id: currentRecordId() || undefined });
-  if (!rec) return setError('rangeFormError', 'Bitte einen Namen angeben.');
+  if (!rec) return setError('rangeFormError', 'Bitte gib einen Namen an.');
   if (!isValidHomepage(raw.homepage)) return setError('rangeFormError', HOMEPAGE_ERROR);
   await saveMasterRecord({
     storeKey: 'customRanges', rec, label: 'Schießstand', errorId: 'rangeFormError', sanitizeList: sanitizeRangeList,

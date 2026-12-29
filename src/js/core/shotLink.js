@@ -71,7 +71,7 @@ export function parseShotLink(hash) {
     return { ok: false, error: 'Der Treffer-Link ist beschädigt.' };
   }
   const version = Number(params.get('v') || SHOT_LINK_VERSION);
-  if (version > SHOT_LINK_VERSION) return { ok: false, error: 'Der Treffer-Link stammt aus einer neueren App-Version – bitte die App aktualisieren.' };
+  if (version > SHOT_LINK_VERSION) return { ok: false, error: 'Der Treffer-Link stammt aus einer neueren App-Version. Bitte aktualisiere die App.' };
 
   const code = normalizeLinkCode(params.get('scheibe'));
   const kal = params.get('kal');
@@ -93,7 +93,7 @@ export function parseShotLink(hash) {
     }
     shots.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
   });
-  if (!shots.length) return { ok: false, error: 'Im Treffer-Link stehen keine gültigen Treffer.' };
+  if (!shots.length) return { ok: false, error: 'Der Treffer-Link enthält keine gültigen Treffer.' };
   const card = normalizeCardCode(params.get('karte'));
   const date = cleanText(params.get('datum'), 20);
   return { ok: true, code, ringMax, caliberMm, series, shots, dropped, ...(card ? { card } : {}), ...(date ? { date } : {}) };
@@ -146,7 +146,7 @@ export function getLinkDay(link, today) {
   const time = isIsoDate(raw) ? Date.parse(`${raw}T00:00:00Z`) : NaN;
   const valid = Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === raw && raw < today;
   if (valid) return { day: raw, note: `Eintrag vom ${formatShortDate(raw)}.` };
-  return { day: today, note: `Datum „${raw}“ aus dem Link passt nicht – Treffer gelten für heute.` };
+  return { day: today, note: `Datum „${raw}“ aus dem Link ist ungültig. Die Treffer werden dem heutigen Tag zugeordnet.` };
 }
 
 /* ------------------------------- Link und Auftrag für die KI-App ------------------------------- */

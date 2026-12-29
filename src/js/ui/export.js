@@ -66,7 +66,7 @@ const IMAGES = {
   plot: {
     label: 'Trefferbild', shareTitle: 'Trefferbild', shared: 'Trefferbild', alt: 'Trefferbild',
     available: hasShotPlotImage,
-    missing: 'Kein Trefferbild vorhanden – erst Treffer auf der Scheibe setzen.',
+    missing: 'Kein Trefferbild vorhanden. Setze zuerst Treffer auf der Scheibe.',
     draw: (target) => drawPlot(target.state),
     filename: buildPlotFilename
   }
