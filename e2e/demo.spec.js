@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, openSettingsPage, saveSession, startEmpty, test, visible } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, openSettingsPage, saveSession, startEmpty, test, visible } from './helpers.js';
 
 // Demo-Daten: kommen in der Testumgebung (lokale Datei) von der GitHub-Seite → abgefangen
 const DEMO_URL = /\/vorlagen\/demo\.json$/;
@@ -85,6 +85,28 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await startEmpty(page);
   await openImport(page);
   await expect(page.locator('#btnLoadDemo')).toBeEnabled(); // wieder wie am Anfang
+});
+
+test('Garmin → IPSC: „Beispiel ansehen“ nur, solange Demo-Daten geladen sind', async ({ page }) => {
+  const openIpsc = async () => {
+    await openSettingsPage(page, 'features');
+    await openFeature(page, 'featureGarmin');
+    await openFeature(page, 'garminIpsc');
+  };
+  await loadDemo(page);
+  await openIpsc();
+  await visible(page, 'watchExampleHint');
+  await page.click('#btnWatchExample');
+  await expect(page.locator('#watchTotal')).toHaveText('87 Schuss');
+  await page.click('#btnWatchClose');
+  await goHome(page);
+  await page.click('#btnHomeRemoveDemo');
+  await page.click('#btnConfirmOk');
+  await visible(page, 'homeWelcome');
+  await startEmpty(page);
+  await openIpsc();
+  await expect(page.locator('#btnWatchExample')).toBeHidden();
+  await expect(page.locator('#watchExampleHint')).toBeHidden();
 });
 
 test('Auch aus der Auswahl der leeren App; nach dem Entfernen steht sie wieder da', async ({ browser }) => {

@@ -104,14 +104,14 @@ test('Link beim Start; Verwerfen und Zurück-Taste schließen das Fenster ohne �
   await visible(page, 'viewHome');
 });
 
-test('Einstellungen → Funktionen → Garmin → IPSC: Beispiel und eingefügter Link; beschädigter Link nur mit Hinweis', async ({ page }) => {
+test('Einstellungen → Funktionen → Garmin → IPSC: kein Beispiel ohne Demo-Daten, eingefügter Link; beschädigter Link nur mit Hinweis', async ({ page }) => {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureGarmin');
   await expect(page.locator('#garminIpscBody')).toBeHidden();
   await openFeature(page, 'garminIpsc');
-  await page.click('#btnWatchExample');
-  await expect(page.locator('#watchTotal')).toHaveText('87 Schuss');
-  await page.click('#btnWatchClose');
+  await visible(page, 'inputWatchLink');
+  await expect(page.locator('#btnWatchExample')).toBeHidden(); // nur mit Demo-Daten (e2e/demo.spec.js)
+  await expect(page.locator('#watchExampleHint')).toBeHidden();
   await page.fill('#inputWatchLink', 'kein Link');
   await page.click('#btnOpenWatchLink');
   await expect(page.locator('#toast')).toContainText('Kein Link von der Uhr');

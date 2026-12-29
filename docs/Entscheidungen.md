@@ -73,6 +73,7 @@ welche Datei was macht in der [README](../README.md#struktur).
     wie viele. Zuordnung nach der Reihenfolge, die Uhr kennt keine Namen.
   - Eine unlesbare Zahl verwirft den ganzen Link, sonst rückten die folgenden Schüsse zur falschen Stage.
   - Einstellungen → Funktionen → **Garmin** ist der Hauptpunkt für alles zur Uhr, darin je Uhr-App ein Klapp-Punkt („IPSC“, „Ballistik“ nur mit der Funktion Ballistik); weitere Apps kommen dort dazu.
+    „Beispiel ansehen“ (IPSC) gibt es nur, solange Demo-Daten geladen sind (Nutzer 2026-12-29).
   - Die gewertete Zeit je Stage kommt vom Shot-Timer, nicht aus dem Link. Neu ist nur die Dauer des Eintrags (`duration`): Datenformat 15.
 
 ## Analyse

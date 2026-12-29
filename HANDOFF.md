@@ -1,11 +1,11 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #287) | **Status:** `stabil`, Stand inkl. #288
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/determined-franklin-hfhk7j` (Basis main nach #288) | **Status:** `stabil`, Stand inkl. #289
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Garmin → IPSC: „Beispiel ansehen“ nur mit Demo-Daten (#289, Nutzer 2026-12-29):** Knopf und Satz dazu sonst ausgeblendet (`renderWatchExample` in `ui/watchLink.js`); Link antippen und einfügen unverändert.
 - **Einstellungen → Funktionen gruppiert (#287, #288, Nutzer 2026-12-29):** Hauptpunkt „Garmin“ mit IPSC und Ballistik („Für Uhr kopieren“, nur mit Funktion Ballistik), Hauptpunkt „Mantis DryFire“ mit MantisX und Laser Academy. Nur Anordnung, Schalter und Daten unverändert.
 - **Schüsse von der Uhr per Link (#286, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
-- **Ballistik: „Für Uhr kopieren“ (#285, Nutzer 2026-12-29, P1–P3 A):** kopiert alle vollständigen Kombinationen samt Abgleich als Text „STB1“ für die geplante Uhr-App. Keine neue Datenstruktur. Konzept mit E1–E13 (eigene Uhr-App mit Aufzeichnung als „Schießen“, Garmin-Tasten) in `docs/Garmin-Ballistik-Konzept.md`.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.

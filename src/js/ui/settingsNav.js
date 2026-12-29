@@ -21,6 +21,7 @@ import { renderBallisticsUI } from './master.js';
 import { renderShareSelection } from './masterShare.js';
 import { renderFeatureToggles, renderStorageStatus } from './storage.js';
 import { renderTrashSection } from './trash.js';
+import { renderWatchExample } from './watchLink.js';
 
 // Funktionen: Schalter, Ballistik (Schalter und Status), KI-Scheibenfoto und Garmin (ohne Schalter, immer nutzbar), MantisX/Laser-Import
 function renderFeaturesPage() {
@@ -29,6 +30,7 @@ function renderFeaturesPage() {
   renderAppointmentSettings();
   setSectionSummary('featureKi', 'Verfügbar', 'ok');
   setSectionSummary('featureGarmin', 'Verfügbar', 'ok');
+  renderWatchExample();
   renderMantisImport();
   renderLaserImport();
 }
