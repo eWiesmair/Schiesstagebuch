@@ -1,14 +1,15 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/magical-clarke-t70ks5` (Basis main nach #283) | **Status:** `stabil`, Stand inkl. #284
+- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/sweet-dijkstra-mrk7ec` (Basis main nach #284) | **Status:** `stabil`, Stand inkl. #285
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Schüsse von der Uhr per Link (#285, Nutzer 2026-12-29, E9 B):** `#uhr?…` füllt IPSC-Stages (neuer Eintrag oder Eintrag vom selben Tag, Uhr überschreibt, „Rückgängig“); neues Feld Dauer (`duration`). Datenformat 15, alle Geräte aktualisieren. Uhr-App noch nicht gebaut.
 - **Konzept Schusszähler auf der Garmin-Uhr (#284, 2026-12-29):** `docs/Garmin-Schusszaehler-Konzept.md`, nur Doku. Grundsätze E1–E6 entschieden, Bauweg geprüft: Gerätedatei der Instinct 2 nur mit Garmin-Anmeldung, SDK nie ins öffentliche Repo. Auf der Uhr nichts ausprobiert.
 - **IPSC-Stages (#283, Nutzer 2026-12-28, E1–E4 A):** ein Eintrag je Match/Training mit `stages` (bis 30): Schuss und Zeit genügen, Ziele/Treffer/Strafen freiwillig, Hit Factor je Stage auch von Hand, Match-Prozent beim Bewerb. Datenformat 14, Kennzahlen-Version 3; alte Einträge werden beim Lesen zu einer Stage. Alle Geräte aktualisieren.
-- **Konzept Ballistik auf der Garmin-Uhr (#282, ergänzt in #284):** `docs/Garmin-Ballistik-Konzept.md`, nur Doku. Entschieden: Daten per „Für Uhr kopieren“, Widget mit Kurzansicht.
 
 ## Relevante Dateien
 - Welche Datei was macht: README, Abschnitt „Struktur“.
+- Schüsse von der Uhr: `core/watchLink.js`, `ui/watchLink.js`, Einstellungen → Funktionen → Garmin → IPSC; Tests `tests/watchLink.test.js`, `e2e/watchLink.spec.js`.
 - IPSC-Stages: `core/stages.js` (Format, Umwandlung), `core/rounds.js` (Raster), `core/stats.js`, `core/canvas/stageTable.js`, `ui/stages.js` (Anzeige), `ui/stageEdit.js` (Bedienung); Tests `tests/stages.test.js`, `e2e/stages.spec.js`.
 - Ballistik: `core/ballistics/shots.js` (Rechnung), `core/ballistics/text.js` (Texte), `ui/ballistics/view.js`; Tests `tests/ballistics*.test.js`, `e2e/ballistics.spec.js`.
 - Gefühl: `core/feeling.js`, `core/disciplines.js` (`compareFeelings`), `ui/feeling.js`, `ui/feelingFace.js`; Tests `tests/feeling.test.js`, `e2e/feeling.spec.js`, `e2e/stats.spec.js`.
@@ -31,7 +32,7 @@ Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 
 ## Nächster Schritt
 - Rückmeldung zu den IPSC-Stages (#283) am Stand (Eingabe am Handy, Bild mit vielen Stages).
-- Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe.
+- Schusszähler auf der Garmin-Uhr: `docs/Garmin-Schusszaehler-Konzept.md`, Fragen in Abschnitt 6 klären; der Nutzer richtet am PC den SDK-Manager ein (Abschnitt 7). Danach Entwurf der Uhr-Bildschirme, Bau erst nach Freigabe. Das Link-Format steht in Abschnitt 1.
 - Ballistik auf der Garmin-Uhr: `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 6; Reihenfolge zum Schusszähler ist als Frage offen.
 - Garmin Connect nur auf Wunsch wieder aufnehmen: Einstieg `docs/Garmin-Konzept.md`, Abschnitte 6 und 7.
 - Rückmeldung des Nutzers zu den neuen Texten im Ballistik-Rechner (#280) angekündigt.
