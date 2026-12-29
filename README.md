@@ -172,7 +172,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     gibt es noch nicht): Ein Link `…/Schiesstagebuch.html#uhr?v=1&datum=2026-12-29&dauer=42&s=24,12,32,19` öffnet ein Fenster mit den Schüssen je
     Stage bzw. Durchgang. Von dort in einen neuen Eintrag (Training oder Bewerb; Waffe, Munition, Schießstand und Wertung vom letzten IPSC-Eintrag)
     oder in einen IPSC-Eintrag desselben Tages: Dort überschreibt die Uhr die Schusszahlen, mit „Rückgängig“; Name, Zeit, Ziele und Treffer
-    bleiben. Gespeichert wird nichts von allein. Beispiel und Einfügefeld: **Einstellungen → Funktionen → Garmin → IPSC**
+    bleiben. Gespeichert wird nichts von allein. Einfügefeld und (nur mit Demo-Daten)
+    „Beispiel ansehen“: **Einstellungen → Funktionen → Garmin → IPSC**
   - Bewerb: Name und Platzierung erscheinen in der Grafik; der Bewerbsbericht ist ein eigenes PNG
   - **Ohne Ablauf** (Häkchen „Ablauf festlegen“ aus, Training/Bewerb, nicht bei IPSC): keine Treffer, Schusszahl von Hand; beim
     **Bewerb** zusätzlich Gesamtergebnis von Hand wie bei der Siegerehrung (optional „von max.“) –

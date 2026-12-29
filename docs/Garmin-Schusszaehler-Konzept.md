@@ -32,7 +32,7 @@ Die gewertete Zeit je Stage kommt weiter vom Shot-Timer, nicht von der Uhr. Stag
 | `s` | Schüsse je Stage in der Reihenfolge der Uhr, mit Komma getrennt; höchstens 30 Stages, 0 ist erlaubt |
 
 - Alles nach dem `#` bleibt am Handy und geht nicht an den Server. Eine unlesbare Zahl in `s` verwirft den ganzen Link.
-- Ausprobieren ohne Uhr: Einstellungen → Funktionen → Garmin → IPSC → „Beispiel ansehen“, oder dort einen Link einfügen.
+- Ausprobieren ohne Uhr: Einstellungen → Funktionen → Garmin → IPSC → Link einfügen; mit geladenen Demo-Daten auch „Beispiel ansehen“.
 
 ## 2. Entscheidungen des Nutzers
 

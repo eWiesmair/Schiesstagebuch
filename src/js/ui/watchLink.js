@@ -1,5 +1,5 @@
 // Schüsse von der Uhr (Link „#uhr?…“, core/watchLink.js): Fenster mit den Schüssen je Stage, dann neuer Eintrag, Eintrag vom selben Tag
-// oder verwerfen. Gespeichert wird nichts von allein. Dazu Einstellungen → Funktionen → Garmin → IPSC: Link einfügen, Beispiel ansehen.
+// oder verwerfen. Gespeichert wird nichts von allein. Dazu Einstellungen → Funktionen → Garmin → IPSC: Link einfügen, Beispiel ansehen (nur mit Demo-Daten).
 import { getEntryDayLabel, summarizeEntry } from '../core/entry.js';
 import { formatShortDate, plural } from '../core/format.js';
 import { cloneSessionToEditor, getTodayIso } from '../core/model.js';
@@ -128,6 +128,11 @@ function fillOpenEntry({ link }) {
       return true;
     }
   });
+}
+
+/** Einstellungen → Funktionen → Garmin → IPSC: Beispiel nur, solange Demo-Daten geladen sind (Nutzer 2026-12-29). */
+export function renderWatchExample() {
+  ['watchExampleHint', 'btnWatchExample'].forEach(id => byId(id).classList.toggle('hidden', !store.demoActive));
 }
 
 // Einstellungen → Funktionen → Garmin → IPSC
