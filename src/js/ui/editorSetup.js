@@ -1,9 +1,10 @@
-// Setup eines Eintrags im Editor: Waffe (mit Kaliber), Schießstand, Distanz-Chips, Wertungsmodus;
+// Setup eines Eintrags im Editor: Waffe (mit Kaliber), Anschlag, Schießstand, Distanz-Chips, Wertungsmodus;
 // Art, Ablauf und Ergebnis zeichnet discipline.js (renderDisciplineUI), die Munition ammo.js.
 import { plural, sortByName } from '../core/format.js';
 import { applyProfileToState, findProfileForState, ringMaxForProfile } from '../core/profiles.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber, groupWeaponsByType } from '../core/weapons.js';
 import { countHits } from '../core/model.js';
+import { getPosition, offersPosition, POSITIONS } from '../core/position.js';
 import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { countFilledStages, stageWords } from '../core/stages.js';
 import { store } from '../store.js';
@@ -100,6 +101,23 @@ function renderWeaponSelect() {
   }
 }
 
+// Anschlag wählen; nochmal tippen: keine Angabe
+export function selectPosition(id) {
+  if (getPosition(store.state) === id) delete store.state.position;
+  else store.state.position = id;
+  commitEditorChange();
+}
+
+function renderPositionButtons() {
+  byId('positionWrap').classList.toggle('hidden', !offersPosition(store.state));
+  const wrap = byId('positionButtons');
+  if (!wrap.childElementCount) {
+    wrap.innerHTML = POSITIONS.map(p => `<button type="button" data-position="${p.id}" class="chip min-w-0 px-1 py-2 text-xs">${p.label}</button>`).join('');
+  }
+  const current = getPosition(store.state);
+  wrap.querySelectorAll('button').forEach(b => setChipOn(b, b.dataset.position === current));
+}
+
 export function selectRangeById(id) {
   const range = store.customRanges.find(r => r.id === id) || null;
   if (id && !range) return;
@@ -156,6 +174,7 @@ export function renderSetupUI() {
   renderRangeSelect();
   renderWeaponSelect();
   renderAmmoPresetsUI();
+  renderPositionButtons();
   renderProfileSelect();
   renderDisciplineUI();
   renderSetupCardSummaries();

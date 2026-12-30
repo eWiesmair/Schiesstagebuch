@@ -293,6 +293,11 @@
                 <p id="ammoInfo" class="hidden text-[11px] text-slate-400 break-words"></p>
                 <p id="ammoCaliberWarning" class="hidden text-[11px] font-semibold text-amber-300"></p>
               </div>
+              <!-- Anschlag: nur bei Langwaffen, nicht bei IPSC (core/position.js); erneut antippen = keine Angabe -->
+              <div id="positionWrap" class="hidden space-y-1.5">
+                <span id="positionLabel" class="text-xs font-bold uppercase tracking-wider text-slate-400">Anschlag (optional)</span>
+                <div id="positionButtons" class="grid grid-cols-4 gap-1.5" role="group" aria-labelledby="positionLabel"></div>
+              </div>
               </div>
             </div>
 

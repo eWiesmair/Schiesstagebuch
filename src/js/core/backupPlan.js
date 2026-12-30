@@ -14,6 +14,7 @@ import { BACKUP_SETTING_DEFAULTS, BACKUP_SETTING_LABELS, normalizeImportedSessio
 import { comboLabel, mergeComboDope } from './combos.js';
 import { byStatus, describeChanges, FIELD_LABELS, formatShareValue, onlyLocalItem, same } from './importPlan.js';
 import { feelingLabel } from './feeling.js';
+import { positionLabel } from './position.js';
 import { formatDuration, getDuration } from './stages.js';
 import { HOME_OPTION_LABELS } from './homeOptions.js';
 import { SHORT_CODE_LABELS } from './shortCodes.js';
@@ -47,6 +48,7 @@ const SESSION_FIELDS = [
   ['ammo', 'Munition', (s) => s.ammo || '—'],
   ['location', 'Schießstand', (s) => s.location || '—'],
   ['distance', 'Distanz', (s) => s.distance || '—'],
+  ['position', 'Anschlag', (s) => positionLabel(s.position) || '—'],
   ['shots', 'Schuss', (s) => formatCount(getSessionSummary(s).totalShots)],
   ['score', 'Ergebnis', (s) => sessionResult(s)],
   ['stages', 'Stages', null],
