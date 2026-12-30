@@ -21,6 +21,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Sammelscheiben-Link (#302) | mit einem echten KI-Link: Frage „Auf N Schuss erhöhen“, Verteilung auf drei Runden, Ablauf nach „Übernehmen“ |
 | KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |
 | Termine (#277, #279) | Notiz am echten Kalender: Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei (KI-Auftrag neu kopieren); nach Aktualisieren aller Geräte „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis |
+| Ein Termin, ein Eintrag (#313) | am echten Kalender: Termin mit dem schon fertigen Eintrag (Scheibe und Runden ausgebessert) zeigt „Erfasst“ und öffnet ihn, vor und nach dem Ausbessern im Kalender |
 | Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I in Turm und Absehen, Knöpfe im Vollbild |
 | Trefferbild: Grenzfälle (#305) | am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün |
 | Knöpfe (#308) | am Handy ansehen: Passt die goldene Hauptaktion je Karte? |

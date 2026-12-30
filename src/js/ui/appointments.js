@@ -239,14 +239,27 @@ function openAppointment(id) {
   switchView('appointments:detail');
 }
 
-const findDone = (a, entry) => findSessionForAppointment(store.sessions, a, entry, cardRefs());
+// Eintrag zum Termin, auch der begonnene, noch nicht gespeicherte im Editor (nur mit fester Verknüpfung)
+function findEntry(a, entry) {
+  const draft = store.state && !store.state.id && store.state.appointment ? [store.state] : [];
+  return findSessionForAppointment([...draft, ...store.sessions], a, entry, cardRefs(), { otherIds: cache().events.map(e => e.id) });
+}
+// Im Editor offen und nicht gespeichert: dort weiter
+const isOpenInEditor = (s) => Boolean(s) && (s === store.state || (store.isDirty && s.id === store.state.id));
+// Stand eines Eintrags am Termin: 'new' | 'open' (im Editor) | 'done'
+function entryStatus(a, entry) {
+  const found = findEntry(a, entry);
+  return !found ? 'new' : isOpenInEditor(found) ? 'open' : 'done';
+}
+const ENTRY_ACTIONS = { new: 'Starten ›', open: 'Fortsetzen ›', done: 'Erfasst ›' };
+const ENTRY_BUTTONS = { new: 'Eintrag starten', open: 'Eintrag fortsetzen', done: 'Eintrag öffnen' };
 
 /** Zeile eines Termins (Startseite und Liste): Angaben für createAppointmentRow */
 function appointmentRow(a) {
   const today = getTodayIso();
   const isToday = a.date === today;
   const single = a.entries.length === 1; // sonst wählt man den Eintrag beim Termin
-  const done = isToday && a.entries.length > 0 && a.entries.every(e => findDone(a, e));
+  const done = isToday && a.entries.length > 0 && a.entries.every(e => entryStatus(a, e) === 'done');
   const title = titleOf(a);
   const problem = a.problem || a.noteProblems[0] || '';
   const place = problem.replace(/^\S+ (?=„)/, '') || // kurz: „XYZ“ unbekannt
@@ -255,8 +268,8 @@ function appointmentRow(a) {
     ...dateParts(a), isToday, problem: Boolean(problem), highlight: a.highlight,
     label: isToday ? `Heute · ${a.typeLabel}` : a.typeLabel, title,
     subtitle: [formatDay(a.date, { weekday: 'short' }).replace('.', ''), timeText(a), place].filter(Boolean).join(' · '),
-    action: done ? 'Erfasst ›' : isToday && single ? 'Starten ›' : isToday ? 'Ansehen ›' : describeDaysUntil(a.date, today),
-    // Am Tag selbst gleich den Eintrag starten (Nutzer 2026-12-25), schon erfasst: den Eintrag zeigen
+    action: done ? ENTRY_ACTIONS.done : isToday && single ? ENTRY_ACTIONS[entryStatus(a, a.entries[0])] : isToday ? 'Ansehen ›' : describeDaysUntil(a.date, today),
+    // Am Tag selbst gleich den Eintrag starten (Nutzer 2026-12-25), begonnen: dort weiter, schon erfasst: den Eintrag zeigen
     onClick: () => (isToday && single ? openOrStart(a, a.entries[0], store.activeView) : openAppointment(a.id))
   };
 }
@@ -374,7 +387,7 @@ function renderPlannedEntries(a) {
   byId('appointmentEntriesTitle').textContent = single ? 'Vorbereitet für den Eintrag' : 'Einträge';
   byId('appointmentEntriesSection').classList.toggle('hidden', !box.childElementCount);
   byId('btnAppointmentStart').classList.toggle('hidden', !single);
-  if (single) byId('btnAppointmentStart').textContent = findDone(a, a.entries[0]) ? 'Eintrag öffnen' : 'Eintrag starten';
+  if (single) byId('btnAppointmentStart').textContent = ENTRY_BUTTONS[entryStatus(a, a.entries[0])];
 }
 
 function createEntryRow(a, entry, index) {
@@ -384,7 +397,7 @@ function createEntryRow(a, entry, index) {
   const mid = addSpan(row, 'flex-1 min-w-0');
   addSpan(mid, 'block text-sm font-bold text-white break-words', entry.label || `Eintrag ${index + 1}`);
   addSpan(mid, 'block text-xs text-slate-400 break-words', describePlannedEntry(a, entry).map(f => f.value).join(' · '));
-  addSpan(row, 'shrink-0 text-xs font-semibold text-gold-300', findDone(a, entry) ? 'Erfasst ›' : 'Starten ›');
+  addSpan(row, 'shrink-0 text-xs font-semibold text-gold-300', ENTRY_ACTIONS[entryStatus(a, entry)]);
   row.addEventListener('click', () => openOrStart(a, entry, 'appointments'));
   return row;
 }
@@ -400,10 +413,12 @@ function showPage(page) {
 
 /* ------------------------------ Eintrag starten ------------------------------ */
 
-// Schon erfasst: Eintrag zeigen (from: Ansicht für „Zurück“), sonst starten
+// Im Editor offen: dort weiter; schon erfasst: Eintrag zeigen (from: Ansicht für „Zurück“); nur sonst neu starten (Nutzer 2026-12-30)
 function openOrStart(a, entry, from) {
-  const done = findDone(a, entry);
-  if (done) openEntryView(done.id, from); else startEntry(a, entry);
+  const found = findEntry(a, entry);
+  if (!found) startEntry(a, entry);
+  else if (isOpenInEditor(found)) switchView('editor');
+  else openEntryView(found.id, from);
 }
 
 function startEntry(a, entry) {

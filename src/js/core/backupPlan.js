@@ -58,7 +58,8 @@ const SESSION_FIELDS = [
   ['sensorRuns', 'Durchgänge', (s) => String((s.sensorRuns || []).length)],
   ['feeling', 'Gefühl', (s) => feelingLabel(s.feeling) || '—'],
   ['competitionName', 'Bewerb', (s) => s.competitionName || '—'],
-  ['competitionReport', 'Bericht', null]
+  ['competitionReport', 'Bericht', null],
+  ['appointment', 'Termin', null]
 ];
 const SESSION_IGNORED = new Set(['id', 'createdAt', 'updatedAt', 'summary', 'schemaVersion']);
 

@@ -21,6 +21,7 @@ import { moveSessionsToTrash, restoreSessionsFromTrash } from './trash.js';
 function buildSessionPayload(forceNewId = false) {
   const nowIso = new Date().toISOString();
   const st = store.state;
+  if (forceNewId && st.id) delete st.appointment; // Kopie: Zum Termin gehört weiter der bisherige Eintrag
   const id = (!forceNewId && st.id) ? st.id : createId();
   const createdAt = (!forceNewId && st.createdAt) ? st.createdAt : nowIso;
   const trimmed = Object.fromEntries(
@@ -164,6 +165,7 @@ export function confirmDeleteSession(id) {
         store.state.id = null;
         store.state.createdAt = null;
         store.state.updatedAt = null;
+        delete store.state.appointment; // gelöscht: Der Termin lässt sich neu starten
         store.isDirty = true;
         saveDraftToLocal();
         if (!wasDirty) editorBefore = JSON.stringify(store.state);
