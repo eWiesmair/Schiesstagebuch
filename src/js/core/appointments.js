@@ -19,6 +19,8 @@ import { applyWeaponToState } from './weapons.js';
 const MS_DAY = 86400000;
 /** So weit voraus werden Termine übernommen (Tage) */
 export const APPOINTMENT_DAYS = 400;
+/** So lange bleiben vergangene Termine am Gerät (Tage): nur für die Suche nach einem Foto von früher (core/cardEntry.js) */
+export const APPOINTMENT_PAST_DAYS = 14;
 
 /** Allgemeiner Termin: keine Art eines Eintrags (SESSION_TYPES), steht nur da */
 export const EVENT_TYPE = 'event';
@@ -161,8 +163,9 @@ export function describePlannedEntry(a, entry) {
   ].filter(([, value]) => value).map(([label, value]) => ({ label, value }));
 }
 
-/** Neuer Eintrag aus dem Termin: Tag, Art, Stand und Name; aus Schlüssel und Notiz auch Waffe, Kaliber, Munition, Distanz, Scheibe, Wertung und Ablauf. */
-export function createStateFromAppointment(a, refs, { sessions = [], entry = a.entries[0] } = {}) {
+/** Neuer Eintrag aus dem Termin: Tag, Art, Stand und Name; aus Schlüssel und Notiz auch Waffe, Kaliber, Munition, Distanz, Scheibe, Wertung und Ablauf.
+ * shots: Anzahl Treffer im Link, gilt ohne Ablauf wie bei createStateFromCard. */
+export function createStateFromAppointment(a, refs, { sessions = [], entry = a.entries[0], shots = 0 } = {}) {
   const type = a.type || 'training';
   const { profiles = [], targets = [] } = refs;
   const { card, weapon, caliber, distance, target, innerScoring, ammo, profile, format } = entry;
@@ -172,7 +175,7 @@ export function createStateFromAppointment(a, refs, { sessions = [], entry = a.e
   };
   let state;
   if (card && SESSION_TYPES[type].shooting) {
-    state = createNewEditorState({ ...createStateFromCard(card, refs, { sessions, day: a.date }), ...fields });
+    state = createNewEditorState({ ...createStateFromCard(card, refs, { sessions, day: a.date, shots }), ...fields });
   } else {
     state = createNewEditorState({ ...fields, distance });
     if (weapon) Object.assign(applyWeaponToState(state, weapon), caliber ? { weaponCaliber: caliber } : {});

@@ -28,12 +28,12 @@ export function setError(id, message) {
 }
 
 // Listenzeile (Nutzer G1 A): ganze Zeile öffnet die Detailseite (ui/itemPage.js), rechts nur „›“.
-// label: Name für die Ansage „… öffnen“ (Standard: Titel)
-export function createMasterRow({ icon, title, subtitle, label, onOpen }) {
+// label: Name für die Ansage „… öffnen“ (Standard: Titel); action: Wort statt nur „›“ („Starten ›“)
+export function createMasterRow({ icon, title, subtitle, label, action = '', onOpen }) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl bg-tactical-950 hover:bg-tactical-800 border border-white/10 text-left transition active:scale-[0.99]';
-  row.setAttribute('aria-label', `${label || title} öffnen`);
+  row.setAttribute('aria-label', action ? `${title}: ${action}` : `${label || title} öffnen`);
   if (icon) row.appendChild(icon);
   const text = document.createElement('span');
   text.className = 'min-w-0 flex-1';
@@ -49,9 +49,9 @@ export function createMasterRow({ icon, title, subtitle, label, onOpen }) {
   }
   row.appendChild(text);
   const chevron = document.createElement('span');
-  chevron.className = 'shrink-0 text-lg leading-none text-slate-500';
+  chevron.className = action ? 'shrink-0 text-xs font-semibold text-gold-300' : 'shrink-0 text-lg leading-none text-slate-500';
   chevron.setAttribute('aria-hidden', 'true');
-  chevron.textContent = '›';
+  chevron.textContent = action ? `${action} ›` : '›';
   row.appendChild(chevron);
   row.addEventListener('click', onOpen);
   return row;

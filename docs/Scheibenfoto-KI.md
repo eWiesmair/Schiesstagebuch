@@ -94,10 +94,14 @@ Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code),
 
 **Welcher Eintrag bekommt die Treffer?** Der vom selben Tag mit gleichem Stand, gleicher Waffe, gleichem Kaliber, gleicher Distanz,
 Scheibe und Wertung – zuerst der offene, sonst der zuletzt angelegte im Tagebuch. Andere **Munition** ergibt keinen eigenen
-Eintrag, ein anderes **Kaliber** derselben Waffe schon. Passt keiner, legt die App einen neuen Eintrag (Training) mit den
+Eintrag, ein anderes **Kaliber** derselben Waffe schon. Passt keiner, sucht die App den Schlüssel in den **Terminen des Tages** (Titel oder Notiz)
+und startet den Eintrag von dort, mit Art, Name und Ablauf. Sonst legt sie einen neuen Eintrag (Training) mit den
 Angaben der Karte an; Runden und Schüsse kommen vom letzten Eintrag mit derselben Karte. Ein anderer offener,
 ungespeicherter Eintrag wird vorher gespeichert.
 
+- **Mehrere passen** (derselbe Schlüssel zweimal am Termin, Training und Bewerb am selben Tag): Die App fragt, welcher Eintrag es ist. Der offene geht ohne
+  Frage weiter, solange eine Runde leer ist; „Anderen Eintrag wählen“ im Trefferbild wechselt.
+- Termine ohne Schlüssel zählen nicht. Vergangene Termine behält die App 14 Tage, sofern der Kalender sie noch liefert.
 - Sind alle Runden belegt, kommt eine neue dazu (höchstens 20) – erst mit „Übernehmen“.
 - Hat der gefundene Eintrag schon Treffer, legt **„Stattdessen neuer Eintrag“** im Trefferbild einen eigenen an (zweites
   Training am selben Tag).
@@ -107,8 +111,8 @@ ungespeicherter Eintrag wird vorher gespeichert.
 - Es gilt immer die Scheibe der Karte; hat die KI eine andere erkannt, steht das im Hinweis. Das Kaliber der Karte gilt vor dem
   aus dem Link.
 
-**Ohne Foto:** Den QR-Code der Karte mit der Handy-Kamera scannen – die App öffnet den passenden Eintrag von heute oder
-bereitet einen neuen vor.
+**Ohne Foto:** Den QR-Code der Karte mit der Handy-Kamera scannen – die App öffnet den passenden Eintrag von heute, startet
+ihn aus dem Termin oder bereitet einen neuen vor.
 
 **IPSC und Fallscheiben:** Karten gibt es auch dafür (z. B. „CS2-K-FSV-IPMI“, „CS2-K-FSV-10-FS“). QR-Code und Termin-Notiz gehen wie bei
 Ringscheiben, der passende Eintrag hat die gleiche Wertung (Minor/Major bzw. Fallscheiben). Treffer aus dem Foto gibt es dort nicht: Der

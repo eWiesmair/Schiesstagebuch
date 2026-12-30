@@ -4,7 +4,8 @@
 // Die App schreibt nichts in den Kalender. Der Link ist eine geteilte Einstellung (calendarSource); die geholten Termine sind
 // nur ein Zwischenspeicher dieses Geräts (Meta appointmentsCache), jedes Gerät holt sie selbst.
 import {
-  APPOINTMENT_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, EVENT_TYPE, findSessionForAppointment,
+  APPOINTMENT_DAYS, APPOINTMENT_PAST_DAYS, buildCalendarInstructions, createStateFromAppointment, describeAppointment, describeDaysUntil, describePlannedEntry, EVENT_TYPE,
+  findSessionForAppointment,
   normalizeCalendarUrl, sanitizeAppointments, upcomingAppointments
 } from '../core/appointments.js';
 import { dbGetMeta } from '../core/db.js';
@@ -62,11 +63,12 @@ function refreshCalendarViews() {
 // Text einer Kalenderdatei übernehmen; liefert die Anzahl kommender Termine oder null (keine Kalenderdatei)
 async function applyIcs(text, patch = {}) {
   if (!isIcs(text)) return null;
-  const from = getTodayIso();
-  const to = new Date(Date.parse(from) + APPOINTMENT_DAYS * 86400000).toISOString().slice(0, 10);
+  const today = getTodayIso();
+  const addDays = (n) => new Date(Date.parse(today) + n * 86400000).toISOString().slice(0, 10);
+  const [from, to] = [addDays(-APPOINTMENT_PAST_DAYS), addDays(APPOINTMENT_DAYS)]; // vergangene nur für Fotos von früher, die Liste zeigt sie nicht
   const events = sanitizeAppointments(parseIcs(text, { from, to }));
   await saveCache({ note: '', events, fetchedAt: new Date().toISOString(), ...patch });
-  return events.length;
+  return upcomingAppointments(events, today).length;
 }
 
 const countText = (n) => (n ? `${plural(n, 'Termin', 'Termine')} geladen` : 'Kalender gelesen, keine kommenden Termine');

@@ -129,6 +129,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Startseite: die nächsten Termine der Reihe nach, Anzahl einstellbar, Standard 3 (Nutzer 2026-12-29, E1/E2 je A). Verworfen: nächster Termin und nächster Bewerb
   (ein Training am selben Tag fehlte), letzte Zeile für den nächsten Bewerb freihalten. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
+- Vergangene Termine bleiben 14 Tage im Zwischenspeicher, nur für Fotos von früher (Nutzer 2026-12-30); Liste, Startseite und Anzahl zeigen sie nicht.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
 - Zwei Anleitungen (Nutzer 2026-12-29): „Kalender verbinden“ (Outlook und Google Kalender) und „Termine eintragen“ (Schreibweise). Die Beispiele prüft `tests/demo.test.js`
   mit den Demo-Daten. Verworfen: eine lange Seite für beides.
@@ -156,6 +157,11 @@ welche Datei was macht in der [README](../README.md#struktur).
 
 - Eine Karte = eine fertige Kombination. Gleicher Eintrag = gleicher Tag, Stand, Waffe, **Kaliber**, Distanz, Scheibe, Punkte; **Munition zählt nicht**
   (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
+- **Karte findet den Termin** (Nutzer 2026-12-30, E1–E4 je A; `core/cardEntry.js`): offener Eintrag → Tagebuch → Termin des Tages mit diesem Schlüssel → neues Training. Vorher
+  wurde aus dem Bewerb ein Training ohne Namen und Ablauf. Passen mehrere und ist ein Termin dabei, fragt die App; der offene Eintrag geht ohne Frage weiter, bis seine
+  Runden voll sind (verworfen: bei jedem Foto fragen; nie fragen und der Reihe nach füllen). „Anderen Eintrag wählen“ im Trefferbild ist der Ausweg.
+  Ein gestarteter, unveränderter Eintrag wird beim Wechsel nicht gespeichert: Das nächste Foto startet ihn neu aus dem Termin, leere Einträge bleiben nicht im Tagebuch.
+  Termine ohne Schlüssel zählen nicht (verworfen: bei gleichem Stand Art und Name übernehmen, das wäre geraten).
 - **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
   Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Wertungsmodi mit Scheibe P10, P11, S10, S11, LP10, LP11, LP12 (ein zweiter mit gleicher Wertung P10B). Munition hat ein Kürzel,
   gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
