@@ -24,6 +24,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Ein Termin, ein Eintrag (#313) | am echten Kalender: Termin mit dem schon fertigen Eintrag (Scheibe und Runden ausgebessert) zeigt „Erfasst“ und öffnet ihn, vor und nach dem Ausbessern im Kalender |
 | Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I in Turm und Absehen, Knöpfe im Vollbild |
 | Trefferbild: Grenzfälle (#305) | am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün |
+| Trefferbild: fehlende Treffer (#312) | nach einem echten Foto-Import: zwei Finger zoomen und verschieben, Treffer dicht neben einem anderen setzen, „+ Neuer Treffer“, volle Runde wächst; „+ Fehlschuss (0)“ im Eintrag und auf dem PNG |
 | Knöpfe (#308) | am Handy ansehen: Passt die goldene Hauptaktion je Karte? |
 | „Kalender verbinden“ | Schritte für Google Kalender am echten Konto ansehen (nicht geprüft) |
 | Texte im Ballistik-Rechner (#280) | Rückmeldung des Nutzers angekündigt |

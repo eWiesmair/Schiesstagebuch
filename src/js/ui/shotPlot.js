@@ -2,9 +2,10 @@
 // Der Dialog arbeitet auf einer Kopie (core/plotEdit.js) – erst „Übernehmen“ schreibt in den Eintrag.
 import { formatMm1 } from '../core/format.js';
 import {
-  addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
-  insertLinkShots, placeShot, plotEditResult, removeSelected, selectNextBorder, setCaliber, toggleSelected
+  addMiss, addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
+  insertLinkShots, placeShot, plotEditResult, removeSelected, restoreShot, selectNextBorder, setCaliber, snapshotShot, toggleSelected
 } from '../core/plotEdit.js';
+import { createPlotView, MAX_PLOT_ZOOM, placeView, pointInView, showPoint, stepZoom, viewHalf, zoomText } from '../core/plotView.js';
 import { getTileStyle } from '../core/scoring.js';
 import { describeGroupAngles, getGroupAngles, getViewRadius } from '../core/shotPlot.js';
 import { store } from '../store.js';
@@ -21,7 +22,11 @@ import { renderTargetSvg } from './targetSvg.js';
 let work = null; // Arbeitsstand (createPlotEdit), null = Dialog zu
 let full = false; // ganze Scheibe statt Ausschnitt
 let newEntry = null; // „Stattdessen neuer Eintrag“ (nur mit Scheibenkarte)
-let drag = null; // { s: Schuss unter dem Finger oder null, x, y: Start, moved }
+let view = createPlotView(); // Zoom und Ausschnitt
+let armed = false; // „+ Neuer Treffer“: der nächste Tipp setzt immer einen neuen Treffer
+let drag = null; // ein Finger: { s: Treffer zum Ziehen, tap: Treffer zum Auswählen (oder null), x, y: Start, at: Punkt in mm, before, moved }
+let pinch = null; // zwei Finger: { dist, z, at: Punkt zwischen den Fingern in mm }
+const pointers = new Map(); // Finger auf der Scheibe
 
 export function isShotPlotOpen() {
   return !byId('shotPlotModal').classList.contains('hidden');
@@ -30,7 +35,13 @@ export function isShotPlotOpen() {
 function closeShotPlot() {
   hideModal('shotPlotModal');
   work = null;
+  resetGestures();
+}
+
+function resetGestures() {
   drag = null;
+  pinch = null;
+  pointers.clear();
 }
 
 /**
@@ -43,6 +54,9 @@ export function openShotPlot(imported = null, { addRound = false, intro = '', on
   if (!edit) return showToast('Für das Trefferbild ist eine Scheibe mit Maßen erforderlich (Stammdaten → Scheiben). Wähle sie im Wertungsmodus aus.');
   work = edit;
   full = false;
+  armed = false;
+  view = createPlotView();
+  resetGestures();
   if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro, format });
   newEntry = onNewEntry;
   byId('btnPlotNewEntry').classList.toggle('hidden', !newEntry);
@@ -54,9 +68,9 @@ export function openShotPlot(imported = null, { addRound = false, intro = '', on
 const viewRadius = () => getViewRadius(work.face, [...work.shots.values()], { full });
 
 function renderShotPlot() {
-  const { face, round, rounds, caliber, note } = work;
-  const view = describePlotEdit(work);
-  byId('plotRoundLabel').textContent = view.title;
+  const { round, rounds, note } = work;
+  const info = describePlotEdit(work);
+  byId('plotRoundLabel').textContent = info.title;
   [['btnPlotPrevRound', round === 0], ['btnPlotNextRound', round >= rounds.length - 1]].forEach(([id, off]) => {
     byId(id).disabled = off;
     byId(id).classList.toggle('opacity-40', off);
@@ -64,23 +78,42 @@ function renderShotPlot() {
   byId('plotNote').textContent = note;
   byId('plotNote').classList.toggle('hidden', !note);
 
-  // Scheibe mit allen Treffern (andere Runden blass)
-  byId('plotTargetWrap').innerHTML = renderTargetSvg(face, {
-    R: viewRadius(), shots: view.shots, caliberMm: caliber, mean: view.mean, className: 'w-full h-full block'
-  });
-  byId('btnPlotFull').textContent = full ? 'Spiegel' : 'Ganze Scheibe';
+  renderTarget(info);
   renderSelected();
-  renderSlots(view.slots);
+  renderSlots(info.slots);
 
-  byId('plotStats').textContent = view.stats;
+  byId('plotStats').textContent = info.stats;
   const borders = byId('btnPlotBorders');
-  borders.classList.toggle('hidden', !view.openTotal);
-  borders.textContent = `Grenzfälle prüfen (${view.openTotal})`;
+  borders.classList.toggle('hidden', !info.openTotal);
+  borders.textContent = `Grenzfälle prüfen (${info.openTotal})`;
   // Visierkorrektur und Streuung als Winkel (Distanz des Eintrags, aktuelle Runde)
-  const angles = describeGroupAngles(getGroupAngles(store.state, view.group));
+  const angles = describeGroupAngles(getGroupAngles(store.state, info.group));
   byId('plotAngles').textContent = angles.join('\n');
   byId('plotAngles').classList.toggle('hidden', !angles.length);
 }
+
+// Scheibe mit allen Treffern (andere Runden blass) und die Knöpfe darunter; beim Zoomen und Verschieben genügt das.
+// Gezoomt bleibt der Ausschnitt stehen, auch wenn ein neuer Treffer weiter außen liegt.
+function renderTarget({ shots, mean } = describePlotEdit(work)) {
+  if (view.z === 1) Object.assign(view, { R: viewRadius(), cx: 0, cy: 0 });
+  byId('plotTargetWrap').innerHTML = renderTargetSvg(work.face, {
+    R: viewHalf(view), cx: view.cx, cy: view.cy, shots, caliberMm: work.caliber, mean, className: 'w-full h-full block'
+  });
+  byId('btnPlotFull').textContent = full ? 'Spiegel' : 'Ganze Scheibe';
+  byId('plotZoomText').textContent = zoomText(view);
+  byId('btnPlotZoomOut').disabled = view.z <= 1;
+  byId('btnPlotZoomIn').disabled = view.z >= MAX_PLOT_ZOOM;
+  const add = byId('btnPlotAdd');
+  add.setAttribute('aria-pressed', String(armed));
+  add.classList.toggle('is-armed', armed);
+  byId('plotHint').textContent = armed ? HINT_ARMED : HINT;
+}
+
+const HINT = 'Tippen: Treffer setzen oder auswählen · Treffer ziehen: verschieben · Zwei Finger: zoomen · Freie Fläche ziehen: Ausschnitt verschieben';
+const HINT_ARMED = 'Tippe auf die Stelle. Der neue Treffer wird immer gesetzt, auch auf einem vorhandenen.';
+
+// Den ausgewählten Treffer ins Bild holen (Auswahl über Kachel oder „Grenzfälle prüfen“ bei Zoom)
+const showSelected = () => showPoint(view, getEditShot(work, work.selected));
 
 function renderSelected() {
   const sel = describeSelected(work);
@@ -96,15 +129,16 @@ function renderSelected() {
     btn.textContent = t;
     btn.addEventListener('click', change(() => {
       if (chooseToken(work, t) === 'done') showToast('Alle Grenzfälle geprüft');
+      showSelected();
     }));
     return btn;
   }));
 }
 
-// Kachel-Markierung je Grenzfall-Stand: Rahmen und Punkt (ausgewählt: weißer Rahmen, der Punkt zeigt den Stand)
-const SLOT_RING = { open: 'ring-2 ring-yellow-400', ok: 'ring-2 ring-emerald-500' };
+// Kachel-Markierung je Grenzfall-Stand, Fehlschuss rot: Rahmen und Punkt (ausgewählt: weißer Rahmen, der Punkt zeigt den Stand)
+const SLOT_RING = { open: 'ring-2 ring-yellow-400', ok: 'ring-2 ring-emerald-500', miss: 'ring-2 ring-red-500' };
 const SLOT_DOT = { open: 'bg-yellow-400', ok: 'bg-emerald-400' };
-const SLOT_TITLE = { open: 'Grenzfall offen', ok: 'Grenzfall bestätigt' };
+const SLOT_TITLE = { open: 'Grenzfall offen', ok: 'Grenzfall bestätigt', miss: 'Fehlschuss' };
 
 function renderSlots(status = []) {
   const wrap = byId('plotSlots');
@@ -118,11 +152,13 @@ function renderSlots(status = []) {
     const state = status[s] || null;
     const ring = s === work.selected ? 'ring-2 ring-white' : (SLOT_RING[state] || '');
     btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${ring}`;
-    if (state) btn.dataset.border = state;
+    if (state === 'miss') btn.dataset.miss = '';
+    else if (state) btn.dataset.border = state;
     const style = getTileStyle(token, 'rings', work.ringMax);
     if (style) {
       applyTileStyle(btn, style);
       btn.textContent = token;
+      if (state === 'miss') btn.style.color = '#fca5a5';
     } else {
       btn.className += ' bg-tactical-950 border border-dashed border-white/15 text-slate-600';
       btn.textContent = '–';
@@ -133,7 +169,7 @@ function renderSlots(status = []) {
       btn.appendChild(dot);
     }
     btn.title = [`Schuss ${s + 1}`, hasPlot ? 'auf der Scheibe' : '', SLOT_TITLE[state] || ''].filter(Boolean).join(' · ');
-    btn.addEventListener('click', change(() => toggleSelected(work, s)));
+    btn.addEventListener('click', change(() => { toggleSelected(work, s); showSelected(); }));
     return btn;
   }));
 }
@@ -145,49 +181,92 @@ const change = (fn) => () => {
   renderShotPlot();
 };
 
-/* --------------------------- Antippen / Ziehen auf der Scheibe --------------------------- */
-// Fingerposition in mm ab Scheibenmitte
-function toMm(e) {
-  const svg = byId('plotTargetWrap').querySelector('svg');
-  if (!svg || !svg.getScreenCTM()) return null;
-  const pt = svg.createSVGPoint();
-  pt.x = e.clientX;
-  pt.y = e.clientY;
-  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-  return { x: Math.round(p.x * 10) / 10, y: Math.round(-p.y * 10) / 10 };
+/* --------------------------- Antippen / Ziehen / Zoomen auf der Scheibe --------------------------- */
+// Stelle im Bild als Anteil 0 … 1 (von links bzw. oben)
+function fractionOf({ x, y }) {
+  const rect = byId('plotTargetWrap').querySelector('svg').getBoundingClientRect();
+  return [(x - rect.left) / rect.width, (y - rect.top) / rect.height];
+}
+
+const pointAt = (pos) => pointInView(view, ...fractionOf(pos));
+const round1 = (v) => Math.round(v * 10) / 10;
+// Fingerposition in mm ab Scheibenmitte, auf 0,1 mm
+function toMm(pos) {
+  const { x, y } = pointAt(pos);
+  return { x: round1(x), y: round1(y) };
+}
+
+// Mitte und Abstand der beiden Finger
+function pinchState() {
+  const [a, b] = [...pointers.values()];
+  return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+}
+
+function startPinch() {
+  // Der erste Finger hat schon einen Treffer verschoben: zurück an die alte Stelle
+  if (drag && drag.moved && drag.before) {
+    restoreShot(work, drag.before);
+    renderShotPlot();
+  }
+  drag = null;
+  const { mid, dist } = pinchState();
+  pinch = { dist, z: view.z, at: pointAt(mid) };
 }
 
 function onPointerDown(e) {
-  const p = work && toMm(e);
-  if (!p) return;
-  drag = { s: findShotAt(work, p, viewRadius()), x: e.clientX, y: e.clientY, moved: false };
+  if (!work) return;
+  const pos = { x: e.clientX, y: e.clientY };
+  pointers.set(e.pointerId, pos);
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ältere Browser */ }
   e.preventDefault();
+  if (pointers.size === 2) return startPinch();
+  if (pointers.size > 2) return;
+  const p = toMm(pos);
+  const s = armed ? null : findShotAt(work, p, viewHalf(view), { preferSelected: true });
+  drag = {
+    ...pos, s, tap: armed ? null : findShotAt(work, p, viewHalf(view)), at: pointAt(pos),
+    before: s === null ? null : snapshotShot(work, s), moved: false
+  };
 }
 
 function onPointerMove(e) {
-  if (!work || !drag) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+  if (!work || !pointers.has(e.pointerId)) return;
+  const pos = { x: e.clientX, y: e.clientY };
+  pointers.set(e.pointerId, pos);
+  if (pinch) {
+    const { mid, dist } = pinchState();
+    placeView(view, (pinch.z * dist) / pinch.dist, pinch.at, ...fractionOf(mid));
+    return renderTarget();
+  }
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(pos.x - drag.x, pos.y - drag.y) < 6) return;
   drag.moved = true;
-  const p = drag.s === null ? null : toMm(e);
-  if (!p) return;
-  placeShot(work, drag.s, p);
-  renderShotPlot();
+  if (drag.s !== null) {
+    placeShot(work, drag.s, toMm(pos));
+    renderShotPlot();
+  } else if (view.z > 1) {
+    placeView(view, view.z, drag.at, ...fractionOf(pos));
+    renderTarget();
+  }
 }
+
+const showRoundFull = () => showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
 
 // Ohne Bewegung: vorhandenen Treffer auswählen bzw. neuen setzen
 function onPointerUp(e) {
+  pointers.delete(e.pointerId);
+  pinch = null;
   if (!work || !drag) return;
-  const { s, moved } = drag;
+  const { tap, moved } = drag;
   drag = null;
   if (moved) return;
-  if (s !== null) {
-    toggleSelected(work, s);
+  if (tap !== null) {
+    toggleSelected(work, tap);
   } else {
-    const p = toMm(e);
-    const result = p && addShot(work, p);
-    if (result === 'full') showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
+    const result = addShot(work, toMm({ x: e.clientX, y: e.clientY }));
+    if (result === 'full') showRoundFull();
     if (result !== 'added') return;
+    armed = false;
   }
   renderShotPlot();
 }
@@ -219,9 +298,13 @@ export function bindShotPlotEvents() {
   });
   onClick('btnPlotPrevRound', change(() => changeRound(work, -1)));
   onClick('btnPlotNextRound', change(() => changeRound(work, 1)));
-  onClick('btnPlotFull', change(() => { full = !full; }));
+  onClick('btnPlotFull', change(() => { full = !full; view.z = 1; }));
+  onClick('btnPlotAdd', change(() => { armed = !armed; }));
+  onClick('btnPlotZoomIn', change(() => stepZoom(view, 1, getEditShot(work, work.selected))));
+  onClick('btnPlotZoomOut', change(() => stepZoom(view, -1, getEditShot(work, work.selected))));
+  onClick('btnPlotMiss', change(() => { if (addMiss(work) === 'full') showRoundFull(); }));
   onClick('btnPlotDelete', change(() => removeSelected(work)));
-  onClick('btnPlotBorders', change(() => selectNextBorder(work)));
+  onClick('btnPlotBorders', change(() => { selectNextBorder(work); showSelected(); }));
 
   const caliberInput = byId('inputPlotCaliber');
   caliberInput.addEventListener('input', () => {
@@ -235,5 +318,9 @@ export function bindShotPlotEvents() {
   wrap.addEventListener('pointerdown', onPointerDown);
   wrap.addEventListener('pointermove', onPointerMove);
   wrap.addEventListener('pointerup', onPointerUp);
-  wrap.addEventListener('pointercancel', () => { drag = null; });
+  wrap.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+    pinch = null;
+    drag = null;
+  });
 }

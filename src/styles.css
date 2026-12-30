@@ -34,6 +34,10 @@
   .header-icon { @apply shrink-0 w-8 h-8 grid place-items-center rounded-lg border transition active:scale-95; }
   .header-icon svg { @apply w-[18px] h-[18px]; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .modal-close { @apply shrink-0 min-w-[36px] min-h-[36px] px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 text-base font-semibold leading-none transition; }
+  /* Trefferbild: Knöpfe unter der Scheibe; is-armed = der nächste Tipp setzt einen neuen Treffer */
+  .plot-btn { @apply min-h-[36px] min-w-[36px] px-2 rounded-lg bg-tactical-800 border border-white/10 text-xs font-semibold text-slate-200 transition disabled:opacity-40; }
+  .plot-btn.is-miss { @apply border-red-500/60 text-red-300; }
+  .plot-btn.is-armed { @apply bg-sky-500/20 border-sky-400 text-sky-200; }
   /* Einstellungsseiten (Nutzer 2026-12-29): Überschrift über der Karte, Karte bzw. Liste, Zeile mit Symbol, Texte; keine Karte in einer Karte */
   .set-group { @apply px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400; }
   .set-list { @apply rounded-2xl bg-tactical-900 border border-white/10 overflow-hidden; }

@@ -11,17 +11,20 @@ export const SHOT_COLORS = {
 };
 
 const n1 = (v) => Math.round(v * 10) / 10;
+const n3 = (v) => Math.round(v * 1000) / 1000; // Ausschnitt beim Verschieben ohne Sprünge
 
 /**
  * face: Scheibenmaße (getTargetGeometry), R: sichtbarer Radius (mm),
  * shots: [{ x, y, kind: 'active' | 'border' | 'other', selected, label }], caliberMm, mean: { x, y } | null
+ * cx, cy: Mitte des Ausschnitts in mm (Zoom im Trefferbild-Dialog, sonst die Scheibenmitte)
  * meanScale: Kreuz größer und mit hellem Rand (viele Treffer); thumbnail: sehr kleines Bild (kräftiges Kreuz, ohne Ringzahlen); before: früherer Treffpunkt { x, y } als Ring
  */
-export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, id = '', className = '' } = {}) {
+export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, id = '', className = '' } = {}) {
   const parts = [];
   const fs = n1(face.step * 0.42);
-  const { black, rings, numbers } = describeTargetFace(face, { R, numberSize: fs });
-  parts.push(`<rect x="${n1(-R)}" y="${n1(-R)}" width="${n1(2 * R)}" height="${n1(2 * R)}" fill="${TARGET_COLORS.paper}"/>`);
+  const { black, rings, numbers } = describeTargetFace(face, { R: R + Math.max(Math.abs(cx), Math.abs(cy)), numberSize: fs });
+  const [left, top, size] = cx || cy ? [cx - R, -cy - R, 2 * R].map(n3) : [n1(-R), n1(-R), n1(2 * R)];
+  parts.push(`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="${TARGET_COLORS.paper}"/>`);
   if (black !== null) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${TARGET_COLORS.black}"/>`);
   const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
   rings.forEach(({ r, color, inner }) => {
@@ -56,7 +59,7 @@ export function renderTargetSvg(face, { R, shots = [], caliberMm = 9, mean = nul
     parts.push(cross(w, SHOT_COLORS.mean));
   }
   const attrs = [id ? `id="${id}"` : '', className ? `class="${className}"` : ''].filter(Boolean).join(' ');
-  return `<svg ${attrs} viewBox="${n1(-R)} ${n1(-R)} ${n1(2 * R)} ${n1(2 * R)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;
+  return `<svg ${attrs} viewBox="${left} ${top} ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;
 }
 
 /** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu); ohne Scheibe (null) ein Symbol „0–N“ mit dem Höchstwert. */
