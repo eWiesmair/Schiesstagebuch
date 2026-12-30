@@ -121,6 +121,7 @@ async function init() {
     // Prüfen, ob referenzierte ID noch in DB existiert
     if (store.state.id && !store.sessions.some(s => s.id === store.state.id)) {
       store.state.id = null;
+      delete store.state.appointment; // inzwischen gelöscht: Der Termin lässt sich neu starten
     }
     store.isDirty = Boolean(draft.isDirty);
     // Entwurf mit den Stammdaten verknüpfen (ältere Entwürfe ohne IDs, inzwischen umbenannte Datensätze)

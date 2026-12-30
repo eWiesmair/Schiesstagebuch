@@ -5,9 +5,10 @@
 // Weitere Angaben und mehrere Schlüssel stehen in der Notiz (core/appointmentNote.js).
 // „Veranstaltung“ (Weihnachtsfeier, Reinigungstag …) steht nur im Kalender: kein Eintrag, der Ort darf frei sein (Nutzer 2026-12-25).
 // Unbekannter Typ oder Stand: Der Termin bleibt und nennt, was nicht passt. Reine Funktionen.
+import { buildAppointmentLink } from './appointmentLink.js';
 import { describeFormatProblem, parseFormat, planEntries, readAppointmentNote } from './appointmentNote.js';
 import { applyProfileToState, applyTargetToState } from './profiles.js';
-import { createStateFromCard, matchesCardOn } from './cards.js';
+import { createStateFromCard, matchesCardOn, sameDistanceAsCard, sameGunAsCard } from './cards.js';
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
 import { cleanText, sortByName } from './format.js';
 import { createNewEditorState, resolveFormat } from './model.js';
@@ -114,36 +115,70 @@ const stageFromFormat = ({ paperTargets, steelTargets }) => ({ paperTargets, ste
 
 // Ablauf des Termins im Eintrag? IPSC: die erste Stage hat diese Ziele
 function formatFits(session, format) {
-  const source = format.ipsc ? getStages(session)[0] : session;
+  const source = (format.ipsc ? getStages(session)[0] : session) || {};
   return Object.entries(format).every(([key, value]) => key === 'ipsc' || source[key] === value);
 }
 
-/**
- * Schon erfasst? Eintrag vom selben Tag mit gleicher Art, sonst null. Ein Eintrag je Termin: gleicher Stand oder Name genügt.
- * Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination; jeder erfasste Eintrag zählt nur einmal, zwei gleiche Schlüssel
- * brauchen also zwei. Gibt es dieselbe Kombination am Termin mit anderem Ablauf, muss auch der passen.
- */
-export function findSessionForAppointment(sessions, a, entry = a.entries[0], refs = {}) {
-  const lower = (text) => String(text || '').toLowerCase();
-  const sameDay = (sessions || []).filter(s => s.date === a.date && s.sessionType === a.type);
-  const byName = (n) => (n && sameDay.find(s => lower(s.competitionName) === n)) || null;
-  if (a.entries.length < 2) return byName(entry ? lower(entryName(a, entry)) : '') || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
+// Eintrag des Termins → erfasster Eintrag, jeder erfasste nur einmal
+function createClaims(entries) {
+  const claimed = new Map();
+  const taken = new Set();
+  return {
+    get: (e) => claimed.get(e) || null,
+    open: () => entries.filter(e => !claimed.has(e)),
+    free: (list) => list.filter(s => !taken.has(s)),
+    set: (e, s) => { if (e && s && !claimed.has(e) && !taken.has(s)) { claimed.set(e, s); taken.add(s); } }
+  };
+}
 
-  const claimed = new Map(); // Eintrag des Termins → erfasster Eintrag
-  const claim = (e, s) => { if (s) claimed.set(e, s); };
-  a.entries.filter(e => e.label).forEach(e => claim(e, byName(lower(entryName(a, e)))));
-  const taken = new Set(claimed.values());
+// Verknüpfte Einträge gehören sicher zu diesem Termin: gleicher Schlüssel; wurde die Notiz inzwischen geändert, der passende (mit Ablauf),
+// sonst der an derselben Stelle, sonst der nächste offene
+function claimLinked(claims, linked, a, refs) {
+  const linkOf = (e) => buildAppointmentLink(a, e);
+  const pass = (fits) => claims.free(linked).forEach(s => claims.set(claims.open().find(e => fits(s, e)), s));
+  pass((s, e) => s.appointment.key === linkOf(e).key && s.appointment.index === linkOf(e).index);
+  pass((s, e) => s.appointment.key === linkOf(e).key);
+  pass((s, e) => matchesCardOn(s, e.card, refs, a.date) && (!e.format || formatFits(s, e.format)));
+  pass((s, e) => s.appointment.index === linkOf(e).index);
+  pass(() => true);
+}
+
+/**
+ * Schon gestartet oder erfasst? Eintrag aus sessions, sonst null. Zuerst zählt die feste Verknüpfung (Feld appointment, Nutzer 2026-12-30),
+ * egal was am Eintrag geändert wurde. Einträge ohne sie (früher oder anders angelegt) müssen vom selben Tag und gleicher Art sein.
+ * Ein Eintrag je Termin: gleicher Stand oder Name genügt. Mehrere: gleicher Name (mit Bezeichnung) oder gleiche Kombination; jeder erfasste
+ * Eintrag zählt nur einmal, zwei gleiche Schlüssel brauchen also zwei. Gibt es dieselbe Kombination am Termin mit anderem Ablauf, geht der
+ * passende vor. Was dann noch offen ist, bekommt den übrigen Eintrag mit gleicher Waffe (Scheibe, Distanz oder Ablauf ausgebessert).
+ * otherIds: Kennungen aller geholten Termine – was mit einem anderen davon verknüpft ist, zählt hier nicht.
+ */
+export function findSessionForAppointment(sessions, a, entry = a.entries[0], refs = {}, { otherIds = [] } = {}) {
+  const lower = (text) => String(text || '').toLowerCase();
+  const linkedTo = (s) => (s.appointment ? s.appointment.id : '');
+  const byCreated = (last) => (x, y) => String(x.createdAt || last).localeCompare(String(y.createdAt || last));
+  const linked = (sessions || []).filter(s => a.id && linkedTo(s) === a.id).sort(byCreated('~')); // noch nicht gespeichert: zuletzt
+  const others = new Set(otherIds);
+  const sameDay = (sessions || []).filter(s => s.date === a.date && s.sessionType === a.type && !linked.includes(s) && !others.has(linkedTo(s)));
+  const byName = (n) => (n && sameDay.find(s => lower(s.competitionName) === n)) || null;
+  if (a.entries.length < 2) {
+    return linked[0] || byName(entry ? lower(entryName(a, entry)) : '') || byName(lower(a.name)) || (a.range && sameDay.find(s => s.rangeId === a.range.id)) || null;
+  }
+
+  const claims = createClaims(a.entries);
+  claimLinked(claims, linked, a, refs);
+  claims.open().filter(e => e.label).forEach(e => claims.set(e, byName(lower(entryName(a, e)))));
   // Der zuerst angelegte gehört zum ersten Schlüssel; Schlüssel mit Ablauf wählen vor denen ohne
-  const free = sameDay.filter(s => !taken.has(s)).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
+  const inOrder = [...sameDay].sort(byCreated(''));
   const formatOf = (e) => JSON.stringify(e.format);
   const hasTwin = (e) => a.entries.some(o => o !== e && !o.label && !e.label && formatOf(o) !== formatOf(e) && findSameCard([{ ...o.card, id: 'other' }], e.card));
   const sameFormat = (s, e) => !e.format || !hasTwin(e) || formatFits(s, e.format);
-  const open = a.entries.filter(e => !claimed.has(e));
-  [...open.filter(e => e.format), ...open.filter(e => !e.format)].forEach(e => {
-    const i = free.findIndex(s => matchesCardOn(s, e.card, refs, a.date) && sameFormat(s, e));
-    if (i >= 0) claim(e, free.splice(i, 1)[0]);
-  });
-  return claimed.get(entry) || null;
+  const open = claims.open();
+  [...open.filter(e => e.format), ...open.filter(e => !e.format)]
+    .forEach(e => claims.set(e, claims.free(inOrder).find(s => matchesCardOn(s, e.card, refs, a.date) && sameFormat(s, e))));
+  // Ausgebessert: gleiche Waffe, dazu Stand oder Name; je mehr von Distanz und Ablauf noch stimmt, desto eher
+  const samePlace = (s, e) => s.rangeId === e.card.rangeId || Boolean(a.name && lower(s.competitionName) === lower(a.name));
+  const score = (s, e) => Number(sameDistanceAsCard(s, e.card)) + Number(Boolean(e.format) && formatFits(s, e.format));
+  [2, 1, 0].forEach(n => claims.open().forEach(e => claims.set(e, claims.free(inOrder).find(s => samePlace(s, e) && sameGunAsCard(s, e.card, refs) && score(s, e) === n))));
+  return claims.get(entry);
 }
 
 /** Vorbereitete Angaben zum Anzeigen: [{ label, value }]; nur, was die Art des Eintrags kennt */
@@ -161,13 +196,14 @@ export function describePlannedEntry(a, entry) {
   ].filter(([, value]) => value).map(([label, value]) => ({ label, value }));
 }
 
-/** Neuer Eintrag aus dem Termin: Tag, Art, Stand und Name; aus Schlüssel und Notiz auch Waffe, Kaliber, Munition, Distanz, Scheibe, Wertung und Ablauf. */
+/** Neuer Eintrag aus dem Termin: Tag, Art, Stand und Name; dazu die Verknüpfung mit dem Termin; aus Schlüssel und Notiz auch Waffe, Kaliber, Munition, Distanz, Scheibe, Wertung und Ablauf. */
 export function createStateFromAppointment(a, refs, { sessions = [], entry = a.entries[0] } = {}) {
   const type = a.type || 'training';
   const { profiles = [], targets = [] } = refs;
   const { card, weapon, caliber, distance, target, innerScoring, ammo, profile, format } = entry;
+  const appointment = buildAppointmentLink(a, entry);
   const fields = {
-    date: a.date, sessionType: type, competitionName: SESSION_TYPES[type].named ? entryName(a, entry) : '',
+    ...(appointment ? { appointment } : {}), date: a.date, sessionType: type, competitionName: SESSION_TYPES[type].named ? entryName(a, entry) : '',
     ...(a.range ? { rangeId: a.range.id, location: a.range.name } : {})
   };
   let state;

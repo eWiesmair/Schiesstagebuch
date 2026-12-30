@@ -120,6 +120,69 @@ test('Am Tag selbst startet die Zeile den Eintrag, danach öffnet sie ihn', asyn
   await visible(page, 'viewEntry');
 });
 
+test('Ein Termin, ein Eintrag: Begonnenes wird fortgesetzt, auch nach Änderungen am Eintrag; neu erst nach dem Löschen', async ({ page }) => {
+  await serve(page, ics(['h', 0, 'Bewerb - FSV - Heutecup'], ['z', 0, 'Bewerb - FSV - Zweitcup']));
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('2 Termine geladen');
+  await goHome(page);
+  const row = home(page).filter({ hasText: 'Heutecup' });
+  const other = home(page).filter({ hasText: 'Zweitcup' });
+  const name = page.locator('#inputCompetitionName');
+  await row.click();
+  await visible(page, 'viewEditor');
+  await goHome(page);
+  await expect(row).toContainText('Fortsetzen'); // auch ohne Eingabe
+  await row.click();
+  await name.fill('Umbenannt');
+  await name.press('Tab');
+  await goHome(page);
+  await page.reload();
+  await expect(row).toContainText('Fortsetzen');
+  await expect(other).toContainText('Starten');
+  await row.click(); // ohne Rückfrage dort weiter
+  await visible(page, 'viewEditor');
+  await expect(name).toHaveValue('Umbenannt');
+  await expect(page.locator('#confirmModal')).toBeHidden();
+
+  // Gespeichert, danach Tag und Art geändert: bleibt der Eintrag dieses Termins
+  await page.click('#tabBtnSetup');
+  await page.click('[data-session-type="training"]');
+  await page.fill('#inputDate', '2026-01-02');
+  await page.press('#inputDate', 'Tab');
+  await saveSession(page);
+  await goHome(page);
+  await expect(row).toContainText('Erfasst');
+  await expect(other).toContainText('Starten'); // gleicher Tag und Stand, eigener Eintrag
+  await page.click('#homeAppointmentsAll');
+  await page.locator('#appointmentsList button', { hasText: 'Heutecup' }).click();
+  await visible(page, 'viewEntry');
+
+  // Beim Bearbeiten wieder „Fortsetzen“; ein anderer Termin fragt vorher nach
+  await page.click('#btnEntryEdit');
+  await visible(page, 'viewEditor');
+  await page.click('#tabBtnSetup');
+  await page.click('[data-session-type="competition"]');
+  await goHome(page);
+  await expect(row).toContainText('Fortsetzen');
+  await other.click();
+  await expect(page.locator('#confirmModal')).toContainText('Ungespeicherter Eintrag');
+  await page.locator('#confirmModal').getByRole('button', { name: 'Fortsetzen', exact: true }).click();
+  await visible(page, 'viewEditor');
+  await page.click('#btnSaveAsCopy'); // Kopie gehört nicht zum Termin
+  await expect(page.locator('#toast')).toContainText('Als neuer Eintrag gespeichert');
+  await goHome(page);
+  await expect(row).toContainText('Erfasst');
+
+  await row.click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryDetails')).toContainText('02.01.2026');
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await goHome(page);
+  await expect(row).toContainText('Starten');
+});
+
 test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkannt', async ({ page }) => {
   await serve(page, ics(['k', 0, 'Bewerb - FSV - Krampus\r\nDESCRIPTION:Bewerb 2: CS2-9-FSV-25-P10\\nBewerb 4: CS2-9-FSV-50-P10 6x5\\nAblauf: 3x10\\nNennschluss 1.12.\\nMunition: XX']));
   await page.click('#homeTileMaster');

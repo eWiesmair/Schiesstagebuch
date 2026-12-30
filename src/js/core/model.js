@@ -1,6 +1,7 @@
 // Datenmodell eines Trainings: IDs, leere Serien, Editor-Zustand, Normalisierung.
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
+import { normalizeAppointmentLink } from './appointmentLink.js';
 import { getFeeling } from './feeling.js';
 import { isIsoDate, toIsoDate } from './format.js';
 import { clearRows, getTargetPlan, normalizeRows, normalizeShotCount, resolveFormat } from './rounds.js';
@@ -117,6 +118,9 @@ export function cloneSessionToEditor(src = {}) {
   // Gefühl (1–5): nur mit Angabe und nur bei Arten mit Gefühl
   const feeling = getFeeling({ ...src, sessionType });
   if (feeling) out.feeling = feeling;
+  // Termin, aus dem der Eintrag gestartet wurde: nur mit Angabe
+  const appointment = normalizeAppointmentLink(src.appointment);
+  if (appointment) out.appointment = appointment;
   // Dauer in Minuten: nur IPSC mit Stages und nur mit Angabe
   const duration = getDuration({ ...src, scoringMode, sessionType });
   if (duration !== null) out.duration = duration;

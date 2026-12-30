@@ -128,6 +128,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
 - Startseite: die nächsten Termine der Reihe nach, Anzahl einstellbar, Standard 3 (Nutzer 2026-12-29, E1/E2 je A). Verworfen: nächster Termin und nächster Bewerb
   (ein Training am selben Tag fehlte), letzte Zeile für den nächsten Bewerb freihalten. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
+- Ein Termin, ein Eintrag (Nutzer 2026-12-30, E1/E2 je A): Der Eintrag merkt sich seinen Termin (Feld `appointment`, Datenformat 16, weil ältere App-Versionen es
+  verwerfen). Neu angelegt wird nur, wenn es keinen gibt; Begonnenes geht im Editor weiter, Gespeichertes öffnet die Ansicht. Grund: Am Eintrag wurden Scheibe und
+  Rundenzahl ausgebessert, der Termin bot dann einen neuen an. Ist die Notiz im Kalender geändert, zählt der passende Schlüssel, sonst die Stelle. Kopien, Vorlagen und
+  gelöschte Einträge sind nicht verknüpft. Verworfen: nur besser raten (kein Datenfeld), vom Termin gleich in den Editor eines gespeicherten Eintrags.
+- Einträge ohne Verknüpfung (früher, von Hand oder über eine Karte angelegt) erkennt die App an Tag, Art, Stand oder Name; bei mehreren Schlüsseln genügt für einen
+  sonst offenen die gleiche Waffe. Dafür gilt ein zusätzliches freies Training mit dieser Waffe am selben Tag und Stand als der geplante Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
 - Zwei Anleitungen (Nutzer 2026-12-29): „Kalender verbinden“ (Outlook und Google Kalender) und „Termine eintragen“ (Schreibweise). Die Beispiele prüft `tests/demo.test.js`
