@@ -1,6 +1,7 @@
 // Datenmodell eines Trainings: IDs, leere Serien, Editor-Zustand, Normalisierung.
 import { DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND } from './constants.js';
 import { normalizeCompetitionFields } from './competition.js';
+import { normalizeAppointmentLink } from './appointmentLink.js';
 import { getFeeling } from './feeling.js';
 import { isIsoDate, toIsoDate } from './format.js';
 import { clearRows, getTargetPlan, normalizeRows, normalizeShotCount, resolveFormat } from './rounds.js';
@@ -121,6 +122,9 @@ export function cloneSessionToEditor(src = {}) {
   // Anschlag: nur mit Angabe und nur bei Langwaffen (nicht IPSC)
   const position = getPosition({ ...src, ...out });
   if (position) out.position = position;
+  // Termin, aus dem der Eintrag gestartet wurde: nur mit Angabe
+  const appointment = normalizeAppointmentLink(src.appointment);
+  if (appointment) out.appointment = appointment;
   // Dauer in Minuten: nur IPSC mit Stages und nur mit Angabe
   const duration = getDuration({ ...src, scoringMode, sessionType });
   if (duration !== null) out.duration = duration;

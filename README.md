@@ -248,7 +248,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   der Ort darf frei sein), Schießstand als Kürzel oder Name, statt des Stands auch der ganze Schlüssel
   (`Training - CS2-K-FSV-25-P10`). Bei Weiterbildung, DryFire und Siegerehrung darf der Stand fehlen (`Weiterbildung - Jagdkurs`). Unbekanntes wird mit Hinweis gezeigt. Startseite: die nächsten Termine (Anzahl einstellbar), „Alle ›“ öffnet
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
-  Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile, danach öffnet sie den Eintrag. **Notiz des Termins:** Jeder Eintrag ist ein
+  Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile. Der Eintrag bleibt mit dem Termin verknüpft (Feld `appointment`): Begonnen und nicht gespeichert heißt
+  die Zeile „Fortsetzen“ und führt zurück in den Editor, gespeichert „Erfasst“ und öffnet ihn; neu angelegt wird nur, wenn es keinen gibt. **Notiz des Termins:** Jeder Eintrag ist ein
   durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI-8+4` = Papier + Stahl; der Ablauf darf
   fehlen). Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
   Starten, auch zwei gleiche; `Bewerb 2: <Schlüssel>` gibt ihm eine Bezeichnung. Anderer Text steht in `/* … */` und bleibt als Notiz beim Termin; ohne die Zeichen
@@ -598,6 +599,7 @@ src/
       disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Gefühl, Texte
       feeling.js      Gefühl eines Eintrags (1–5): Prüfung, Bezeichnungen
       position.js     Anschlag eines Eintrags mit Langwaffe (liegend, sitzend, kniend, stehend): Prüfung, Bezeichnungen
+      appointmentLink.js Verknüpfung eines Eintrags mit seinem Termin (Feld appointment)
       trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
       settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite, Kürzel): eine Tabelle für Sync, Backup, Laden
