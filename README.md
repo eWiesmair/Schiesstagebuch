@@ -198,6 +198,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (< 1/10 Ringbreite, höchstens 2 mm an der Linie) gelb, auf der Scheibe und als Rahmen der Kachel; **„Grenzfälle prüfen“** wählt
     den ersten offenen, jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten, auch in die nächste Runde. Die Bestätigung
     wird mit der Lage gespeichert (`shotPlots[].ok`). Blauer Punkt auf der Kachel: Treffer liegt auf der Scheibe.
+    **Zoom** bis 6× mit zwei Fingern oder − / +, freie Fläche ziehen verschiebt den Ausschnitt; **„+ Neuer Treffer“** setzt den nächsten
+    Tipp immer als neuen Treffer, auch auf einem vorhandenen
     Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
     **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei
@@ -211,7 +213,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     die Zeile zeigt nur den Wertungsmodus, der Ablauf steht unter „Angaben“)
   - **Scheibenfoto mit KI auswerten**: Foto je Serie an eine beliebige KI-App schicken, in der der Auftrag als feste Anweisung
     hinterlegt ist, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
-    öffnet das Trefferbild mit den Treffern zum Prüfen (mehr Treffer als eine Runde: auf die folgenden leeren Runden verteilt, bei einem Eintrag ohne Treffer mit Frage nach der Schusszahl je Runde); Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
+    öffnet das Trefferbild mit den Treffern zum Prüfen (mehr Treffer als eine Runde: auf die folgenden leeren Runden verteilt, bei einem Eintrag ohne Treffer mit Frage nach der Schusszahl je Runde; fehlende Treffer antippen, eine volle Runde wächst dabei mit); Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
     KI-Trefferauswertung** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda)
   - **KI-Munitionsdaten**: Munition nennen oder die Packung fotografieren, die KI (Auftrag unter **Einstellungen → Funktionen →
     KI-Munitionsdaten**, auch über **Stammdaten → Munition → „Mit KI anlegen“**) sucht die Herstellerangaben und antwortet mit dem Link
@@ -638,7 +640,8 @@ src/
       dataStatus.js   Zustand der Sicherung in Worten (Karte und Pille „Daten & Sicherung“)
       githubBackup.js GitHub-Ablage: Backup-Datei packen, verschlüsseln und lesen, Fälligkeit
       githubStore.js  GitHub-Ablage: Zugriff auf das private Repo (REST-API), Zeitplan-Datei, Fehlertexte
-      plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, Ergebnis)
+      plotEdit.js     Trefferbild-Dialog: Arbeitsstand (setzen, verschieben, werten, aus dem Link einsetzen, fehlende ergänzen, Ergebnis)
+      plotView.js     Trefferbild-Dialog: Zoom und Ausschnitt der Scheibe
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, KI-Auftrag
       ammoLink.js     Munitions-Link (#munition?…) lesen/aus Text holen, Schreibweisen der Stammdaten, vorhandene Munition, KI-Auftrag
       watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben

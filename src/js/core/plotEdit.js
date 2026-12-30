@@ -1,6 +1,6 @@
 // Arbeitsstand des Trefferbild-Dialogs: Kopie der Runden und Lagen eines Eintrags. Treffer setzen, verschieben,
 // werten und aus einem Treffer-Link einsetzen; erst plotEditResult liefert die Werte für den Eintrag.
-import { MAX_ROUNDS } from './constants.js';
+import { MAX_ROUNDS, MAX_SHOTS_PER_ROUND } from './constants.js';
 import { createEmptyRounds, getTargetPlan } from './model.js';
 import { formatMm1 } from './format.js';
 import { getRowLabel } from './scoring.js';
@@ -20,6 +20,8 @@ import { getShotValueForMode } from './stats.js';
  *   caliber, note        Kaliber (mm), Hinweis nach dem Import
  *   added                Runde angehängt (Scheibenkarte, alle Runden voll) – der Eintrag bekommt sie erst mit „Übernehmen“
  *   format               neuer Ablauf { roundsCount, shotsPerRound } aus dem Treffer-Link (Eintrag ohne Treffer)
+ *   link                 nach dem Einsetzen aus einem Link: { rounds: Runden mit Treffern des Links, canGrow: Eintrag war leer,
+ *                        shots, count: Ablauf davor, format, note, moved: Hinweis zur letzten Runde } – für fehlende Treffer
  * }
  */
 const key = (r, s) => `${r}:${s}`;
@@ -80,20 +82,108 @@ export function placeShot(edit, s, { x, y }) {
   edit.selected = s;
 }
 
-/** Neuen Treffer auf das erste freie Feld: 'added', 'full' (Runde voll) oder 'outside' (zu weit neben der Scheibe). */
+const freeSlot = (edit, r) => edit.rounds[r].findIndex(v => !v);
+
+const appendRound = (edit) => {
+  edit.rounds.push(edit.rounds[0].map(() => ''));
+  edit.labels.push(roundLabel(edit.rounds.length - 1));
+  return edit.rounds.length - 1;
+};
+
+/**
+ * Gewählte Runde voll: Platz für einen Treffer, den die KI nicht erkannt hat (Nutzer 2026-12-30, E1 A). Zuerst ein freies Feld in
+ * den Runden des Links. War der Eintrag vorher leer, sonst ein Schuss mehr je Runde (alle Treffer in einer Runde) bzw. die nächste
+ * leere oder eine neue Runde. Ergebnis: Runde mit freiem Feld oder -1.
+ */
+function makeRoom(edit) {
+  const { link, rounds, round } = edit;
+  if (!link || !link.rounds.includes(round)) return -1;
+  const free = link.rounds.find(r => freeSlot(edit, r) >= 0);
+  if (free !== undefined) return free;
+  if (!link.canGrow) return -1;
+  if (link.rounds.length === 1 && rounds[0].length < MAX_SHOTS_PER_ROUND) {
+    rounds.forEach(row => row.push(''));
+    return round;
+  }
+  let next = rounds.findIndex((row, i) => i > round && row.every(v => !v));
+  if (next < 0 && rounds.length < MAX_ROUNDS) next = appendRound(edit);
+  if (next >= 0) link.rounds.push(next);
+  return next;
+}
+
+// Ablauf und Hinweis nach dem Ergänzen oder Löschen: gewachsen gegenüber dem Stand nach dem Einsetzen?
+function syncGrowth(edit) {
+  const { link, rounds } = edit;
+  if (!link) return;
+  const perRound = rounds[0].length;
+  const wider = perRound - link.shots;
+  const more = rounds.length - link.count;
+  if (wider || more) edit.format = { roundsCount: rounds.length, shotsPerRound: perRound };
+  else if (link.format) edit.format = link.format;
+  else delete edit.format;
+  const notes = [link.note];
+  if (wider) notes.push(`${wider} Treffer ergänzt: ${rounds.length === 1 ? 'Die Runde' : 'Jede Runde'} hat jetzt ${perRound} Schuss.`);
+  if (link.moved) notes.push(link.moved);
+  edit.note = notes.join(' ');
+}
+
+/**
+ * Neuen Treffer auf das erste freie Feld: 'added', 'full' (Runde voll) oder 'outside' (zu weit neben der Scheibe).
+ * Nach dem Einsetzen aus einem Link schafft makeRoom in einer vollen Runde Platz; die gewählte Runde kann dabei wechseln.
+ */
 export function addShot(edit, p) {
-  const s = edit.rounds[edit.round].findIndex(v => !v);
-  if (s < 0) return 'full';
   if (Math.abs(p.x) > MAX_PLOT_MM || Math.abs(p.y) > MAX_PLOT_MM) return 'outside';
-  placeShot(edit, s, p);
+  const from = edit.round;
+  const r = freeSlot(edit, from) >= 0 ? from : makeRoom(edit);
+  if (r < 0) return 'full';
+  edit.round = r;
+  if (edit.link) edit.link.moved = r === from ? '' : `${edit.labels[from]} ist voll, der Treffer steht in ${edit.labels[r]}.`;
+  placeShot(edit, freeSlot(edit, r), p);
+  syncGrowth(edit);
   return 'added';
 }
 
+// Beim Ergänzen gewachsenen Ablauf nach dem Löschen wieder verkleinern, damit kein leeres Feld bleibt
+function shrinkAfterRemove(edit, s) {
+  const { link, rounds, round } = edit;
+  const others = rounds.filter((_, i) => i !== round);
+  if (rounds[0].length > link.shots && others.every(row => !row[row.length - 1])) {
+    others.forEach(row => row.pop());
+    rounds[round].splice(s, 1);
+    const later = [...edit.shots.values()].filter(shot => shot.r === round && shot.s > s).sort((a, b) => a.s - b.s);
+    later.forEach(shot => {
+      edit.shots.delete(key(round, shot.s));
+      shot.s -= 1;
+      edit.shots.set(key(round, shot.s), shot);
+    });
+  }
+  while (rounds.length > link.count && rounds[rounds.length - 1].every(v => !v)) {
+    rounds.pop();
+    edit.labels.pop();
+    link.rounds = link.rounds.filter(r => r < rounds.length);
+  }
+  edit.round = clampIndex(round, rounds);
+}
+
 export function removeSelected(edit) {
-  if (edit.selected === null) return;
-  edit.rounds[edit.round][edit.selected] = '';
-  edit.shots.delete(key(edit.round, edit.selected));
+  const s = edit.selected;
+  if (s === null) return;
+  edit.rounds[edit.round][s] = '';
+  edit.shots.delete(key(edit.round, s));
   edit.selected = null;
+  if (!edit.link) return;
+  edit.link.moved = '';
+  shrinkAfterRemove(edit, s);
+  syncGrowth(edit);
+}
+
+/** Stand eines Treffers der gewählten Runde vor dem Ziehen; restoreShot stellt ihn wieder her (Ziehen wurde zum Zoomen). */
+export const snapshotShot = (edit, s) => ({ shot: { ...getEditShot(edit, s) }, token: edit.rounds[edit.round][s], selected: edit.selected });
+
+export function restoreShot(edit, { shot, token, selected }) {
+  edit.shots.set(key(shot.r, shot.s), shot);
+  edit.rounds[shot.r][shot.s] = token;
+  edit.selected = selected;
 }
 
 /** Schuss aus- bzw. abwählen (nur Treffer mit Lage). */
@@ -128,9 +218,14 @@ export function setCaliber(edit, value) {
   edit.shots.forEach(shot => rescore(edit, shot));
 }
 
-/** Treffer der gewählten Runde, der p am nächsten liegt (höchstens Kaliber/2 + 2 mm bzw. 7 % des Bildausschnitts R), sonst null. */
-export function findShotAt(edit, p, R) {
-  const reach = Math.max(edit.caliber / 2 + 2, R * 0.07);
+/**
+ * Treffer der gewählten Runde, der p am nächsten liegt (höchstens 7 % des Bildausschnitts R, mindestens das Loch selbst), sonst null:
+ * je stärker gezoomt, desto näher lässt sich daneben setzen. preferSelected (Ziehen): der ausgewählte hat Vorrang.
+ */
+export function findShotAt(edit, p, R, { preferSelected = false } = {}) {
+  const reach = Math.max(edit.caliber / 2, R * 0.07);
+  const selected = preferSelected && edit.selected !== null ? getEditShot(edit, edit.selected) : null;
+  if (selected && Math.hypot(selected.x - p.x, selected.y - p.y) <= reach) return selected.s;
   let best = null;
   edit.shots.forEach(shot => {
     if (shot.r !== edit.round) return;
@@ -156,13 +251,12 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     edit.format = { roundsCount: format.roundsCount, shotsPerRound: format.shotsPerRound };
   }
   const { rounds } = edit;
+  const canGrow = !rounds.some(row => row.some(Boolean));
   const planned = rounds.length;
   const notes = [];
-  const appendRound = () => {
-    rounds.push(rounds[0].map(() => ''));
-    edit.labels.push(roundLabel(rounds.length - 1));
+  const addRow = () => {
     edit.added = true;
-    return rounds.length - 1;
+    return appendRound(edit);
   };
   if (caliberMm) edit.caliber = caliberMm;
   if (ringMax && ringMax !== edit.ringMax) {
@@ -174,7 +268,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     r = series - 1;
   } else {
     r = rounds.findIndex(isEmpty);
-    if (r < 0 && addRound && rounds.length < MAX_ROUNDS) r = appendRound();
+    if (r < 0 && addRound && rounds.length < MAX_ROUNDS) r = addRow();
     if (r < 0) r = clampIndex(activeRound, rounds);
     if (series && series !== r + 1) notes.push(`Serie ${series} gibt es im Ablauf nicht (${planned} Runden).`);
   }
@@ -187,7 +281,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     if (isEmpty(rounds[i])) { used.push(i); room += rounds[i].length; }
   }
   while (room < shots.length && addRound && rounds.length < MAX_ROUNDS) {
-    used.push(appendRound());
+    used.push(addRow());
     room += rounds[0].length;
   }
   let next = 0;
@@ -215,6 +309,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   edit.selected = null;
   const where = used.length === 1 ? edit.labels[r] : `${edit.labels[r]} bis ${edit.labels[used[used.length - 1]]} (${used.length} Runden)`;
   edit.note = [intro, `Treffer für ${where} aus dem Link geladen. Bitte prüfe sie und tippe auf „Übernehmen“.`, ...notes].filter(Boolean).join(' ');
+  edit.link = { rounds: used, canGrow, shots: size, count: rounds.length, format: edit.format || null, note: edit.note, moved: '' };
 }
 
 /**

@@ -251,6 +251,104 @@ test('Trefferbild von Hand: antippen, auswählen, löschen; Tastenfeld leert die
   expect((await slotTexts(page)).map(t => t.trim())).toEqual(['–', '–', '–', '–', '–']);
 });
 
+// Stelle auf der Scheibe (mm) → Bildschirm, aus dem gezeigten Ausschnitt
+const screenPoint = (page, x, y) => page.locator('#plotTargetWrap svg').evaluate((svg, [mx, my]) => {
+  const p = new DOMPoint(mx, -my).matrixTransform(svg.getScreenCTM());
+  return { x: p.x, y: p.y };
+}, [x, y]);
+const clickAt = async (page, x, y) => {
+  const p = await screenPoint(page, x, y);
+  await page.mouse.click(p.x, p.y);
+};
+const viewWidth = (page) => page.locator('#plotTargetWrap svg').evaluate(svg => svg.viewBox.baseVal.width);
+
+test('Fehlender Treffer nach dem Foto-Import: volle Runde wächst, freies Feld der nächsten Runde wird genutzt', async ({ page }) => {
+  const nine = '#treffer?v=1&scheibe=praezision&kal=9&t=0,0;10,-40;60,0;-30,20;30,30;-50,0;-20,-50;0,50;45,-40';
+  await page.evaluate((h) => { location.hash = h; }, nine);
+  await page.click('#btnConfirmOk'); // Auf 9 Schuss erhöhen
+  await visible(page, 'shotPlotModal');
+  await clickAt(page, -60, -30);
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (10/10)');
+  await expect(page.locator('#plotNote')).toContainText('1 Treffer ergänzt: Die Runde hat jetzt 10 Schuss.');
+  await page.click('#btnPlotApply');
+  await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(1);
+  expect((await rowTiles(page, 0)).filter(t => t.trim() !== '–')).toHaveLength(10);
+});
+
+test('Fehlender Treffer bei verteilten Runden: ohne „Übernehmen“ ins freie Feld', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, LINK_MANY);
+  await page.click('#btnConfirmAlt'); // bei 5 bleiben: 5 + 5 + 2
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
+  await clickAt(page, -60, -30);
+  await expect(page.locator('#plotRoundLabel')).toContainText('Runde 03 (3/5)');
+  await expect(page.locator('#plotNote')).toContainText('Runde 01 ist voll, der Treffer steht in Runde 03.');
+});
+
+test('Zoom und „+ Neuer Treffer“: dicht neben und auf einem vorhandenen Treffer setzen', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&kal=9&t=-30,20');
+  await visible(page, 'shotPlotModal');
+  const wide = await viewWidth(page);
+  await expect(page.locator('#btnPlotZoomOut')).toBeDisabled();
+  // Ohne Zoom: 7 mm daneben wählt den vorhandenen aus, „+ Neuer Treffer“ setzt einen neuen
+  await clickAt(page, -23, 20);
+  await expect(page.locator('#plotRoundLabel')).toContainText('(1/5)');
+  await expect(page.locator('#plotSelectedText')).toContainText('Schuss 1');
+  await page.click('#btnPlotAdd');
+  await expect(page.locator('#btnPlotAdd')).toHaveAttribute('aria-pressed', 'true');
+  await clickAt(page, -29, 20); // auf dem vorhandenen Loch
+  await expect(page.locator('#plotRoundLabel')).toContainText('(2/5)');
+  await expect(page.locator('#btnPlotAdd')).toHaveAttribute('aria-pressed', 'false'); // gilt für einen Tipp
+  // Gezoomt um den gewählten Treffer: daneben tippen setzt neu, der Ausschnitt bleibt stehen
+  for (let i = 0; i < 4; i++) await page.click('#btnPlotZoomIn');
+  await expect(page.locator('#plotZoomText')).toHaveText('4×');
+  expect(await viewWidth(page)).toBeCloseTo(wide / 4, 1);
+  const box = await page.locator('#plotTargetWrap svg').getAttribute('viewBox');
+  await clickAt(page, -21, 20);
+  await expect(page.locator('#plotRoundLabel')).toContainText('(3/5)');
+  expect(await page.locator('#plotTargetWrap svg').getAttribute('viewBox')).toBe(box);
+  // Freie Fläche ziehen verschiebt nur den Ausschnitt
+  const from = await screenPoint(page, -10, 0);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 60, from.y - 40, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('#plotRoundLabel')).toContainText('(3/5)');
+  expect(await page.locator('#plotTargetWrap svg').getAttribute('viewBox')).not.toBe(box);
+  await page.click('#btnPlotFull');
+  await expect(page.locator('#plotZoomText')).toHaveText('1×');
+  await expect(page.locator('#btnPlotFull')).toHaveText('Spiegel');
+  // Schmale Bildschirme: Beschriftungen passen in ihre Knöpfe
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 700 });
+    const tight = await page.locator('#btnPlotAdd').locator('..').locator('button').evaluateAll(list => list.filter(b => b.scrollWidth > b.clientWidth).map(b => b.textContent));
+    expect(tight, `${width} px`).toEqual([]);
+  }
+});
+
+test('Zwei Finger zoomen, ohne einen Treffer zu setzen oder zu verschieben', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, '#treffer?v=1&scheibe=praezision&kal=9&t=-30,20');
+  await visible(page, 'shotPlotModal');
+  const wide = await viewWidth(page);
+  const at = await screenPoint(page, -30, 20);
+  const fire = (type, id, dx) => page.locator('#plotTargetWrap').dispatchEvent(type, {
+    pointerId: id, pointerType: 'touch', isPrimary: id === 11, bubbles: true, cancelable: true, clientX: at.x + dx, clientY: at.y
+  });
+  await fire('pointerdown', 11, 0); // erster Finger auf dem Treffer, verrutscht
+  await fire('pointermove', 11, -20);
+  await fire('pointerdown', 12, 20);
+  await fire('pointermove', 11, -40);
+  await fire('pointermove', 12, 40);
+  await expect(page.locator('#plotZoomText')).toHaveText('2×');
+  expect(await viewWidth(page)).toBeCloseTo(wide / 2, 1);
+  await fire('pointerup', 12, 40);
+  await fire('pointermove', 11, -60); // ein Finger bleibt liegen
+  await fire('pointerup', 11, -60);
+  await expect(page.locator('#plotRoundLabel')).toContainText('(1/5)');
+  const shot = page.locator('#plotTargetWrap circle[data-slot="0"]');
+  await expect(shot).toHaveAttribute('cx', '-30');
+  await expect(shot).toHaveAttribute('cy', '-20');
+});
+
 test('Einstellungen → Funktionen: KI-Auftrag, eingefügter Link öffnet das Trefferbild', async ({ page }) => {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureKi');
