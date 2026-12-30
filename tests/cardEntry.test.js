@@ -123,6 +123,18 @@ describe('Mehrere Einträge passen', () => {
     const list = [appointment('Training - FSV', K25), appointment('Training - FSV ', K25, { time: '18:00' })];
     expect(kinds(plan(K25, { appointments: list, sessions: [saved(fromCard(K25), 's1')] }))).toEqual(['session', 'appointment']);
   });
+  it('feste Verknüpfung (#313): der Eintrag bleibt bei seinem Schlüssel und seinem Termin', () => {
+    const same = appointment('Training - FSV', `${K25}-3x5 ${K25}-3x5`);
+    const second = saved(fromAppointment(same, 1), 's2'); // der zweite, ohne Bezeichnung
+    expect(kinds(plan(K25, { appointments: [same], sessions: [second] }))).toEqual(['appointment', 'session']);
+    // Vom Termin gestartet, danach ausgebessert: kein zweiter Eintrag vom Termin
+    const one = appointment('Training - FSV', K25);
+    expect(plan(K25, { appointments: [one], sessions: [saved(fromAppointment(one, 0, { distance: '10m' }), 's1')] })).toEqual({ choice: null, options: [] });
+    // Mit einem verschobenen Termin verknüpft: deckt diesen nicht ab, steht aber zur Wahl
+    const moved = { ...saved(fromAppointment(one), 's1'), appointment: { id: 'verschoben', key: '', index: 0 } };
+    const { options } = planCardEntry({ state: null, sessions: [moved], card: card(K25), refs, day, appointments: [one], otherIds: [one.id, 'verschoben'] });
+    expect(options.map(o => o.kind)).toEqual(['appointment', 'session']);
+  });
   it('IPSC ohne Trefferbild: der offene Eintrag geht immer weiter', () => {
     const key = 'CS2-K-FSV-IPMI';
     const a = appointment('Bewerb - FSV - Match', `A: ${key}-8+4\nB: ${key}-6+2`);

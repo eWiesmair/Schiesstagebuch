@@ -135,6 +135,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
 - Startseite: die nächsten Termine der Reihe nach, Anzahl einstellbar, Standard 3 (Nutzer 2026-12-29, E1/E2 je A). Verworfen: nächster Termin und nächster Bewerb
   (ein Training am selben Tag fehlte), letzte Zeile für den nächsten Bewerb freihalten. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
+- Ein Termin, ein Eintrag (Nutzer 2026-12-30, E1/E2 je A): Der Eintrag merkt sich seinen Termin (Feld `appointment`, Datenformat 17, weil ältere App-Versionen es
+  verwerfen). Neu angelegt wird nur, wenn es keinen gibt; Begonnenes geht im Editor weiter, Gespeichertes öffnet die Ansicht. Grund: Am Eintrag wurden Scheibe und
+  Rundenzahl ausgebessert, der Termin bot dann einen neuen an. Ist die Notiz im Kalender geändert, zählt der passende Schlüssel, sonst die Stelle. Kopien, Vorlagen und
+  gelöschte Einträge sind nicht verknüpft. Verworfen: nur besser raten (kein Datenfeld), vom Termin gleich in den Editor eines gespeicherten Eintrags.
+- Einträge ohne Verknüpfung (früher, von Hand oder über eine Karte angelegt) erkennt die App an Tag, Art, Stand oder Name; bei mehreren Schlüsseln genügt für einen
+  sonst offenen die gleiche Waffe. Dafür gilt ein zusätzliches freies Training mit dieser Waffe am selben Tag und Stand als der geplante Eintrag.
 - Link und Schalter sind geteilte Einstellungen, die geholten Termine nicht: Sie sind eine Kopie, und jeder Abruf würde sonst alle Geräte abgleichen.
 - Vergangene Termine bleiben 14 Tage im Zwischenspeicher, nur für Fotos von früher (Nutzer 2026-12-30); Liste, Startseite und Anzahl zeigen sie nicht.
 - Termine werden bei jedem Abruf ganz ersetzt. Verschobenes und Gelöschtes stimmt damit ohne eigenen Abgleich.
@@ -166,7 +172,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   (Nutzer 2026-12-23). Zweites Training am selben Tag: vorhandener Eintrag, Knopf „Stattdessen neuer Eintrag“.
 - **Karte findet den Termin** (Nutzer 2026-12-30, E1–E4 je A; `core/cardEntry.js`): offener Eintrag → Tagebuch → Termin des Tages mit diesem Schlüssel → neues Training. Vorher
   wurde aus dem Bewerb ein Training ohne Namen und Ablauf. Passen mehrere und ist ein Termin dabei, fragt die App; der offene Eintrag geht ohne Frage weiter, bis seine
-  Runden voll sind (verworfen: bei jedem Foto fragen; nie fragen und der Reihe nach füllen). „Anderen Eintrag wählen“ im Trefferbild ist der Ausweg.
+  Runden voll sind (verworfen: bei jedem Foto fragen; nie fragen und der Reihe nach füllen). Vom Foto gestartete Einträge sind mit dem Termin verknüpft wie von Hand gestartete. „Anderen Eintrag wählen“ im Trefferbild ist der Ausweg.
   Ein gestarteter, unveränderter Eintrag wird beim Wechsel nicht gespeichert: Das nächste Foto startet ihn neu aus dem Termin, leere Einträge bleiben nicht im Tagebuch.
   Termine ohne Schlüssel zählen nicht (verworfen: bei gleichem Stand Art und Name übernehmen, das wäre geraten).
 - **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →

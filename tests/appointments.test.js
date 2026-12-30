@@ -274,11 +274,54 @@ describe('Angaben aus der Notiz', () => {
   });
   it('schon erfasst: je Schlüssel über den Namen oder die Kombination', () => {
     const a = readNote('Bewerb 2: CS2-K-FSV-25-P10\nBewerb 4: CS2-K-FSV-25-P10');
-    const s = { ...make(a, a.entries[0]), id: 's' };
+    const s = { ...make(a, a.entries[0]), id: 's', appointment: undefined }; // ohne Verknüpfung (früher oder anders angelegt)
     const find = (session, i) => findSessionForAppointment([session], a, a.entries[i], noteRefs);
     expect([find(s, 0), find(s, 1)]).toEqual([s, null]); // gleiche Kombination, der Name entscheidet
     expect(find({ ...s, competitionName: 'umbenannt' }, 0)).toBeTruthy();
     expect(find({ ...s, weaponId: 'w2', competitionName: 'umbenannt' }, 0)).toBeNull();
+  });
+  // Feste Verknüpfung (Nutzer 2026-12-30): Ein Termin öffnet immer seinen Eintrag
+  const ids = (sessions, a, options) => a.entries.map(e => findSessionForAppointment(sessions, a, e, noteRefs, options)?.id || null);
+  it('verknüpft: gefunden, egal was am Eintrag geändert wurde', () => {
+    const one = readNote('', 'Training - FSV');
+    const s = { ...make(one), id: 's' };
+    expect(s.appointment).toEqual({ id: 'e1', key: '||', index: 0 });
+    expect(ids([{ ...s, date: '2027-01-15', sessionType: 'competition', rangeId: 'r2' }], one)).toEqual(['s']);
+    const two = readNote(`${K}-3x10 ${K}-2x5`);
+    const second = { ...make(two, two.entries[1]), id: 's' };
+    expect(ids([{ ...second, weaponId: 'w2', distance: '50m', roundsCount: 4 }], two)).toEqual([null, 's']);
+    expect(ids([{ ...make(two, two.entries[0]), id: null }], two)).toEqual([null, null]); // Entwurf: Datensatz ohne ID …
+    const draft = make(two, two.entries[0]);
+    expect(findSessionForAppointment([draft, second], two, two.entries[0], noteRefs)).toBe(draft); // … wird trotzdem gefunden
+  });
+  it('verknüpft: im Kalender ausgebesserte Schlüssel behalten ihren Eintrag', () => {
+    const before = readNote(`${K}-3x10 ${K}-2x5`);
+    const [x, y] = before.entries.map((e, i) => ({ ...make(before, e), id: `s${i}` }));
+    expect(ids([y, x], readNote(`${K}-3x10 CS2-K-FSV-25-P11-4x5`))).toEqual(['s0', 's1']);
+    expect(ids([y], readNote(`${K}-3x10 CS2-K-FSV-25-P11-4x5`))).toEqual([null, 's1']); // gleiche Stelle
+    expect(ids([y], readNote(`${K}-2x5 RPR-22-FSV-50-P10`))).toEqual(['s1', null]); // Schlüssel an anderer Stelle
+    expect(ids([y], readNote(''))).toEqual(['s1']);
+  });
+  it('zwei Termine am selben Tag und Stand: jeder findet nur seinen Eintrag', () => {
+    const cup = (id, name) => describeAppointment(event(`Bewerb - FSV - ${name}`, { id }), noteCodes, noteRefs);
+    const [a, b] = [cup('a', 'Cup A'), cup('b', 'Cup B')];
+    const s = { ...make(a), id: 's' };
+    expect([ids([s], a, { otherIds: ['a', 'b'] }), ids([s], b, { otherIds: ['a', 'b'] })]).toEqual([['s'], [null]]);
+    expect(ids([s], b, { otherIds: ['b'] })).toEqual(['s']); // Termin a gibt es nicht mehr (neue Kennung): wie ohne Verknüpfung
+  });
+  it('ohne Verknüpfung: Scheibe und Ablauf ausgebessert – gleiche Waffe am selben Stand genügt, sonst nicht', () => {
+    const a = readNote(`${K}-3x10 RPR-22-FSV-50-P10-2x5`, 'Training - FSV');
+    const old = (i, over) => ({ ...make(a, a.entries[i]), id: `s${i}`, appointment: undefined, ...over });
+    const fixed = { target: { ...make(a).target, id: 'tg_other' }, roundsCount: 4 };
+    expect(ids([old(0, fixed)], a)).toEqual(['s0', null]);
+    expect(ids([old(1, fixed), old(0, fixed)], a)).toEqual(['s0', 's1']);
+    expect(ids([old(0, { weaponId: 'w3' })], a)).toEqual([null, null]);
+    expect(ids([old(0, { ...fixed, rangeId: 'r2' })], a)).toEqual([null, null]);
+    const twins = readNote(`${K}-3x10 ${K}-2x5`, 'Training - FSV'); // passender Ablauf zuerst
+    expect(ids([{ ...make(twins, twins.entries[1]), id: 's', appointment: undefined, distance: '50m' }], twins)).toEqual([null, 's']);
+  });
+  it('Kalender ohne feste Kennung: keine Verknüpfung', () => {
+    expect(make({ ...readNote(''), id: 'ohne-uid-0' })).not.toHaveProperty('appointment');
   });
   it('Farbe der Art und abweichender Ort', () => {
     expect(['Bewerb', 'Siegerehrung', 'Training', 'Veranstaltung'].map(t => read(`${t} - FSV - X`).highlight)).toEqual([true, true, false, false]);

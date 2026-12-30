@@ -2,6 +2,7 @@
 // Titel oder Notiz), sonst ein neues Training. Passt mehreres und ist ein Termin dabei, entscheidet der Nutzer; der offene Eintrag geht
 // ohne Frage weiter, solange er eine leere Runde hat. Termine ohne Schlüssel zählen nicht. Ohne Termin gilt die Regel aus core/cards.js.
 // Reine Funktionen.
+import { buildAppointmentLink } from './appointmentLink.js';
 import { entryName, findSessionForAppointment } from './appointments.js';
 import { findSessionForCard, matchesCardOn } from './cards.js';
 import { SESSION_TYPES } from './constants.js';
@@ -24,19 +25,23 @@ function withOpenEntry(sessions, state) {
   return { all: [...sessions, open], open };
 }
 
-// Vorbereitete Einträge der Termine mit dem Schlüssel der Karte: [{ a, entry, session: erfasster Eintrag | null }]
-function findPlanned(appointments, all, card, refs, day) {
+// Vorbereitete Einträge der Termine mit dem Schlüssel der Karte: [{ a, entry, session: erfasster Eintrag | null }]. Es zählt die feste Verknüpfung
+// (core/appointmentLink.js), ohne sie Name und Kombination; was mit einem anderen Termin (otherIds) verknüpft ist, gehört nicht dazu.
+function findPlanned(appointments, all, card, refs, day, otherIds) {
   const taken = new Set();
   const planned = [];
   appointments.filter(a => a.date === day && isShootingSession({ sessionType: a.type })).forEach(a => {
     a.entries.filter(e => e.card && findSameCard([{ ...e.card, id: 'other' }], card)).forEach(entry => {
       const free = (s) => matchesCardOn(s, card, refs, day) && !taken.has(s);
-      let session = findSessionForAppointment(all, a, entry, refs);
+      const linkedTo = (s) => (s.appointment ? s.appointment.id : '');
+      let session = findSessionForAppointment(all, a, entry, refs, { otherIds });
       if (session && !free(session)) {
-        // Unter seinem Namen erfasst, aber mit anderen Angaben: erledigt. Sonst gehört der Fund zu etwas anderem (nur Stand oder Name gleich)
-        const named = [entryName(a, entry), a.name].some(n => n && lower(n) === lower(session.competitionName));
-        if (named && !taken.has(session)) return;
-        session = a.entries.length < 2 ? all.find(s => s.sessionType === a.type && free(s)) || null : null;
+        // Verknüpft oder unter seinem Namen erfasst, aber mit anderen Angaben: erledigt. Sonst gehört der Fund zu etwas anderem (nur Stand oder Waffe gleich)
+        const link = linkedTo(session) === a.id && buildAppointmentLink(a, entry);
+        const linked = link && (session.appointment.key === link.key || session.appointment.index === link.index); // sonst nur ein übriger Eintrag des Termins
+        const own = linked || [entryName(a, entry), a.name].some(n => n && lower(n) === lower(session.competitionName));
+        if (own && !taken.has(session)) return;
+        session = a.entries.length < 2 ? all.find(s => s.sessionType === a.type && free(s) && !otherIds.includes(linkedTo(s))) || null : null;
       }
       if (session) taken.add(session);
       planned.push({ a, entry, session });
@@ -46,16 +51,16 @@ function findPlanned(appointments, all, card, refs, day) {
 }
 
 /**
- * Eintrag zu einer Karte bestimmen. appointments: Termine (describeAppointment), day: JJJJ-MM-TT.
+ * Eintrag zu einer Karte bestimmen. appointments: Termine (describeAppointment), day: JJJJ-MM-TT; otherIds: Kennungen aller geholten Termine.
  * Liefert { choice, options }. Möglichkeit: { kind: 'open' | 'session' | 'appointment', session, a, entry } –
  * 'open' = im Editor, 'session' = im Tagebuch, 'appointment' = vom Termin zu starten (a, entry; bei den anderen nur, wenn sie zu einem Termin gehören).
  * choice null: options leer → neuer Eintrag aus der Karte, sonst fragen.
  */
-export function planCardEntry({ state, sessions = [], card, refs, day, appointments = [] }) {
+export function planCardEntry({ state, sessions = [], card, refs, day, appointments = [], otherIds = appointments.map(a => a.id) }) {
   const { all, open } = withOpenEntry(sessions, state);
   const option = (session, from = {}) => ({ kind: session === open ? 'open' : 'session', session, ...from });
   const isOpen = matchesCardOn(open, card, refs, day);
-  const planned = findPlanned(appointments, all, card, refs, day);
+  const planned = findPlanned(appointments, all, card, refs, day, otherIds);
   if (!planned.length) {
     const session = isOpen ? open : findSessionForCard(sessions, card, refs, day);
     const choice = session ? option(session) : null;

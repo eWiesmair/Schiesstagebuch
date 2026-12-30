@@ -127,19 +127,25 @@ function sameScoring(entry, profile) {
   return Boolean(getPlotFace(entry)) && entry.target.id === profile.targetId && entry.innerScoring === profile.innerScoring;
 }
 
+/** Gleiche Waffe und gleiches Kaliber wie auf der Karte */
+export function sameGunAsCard(entry, card, { weapons = [] }) {
+  const weapon = findWeaponForState(weapons, entry);
+  return Boolean(weapon) && weapon.id === card.weaponId
+    && normalizeCaliber(getActiveCaliber(weapons, entry)) === normalizeCaliber(cardCaliber(card, weapon));
+}
+
+/** Gleiche Distanz wie auf der Karte */
+export const sameDistanceAsCard = (entry, card) => normalizeCardDistance(entry.distance) === card.distance;
+
 /**
  * Passt der Eintrag zur Karte? Gleicher Stand, Waffe, Kaliber, Distanz (nicht bei IPSC) und Wertung (Nutzer 2026-12-23: andere
  * Munition zählt nicht, anderes Kaliber schon). Nur Training/Bewerb mit Ablauf.
  */
 function matchesCard(entry, card, refs) {
   if (!entry || !isShootingSession(entry)) return false;
-  const { weapons = [] } = refs;
-  const weapon = findWeaponForState(weapons, entry);
-  const { profile, distance } = resolveCard(card, refs);
-  return sameScoring(entry, profile) && entry.rangeId === card.rangeId
-    && Boolean(weapon) && weapon.id === card.weaponId
-    && normalizeCaliber(getActiveCaliber(weapons, entry)) === normalizeCaliber(cardCaliber(card, weapon))
-    && (!profileHasDistance(profile) || normalizeCardDistance(entry.distance) === distance);
+  const { profile } = resolveCard(card, refs);
+  return sameScoring(entry, profile) && entry.rangeId === card.rangeId && sameGunAsCard(entry, card, refs)
+    && (!profileHasDistance(profile) || sameDistanceAsCard(entry, card));
 }
 
 /** Passt der Eintrag zur Karte und ist er vom Tag day (JJJJ-MM-TT)? */

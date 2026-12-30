@@ -32,7 +32,7 @@ function appointmentsOn(day) {
 }
 
 const planEntry = (card, day) => planCardEntry({
-  state: store.state, sessions: store.sessions, card, refs: cardRefs(), day, appointments: appointmentsOn(day)
+  state: store.state, sessions: store.sessions, card, refs: cardRefs(), day, appointments: appointmentsOn(day), otherIds: store.appointments.events.map(e => e.id)
 });
 
 /**
