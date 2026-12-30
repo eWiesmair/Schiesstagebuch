@@ -1,19 +1,19 @@
 # HANDOFF
-- **Datum:** 2026-12-29 | **Branch/Tag:** `claude/focused-knuth-cjyqxc` (Basis main nach #308) | **Status:** `stabil`, Stand inkl. #309
+- **Datum:** 2026-12-30 | **Branch/Tag:** `claude/sleepy-johnson-o3bzx5` (Basis main nach #309) | **Status:** `stabil`, Stand inkl. #313
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
+- **Ein Termin, ein Eintrag (#313, Nutzer 2026-12-30, E1/E2 A):** Eintrag fest mit dem Termin verknüpft (Feld `appointment`, Datenformat 16), Begonnenes heißt
+  „Fortsetzen“; ohne Verknüpfung genügt bei mehreren Schlüsseln die gleiche Waffe. Regeln: `docs/Entscheidungen.md`, Termine.
 - **CLAUDE.md ergänzt (#309, Nutzer 2026-12-29):** öffentliches Repo, Prüfungen vor dem PR, Commits/Merge nach Freigabe, keine Konzept-Karte bei internen
   Umbauten ohne Änderung an Aussehen, Verhalten oder Daten, Datenkonsistenz erweitert, HANDOFF kürzer. Kein App-Code geändert.
 - **Knopf-Regel (#308, Nutzer 2026-12-29, A):** je Karte höchstens ein goldener Knopf (Hauptaktion, mit Symbol), sonst grau ohne Symbol;
   Termine „Auftrag kopieren“ jetzt golden. Regel, Dateien, Tests: `docs/Entscheidungen.md`, Allgemein und Bedienung.
-- **Ballistik: Kombiniert neu (#307, Nutzer 2026-12-29, 1A–5A, Wind A):** Höhe im Absehen bis „Absehen bis“ (Start Strich 6, je Kombination, `holdLimits`), immer auf dem Strich
-  darunter, Rest ▲ und Seite am Turm, „Wind je 1 m/s“ im Kasten; ersetzt die festen Turm-Klicks. Regeln: `docs/Entscheidungen.md`, Ballistik.
 
 ## Relevante Dateien
 Nur zu den Themen oben; alles andere: README, Abschnitt „Struktur“.
 - `CLAUDE.md`, `docs/Offene-Themen.md`: Regeln und übertragene offene Punkte (#309).
-- Kombiniert: `core/ballistics/hold.js` (`combinedElevation`, `elevationMarks`, `holdLimitRange`), `core/ballistics/text.js`, `ui/ballistics/view.js`; Tests `tests/ballisticsHold.test.js`, `e2e/ballistics.spec.js`.
+- Termine: `core/appointmentLink.js` (neu), `core/appointments.js` (`findSessionForAppointment`), `ui/appointments.js` (`entryStatus`, `openOrStart`); Tests `tests/appointmentLink.test.js`, `tests/appointments.test.js`, `e2e/appointments.spec.js`.
 - Knopf-Regel: `ui/dom.js` (`setButtonRole`, `setButtonText`), `src/views/backup.html`; Tests `tests/buttons.test.js`, `expectButtonRule` in `e2e/helpers.js`.
 
 ## Entscheidungen & verworfene Ansätze
@@ -24,6 +24,7 @@ Nur zu den Themen oben; alles andere: README, Abschnitt „Struktur“.
 - Kein konkreter Fehler der App bekannt. Am echten Gerät zu prüfen, Ideen, Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
+- Offene PRs #310, #311, #312: #310 nutzt ebenfalls Datenformat 16, der zweite gemergte geht auf 17; #311 ändert auch `core/appointments.js`.
 - „Kombiniert“ (#307) am Stand mit der Paragon, Knöpfe (#308) und Grenzfälle (#305) am Handy prüfen: `docs/Offene-Themen.md`, Abschnitt 1.
 - Der Nutzer verteilt die App an andere; Rückmeldungen abwarten.
 - Ballistik auf der Garmin-Uhr, PR 2 (Uhr-App): `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 7; zuerst Beta-App zur Länge des Felds „Daten“, Bau am PC des Nutzers, vorher Konzept-Karte.
