@@ -5,6 +5,7 @@
 import { awardResultUnit, formatMatchPercent } from '../core/competition.js';
 import { findProfileForState } from '../core/profiles.js';
 import { getWeaponLabel } from '../core/model.js';
+import { getPosition, positionLabel } from '../core/position.js';
 import { findRangeForState } from '../core/ranges.js';
 import { describeFormat, describeScoring } from '../core/scoring.js';
 import { filledRuns } from '../core/sensor.js';
@@ -52,7 +53,7 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
 
   const weaponLabel = getWeaponLabel(st);
   const ammo = cfg.live ? String(st.ammo || '').trim() : '';
-  const weapon = [weaponLabel || 'Keine Waffe', ammo].filter(Boolean).join(' · ');
+  const weapon = [weaponLabel || 'Keine Waffe', ammo, positionLabel(getPosition(st))].filter(Boolean).join(' · ');
 
   const withProfile = cfg.live || cfg.result;
   const profile = findProfileForState(profiles, st);

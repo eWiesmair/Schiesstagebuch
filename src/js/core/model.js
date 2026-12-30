@@ -5,6 +5,7 @@ import { normalizeAppointmentLink } from './appointmentLink.js';
 import { getFeeling } from './feeling.js';
 import { isIsoDate, toIsoDate } from './format.js';
 import { clearRows, getTargetPlan, normalizeRows, normalizeShotCount, resolveFormat } from './rounds.js';
+import { getPosition } from './position.js';
 import { getMantisIds, isLaserEntry, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { iconFaceForTarget } from './targets.js';
@@ -118,6 +119,9 @@ export function cloneSessionToEditor(src = {}) {
   // Gefühl (1–5): nur mit Angabe und nur bei Arten mit Gefühl
   const feeling = getFeeling({ ...src, sessionType });
   if (feeling) out.feeling = feeling;
+  // Anschlag: nur mit Angabe und nur bei Langwaffen (nicht IPSC)
+  const position = getPosition({ ...src, ...out });
+  if (position) out.position = position;
   // Termin, aus dem der Eintrag gestartet wurde: nur mit Angabe
   const appointment = normalizeAppointmentLink(src.appointment);
   if (appointment) out.appointment = appointment;
@@ -183,6 +187,7 @@ const TEMPLATE_FIELDS = [
  */
 export function pickTemplateFields(source, { sensor = true, allStages = true } = {}) {
   const picked = Object.fromEntries(TEMPLATE_FIELDS.map(k => [k, source[k]]));
+  if (getPosition(source)) picked.position = source.position;
   if (usesStages(source)) picked.stages = copyStages(source, { all: allStages });
   if (!sensor || isLaserEntry(source)) picked.sensor = '';
   return picked;

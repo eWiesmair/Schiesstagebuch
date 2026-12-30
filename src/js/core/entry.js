@@ -3,6 +3,7 @@ import { formatAwardResult, formatMatchPercent, formatPlacement, getCompetitionN
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
+import { getPosition, positionLabel } from './position.js';
 import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getXLabel } from './scoring.js';
@@ -113,7 +114,7 @@ const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== ''
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
 // Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen); beim Gefühl zusätzlich feeling (1–5) für das Gesicht.
-// Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz,
+// Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz, Anschlag,
 // Wertung, Ablauf, Dauer (IPSC), Schießstand, Gefühl – danach das Ergebnis.
 export function describeEntryDetails(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
@@ -126,6 +127,7 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
     ['Munition', type.live ? entry.ammo : ''],
     ['Distanz', type.distance && !ipsc ? entry.distance : ''],
+    ['Anschlag', positionLabel(getPosition(entry))],
     ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Dauer', formatDuration(getDuration(entry))],

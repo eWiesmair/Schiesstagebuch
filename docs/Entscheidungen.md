@@ -79,6 +79,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   - „Neuer Eintrag“ und Karten übernehmen Ziele nur, wenn es genau eine Stage gibt: Die Ziele eines Matches zählten sonst gleich als Schüsse.
     „Als Vorlage“ übernimmt alle Stages.
   - Datenformat 14, weil ältere App-Versionen die Stages verwerfen.
+- **Anschlag bei Langwaffen** (`core/position.js`, Nutzer 2026-12-30, E1–E4 je A): Liegend, Sitzend, Kniend, Stehend, freiwillig, unter der Munition.
+  - E2 A: ein Anschlag je Eintrag, bei einem Wechsel ein neuer Eintrag. Verworfen: Anschlag je Runde (mehr Eingabe, größerer Umbau). Der Nachweis zählt
+    Trainings mit derselben Waffe am selben Tag weiter als einen Termin.
+  - E4 A: im Ergebnisbild neben der Distanz. Nicht bei IPSC, nicht auf Scheibenkarten und nicht im Nachweis.
+  - Das Feld `position` fehlt ohne Angabe ganz (wie `feeling`, siehe Analyse). Datenformat 16, weil ältere App-Versionen es beim Speichern verwerfen.
 - **Schüsse von der Uhr** (`core/watchLink.js`, Nutzer 2026-12-29): Link `#uhr?…`, nur IPSC. Statisches Training kommt nur über die KI-Bilderkennung
   (Treffer-Link); verworfen: ein Kennzeichen „Dynamisch/Statisch“ im Link.
   - E9 B: Steht im Eintrag schon eine Schusszahl, überschreibt die Uhr sie, mit „Rückgängig“ (verworfen: nur leere Stages füllen). Das Fenster sagt vorher,
@@ -93,6 +98,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - IPSC mit mehreren Stages: ein Wert je Eintrag, alle Punkte ÷ alle Zeiten der Stages mit Hit Factor und Zeit (Nutzer 2026-12-28, E2 A). Verworfen: ein Wert je Stage,
   weil Stages zu verschieden sind.
 - Disziplin = Waffe + Kaliber + Distanz + Scheibe + Punkte (1–10 + X und 1–11 getrennt), beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
+- Bei Langwaffen trennt auch der Anschlag die Disziplinen (Nutzer 2026-12-30, E3 A), sonst drückt stehend den Schnitt von liegend. Einträge ohne Angabe bleiben
+  eine eigene Disziplin mit dem bisherigen Schlüssel. Verworfen: gemeinsame Disziplin mit Tabelle „Anschlag im Vergleich“.
 - Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
 - Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
@@ -128,7 +135,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   `tests/demo.test.js` prüft, dass die App jedes davon versteht. Verworfen: Beispiele aus den eigenen Kürzeln (mehr Aufwand, ohne Kürzel leer).
 - Startseite: die nächsten Termine der Reihe nach, Anzahl einstellbar, Standard 3 (Nutzer 2026-12-29, E1/E2 je A). Verworfen: nächster Termin und nächster Bewerb
   (ein Training am selben Tag fehlte), letzte Zeile für den nächsten Bewerb freihalten. Zeile öffnet den Termin, am Tag selbst startet sie den Eintrag.
-- Ein Termin, ein Eintrag (Nutzer 2026-12-30, E1/E2 je A): Der Eintrag merkt sich seinen Termin (Feld `appointment`, Datenformat 16, weil ältere App-Versionen es
+- Ein Termin, ein Eintrag (Nutzer 2026-12-30, E1/E2 je A): Der Eintrag merkt sich seinen Termin (Feld `appointment`, Datenformat 17, weil ältere App-Versionen es
   verwerfen). Neu angelegt wird nur, wenn es keinen gibt; Begonnenes geht im Editor weiter, Gespeichertes öffnet die Ansicht. Grund: Am Eintrag wurden Scheibe und
   Rundenzahl ausgebessert, der Termin bot dann einen neuen an. Ist die Notiz im Kalender geändert, zählt der passende Schlüssel, sonst die Stelle. Kopien, Vorlagen und
   gelöschte Einträge sind nicht verknüpft. Verworfen: nur besser raten (kein Datenfeld), vom Termin gleich in den Editor eines gespeicherten Eintrags.

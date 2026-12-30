@@ -1,9 +1,10 @@
-// Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz und Scheibe gehören zusammen und
+// Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz, Scheibe und gleichem Anschlag gehören zusammen und
 // werden nie mit anderen gemischt (Nutzer 2026-12-25). Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
-// Fallscheiben: Waffe + Kaliber + Distanz · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
+// Fallscheiben: Waffe + Kaliber + Distanz + Anschlag · Anschlag nur bei Langwaffen, ohne Angabe eine eigene Disziplin (Nutzer 2026-12-30) · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
 import { normalizeCaliber } from './ammo.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
+import { getPosition, positionLabel } from './position.js';
 import { normalizeScoringMode } from './scoring.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from './session.js';
 import { getSessionType, isShootingSession } from './sessionType.js';
@@ -61,14 +62,17 @@ function identify(session, weapons) {
     return { ...base, key: `${weaponKey}|ipsc|${factor}`, title: 'IPSC', subtitle: factor };
   }
   const dist = distanceOf(session);
-  if (mode === 'plates') return { ...base, key: `${weaponKey}|plates|${dist.key}`, title: dist.label, subtitle: 'Fallscheiben' };
+  const position = getPosition(session);
+  const title = [dist.label, positionLabel(position)].filter(Boolean).join(' · ');
+  const end = position ? `|${position}` : ''; // ohne Angabe bleibt der Schlüssel wie früher
+  if (mode === 'plates') return { ...base, key: `${weaponKey}|plates|${dist.key}${end}`, title, subtitle: 'Fallscheiben' };
   const scoring = resolveSessionScoring(session);
   const { target, innerScoring, ringMax } = scoring;
   const wild = session.targetType === 'wild';
   const sheet = describeScoredTarget(target, scoring);
   return {
-    ...base, target, innerScoring, ringMax, key: `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}|${ringMax}${wild ? '|wild' : ''}`,
-    title: dist.label, subtitle: wild ? `${sheet} (Wild)` : sheet
+    ...base, target, innerScoring, ringMax, key: `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}|${ringMax}${wild ? '|wild' : ''}${end}`,
+    title, subtitle: wild ? `${sheet} (Wild)` : sheet
   };
 }
 
@@ -80,7 +84,7 @@ function toItem(discipline, session) {
 
 /**
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
- * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
+ * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
  *    items: [{ session, shots, value, weight }] (älteste zuerst) }] – Beschriftung und Maße vom neuesten Eintrag.
  */
 export function groupByDiscipline(sessions, weapons = []) {
