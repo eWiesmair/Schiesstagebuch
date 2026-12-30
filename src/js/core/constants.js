@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 15; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js)
+export const SESSION_SCHEMA_VERSION = 16; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js) · 16: Anschlag bei Langwaffen (position, core/position.js)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -66,22 +66,23 @@ export const MAX_RING_MAX = 20;
  *   beim Training (scharf) zusätzlich zu den Treffern; im Setup nur, wenn MantisX in den Einstellungen
  *   freigeschaltet ist (oder der Eintrag schon Daten hat)
  * - feeling: Gefühl beim Schießen (1–5, core/feeling.js)
+ * - position: Anschlag bei Langwaffen (core/position.js)
  */
 // distance: Feld „Distanz“ (Training, Bewerb, Siegerehrung; nicht bei IPSC)
 export const SESSION_TYPES = {
   training: {
     label: 'Training', canvasLabel: 'TRAINING',
-    shooting: true, live: true, distance: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true, feeling: true
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: false, placement: false, result: false, sensor: true, feeling: true, position: true
   },
   competition: {
     label: 'Bewerb', canvasLabel: 'BEWERB',
-    shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false, feeling: true,
+    shooting: true, live: true, distance: true, counted: true, weapon: true, named: true, placement: true, result: false, feeling: true, position: true,
     nameLabel: 'Name des Bewerbs', namePlaceholder: 'z. B. Vereinsmeisterschaft KK liegend',
     notesTitle: 'Bewerbsbericht', notesPlaceholder: 'Ablauf, Wetter, Nervosität, Probleme, Erkenntnisse …'
   },
   dryfire: {
     label: 'DryFire', canvasLabel: 'DRYFIRE',
-    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true, feeling: true,
+    shooting: false, live: false, counted: true, weapon: true, named: true, placement: false, result: false, sensor: true, feeling: true, position: true,
     nameLabel: 'Übung / Programm', namePlaceholder: 'z. B. Ziehen & erster Schuss, Magazinwechsel',
     notesTitle: 'Notiz', notesPlaceholder: 'Übungen, Dauer, Beobachtungen …'
   },
