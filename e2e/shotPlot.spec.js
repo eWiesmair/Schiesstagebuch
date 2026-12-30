@@ -269,7 +269,7 @@ test('Fehlender Treffer nach dem Foto-Import: volle Runde wächst, freies Feld d
   await visible(page, 'shotPlotModal');
   await clickAt(page, -60, -30);
   await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (10/10)');
-  await expect(page.locator('#plotNote')).toContainText('1 Treffer ergänzt: Die Runde hat jetzt 10 Schuss.');
+  await expect(page.locator('#plotNote')).toContainText('1 Schuss ergänzt: Die Runde hat jetzt 10 Schuss.');
   await page.click('#btnPlotApply');
   await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(1);
   expect((await rowTiles(page, 0)).filter(t => t.trim() !== '–')).toHaveLength(10);
@@ -281,7 +281,7 @@ test('Fehlender Treffer bei verteilten Runden: ohne „Übernehmen“ ins freie 
   await expect(page.locator('#plotRoundLabel')).toContainText('Runde 01 (5/5)');
   await clickAt(page, -60, -30);
   await expect(page.locator('#plotRoundLabel')).toContainText('Runde 03 (3/5)');
-  await expect(page.locator('#plotNote')).toContainText('Runde 01 ist voll, der Treffer steht in Runde 03.');
+  await expect(page.locator('#plotNote')).toContainText('Runde 01 ist voll, der Schuss steht in Runde 03.');
 });
 
 test('Zoom und „+ Neuer Treffer“: dicht neben und auf einem vorhandenen Treffer setzen', async ({ page }) => {
@@ -323,6 +323,28 @@ test('Zoom und „+ Neuer Treffer“: dicht neben und auf einem vorhandenen Tref
     const tight = await page.locator('#btnPlotAdd').locator('..').locator('button').evaluateAll(list => list.filter(b => b.scrollWidth > b.clientWidth).map(b => b.textContent));
     expect(tight, `${width} px`).toEqual([]);
   }
+});
+
+test('Fehlschuss: rote Kachel im Trefferbild, eigene Angabe im gespeicherten Eintrag; leeres Feld bleibt offen', async ({ page }) => {
+  await page.evaluate((h) => { location.hash = h; }, LINK_SERIES_2); // 3 von 5 erkannt
+  await visible(page, 'shotPlotModal');
+  await page.click('#btnPlotMiss');
+  await expect(page.locator('#plotRoundLabel')).toContainText('(4/5)');
+  await expect(page.locator('#plotSelectedText')).toHaveText('Schuss 4: Fehlschuss (0), kein Loch auf der Scheibe');
+  await expect(page.locator('#plotStats')).toContainText('1 Fehlschuss');
+  await expect(page.locator('#plotSlots > button[data-miss]')).toHaveCount(1);
+  // Löschen und neu setzen
+  await page.click('#btnPlotDelete');
+  await expect(page.locator('#plotSlots > button[data-miss]')).toHaveCount(0);
+  await page.click('#btnPlotMiss');
+  await page.click('#btnPlotApply');
+  expect((await rowTiles(page, 0)).map(t => t.trim()).sort()).toEqual(['0', '9', '9', 'X', '–'].sort());
+  await saveSession(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'entryPlot');
+  await expect(page.locator('#entryPlotStats')).toContainText('3 Treffer · 1 Fehlschuss · Treffpunkt');
+  await expect(page.locator('#entryPlotStats')).not.toContainText('ohne Lage');
 });
 
 test('Zwei Finger zoomen, ohne einen Treffer zu setzen oder zu verschieben', async ({ page }) => {

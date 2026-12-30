@@ -69,6 +69,9 @@ welche Datei was macht in der [README](../README.md#struktur).
   Serie: Eine einzelne Runde wächst, statt in die nächste leere Runde auszuweichen, denn die gehört zur nächsten Serie. Verworfen: jedes Mal nachfragen.
   „+ Neuer Treffer“ gilt für einen Tipp (verworfen: Fadenkreuz mit „Hier setzen“). Zoom bis 6× (`core/plotView.js`), der Fangbereich vorhandener Treffer
   schrumpft mit; keine Pfeile zur Feinkorrektur. Zoom, Ausschnitt und Knopf werden nicht gespeichert.
+- **Fehlschuss** (Nutzer 2026-12-30): Wert 0 ohne Lage (`countMisses` in `core/shotPlot.js`), kein neues Feld; gilt deshalb auch für ältere Einträge und das Tastenfeld.
+  0 mit Lage ist ein Loch neben den Ringen und zählt als Treffer mit Lage. Leeres Feld = undefiniert, keine Nachfrage beim „Übernehmen“. Angabe auch im
+  Eintrag und auf dem Trefferbild-PNG, weil „1 ohne Lage“ den Fehlschuss als Treffer mitzählte. Treffpunkt und Streuung rechnen nur mit Löchern.
 - Die ID des Wertungsmodus wird in Einträgen nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über
   `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
 - Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild

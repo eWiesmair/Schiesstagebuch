@@ -199,7 +199,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     den ersten offenen, jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten, auch in die nächste Runde. Die Bestätigung
     wird mit der Lage gespeichert (`shotPlots[].ok`). Blauer Punkt auf der Kachel: Treffer liegt auf der Scheibe.
     **Zoom** bis 6× mit zwei Fingern oder − / +, freie Fläche ziehen verschiebt den Ausschnitt; **„+ Neuer Treffer“** setzt den nächsten
-    Tipp immer als neuen Treffer, auch auf einem vorhandenen
+    Tipp immer als neuen Treffer, auch auf einem vorhandenen; **„+ Fehlschuss (0)“** trägt einen Schuss ohne Loch ein (rote Kachel, eigene
+    Angabe im Eintrag und auf dem Trefferbild-PNG), ein leeres Feld bleibt offen
     Zeigt mittleren Treffpunkt und Streuung, auch in der Ansicht des Eintrags.
     **Winkel:** Ist die Distanz lesbar („50m“, „50 m“, „25“, „100 yd“; sonst keine Winkel), zeigen Trefferbild, Eintrag und
     Trefferbild-PNG die Streuung zusätzlich in mrad und MOA (mrad = mm ÷ m, 1 MOA = 1/60°) und – ab 3 Treffern, bei

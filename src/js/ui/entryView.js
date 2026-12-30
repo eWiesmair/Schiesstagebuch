@@ -8,7 +8,8 @@ import { cloneSessionToEditor, countHits, getSlotColumns, getTargetPlan } from '
 import { getRingMax } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
-  computeGroupStats, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
+  computeGroupStats, countMisses, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, missText,
+  normalizeShotPlots
 } from '../core/shotPlot.js';
 import { getStages, stageView, stageWords, usesStages } from '../core/stages.js';
 import { computeStatistics } from '../core/stats.js';
@@ -136,9 +137,11 @@ function renderPlot(state) {
     mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,
     className: 'w-full h-full block'
   });
-  const missing = countHits(state.rounds) - plots.length;
+  const misses = countMisses(state.rounds, plots);
+  const missing = countHits(state.rounds) - plots.length - misses;
   byId('entryPlotStats').textContent = [
     `${g.count} Treffer`,
+    missText(misses),
     g.count >= 2 ? `Treffpunkt ${describeOffset(g.meanX, g.meanY)}` : '',
     g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : '',
     missing > 0 ? `${missing} ohne Lage` : ''

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createNewEditorState } from '../src/js/core/model.js';
 import {
-  addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot, insertLinkShots,
+  addMiss, addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot, insertLinkShots,
   placeShot, plotEditResult, removeSelected, restoreShot, selectNextBorder, setCaliber, snapshotShot, toggleSelected
 } from '../src/js/core/plotEdit.js';
 import { MAX_PLOT_MM } from '../src/js/core/shotPlot.js';
@@ -280,7 +280,7 @@ describe('Fehlende Treffer nach dem Einsetzen aus dem Link', () => {
     expect(addShot(work, at(0))).toBe('added');
     expect(work.rounds).toEqual([['9', '9', '9', '9', 'X']]);
     expect(work.selected).toBe(4);
-    expect(work.note).toMatch(/1 Treffer ergänzt: Die Runde hat jetzt 5 Schuss\.$/);
+    expect(work.note).toMatch(/1 Schuss ergänzt: Die Runde hat jetzt 5 Schuss\.$/);
     expect(plotEditResult(work).fields).toMatchObject({ roundsCount: 1, shotsPerRound: 5 });
     toggleSelected(work, 1);
     removeSelected(work); // falsch erkannt: die folgenden rücken nach
@@ -303,7 +303,7 @@ describe('Fehlende Treffer nach dem Einsetzen aus dem Link', () => {
     const work = insert(5, { format: { roundsCount: 2, shotsPerRound: 3 } });
     addShot(work, at(0));
     expect([work.round, work.selected]).toEqual([1, 2]);
-    expect(work.note).toMatch(/Runde 01 ist voll, der Treffer steht in Runde 02\.$/);
+    expect(work.note).toMatch(/Runde 01 ist voll, der Schuss steht in Runde 02\.$/);
     addShot(work, at(0));
     expect(sizes(work)).toEqual([3, 3, 1]);
     expect(work.labels[2]).toBe('Runde 03');
@@ -332,6 +332,42 @@ describe('Fehlende Treffer nach dem Einsetzen aus dem Link', () => {
     expect(addShot(split, at(0))).toBe('added');
     expect(sizes(split)).toEqual([3, 3, 3]);
     expect(plotEditResult(split).fields).not.toHaveProperty('roundsCount');
+  });
+});
+
+describe('Fehlschuss', () => {
+  it('0 ohne Lage auf das erste freie Feld: gekennzeichnet, auswählbar, löschbar; leere Felder bleiben offen', () => {
+    const work = edit();
+    addShot(work, at(0));
+    expect(addMiss(work)).toBe('added');
+    expect(work.rounds[0]).toEqual(['X', '0', '']);
+    expect(describeSelected(work)).toEqual({ token: '0', text: 'Schuss 2: Fehlschuss (0), kein Loch auf der Scheibe', options: [] });
+    expect(describePlotEdit(work)).toMatchObject({ title: 'Runde 01 (2/3)', stats: 'Runde 01: 10 Ringe · 1 Fehlschuss', slots: [null, 'miss', null], openTotal: 0 });
+    expect(plotEditResult(work).fields).toMatchObject({ rounds: [['X', '0', ''], ['', '', ''], ['', '', '']], shotPlots: [{ r: 0, s: 0 }] });
+    toggleSelected(work, 1);
+    expect(work.selected).toBeNull();
+    toggleSelected(work, 1);
+    removeSelected(work);
+    expect(work.rounds[0]).toEqual(['X', '', '']);
+  });
+  it('0 mit Lage (Loch neben den Ringen) ist kein Fehlschuss; volle Runde ohne Link', () => {
+    const work = edit();
+    addShot(work, at(300));
+    expect(work.rounds[0][0]).toBe('0');
+    expect(describePlotEdit(work)).toMatchObject({ stats: 'Runde 01: 0 Ringe', slots: [null, null, null] });
+    addMiss(work);
+    addMiss(work);
+    expect(describePlotEdit(work).stats).toContain('2 Fehlschüsse');
+    expect(addMiss(work)).toBe('full');
+  });
+  it('volle Runde nach dem Foto-Import wächst mit und wird beim Löschen wieder kleiner', () => {
+    const work = edit();
+    insertLinkShots(work, { shots: [at(0), at(40)], ringMax: null, caliberMm: null, series: null, dropped: 0 }, { format: { roundsCount: 1, shotsPerRound: 2 } });
+    addMiss(work);
+    expect(work.rounds).toEqual([['X', '9', '0']]);
+    expect(work.note).toContain('1 Schuss ergänzt: Die Runde hat jetzt 3 Schuss.');
+    removeSelected(work);
+    expect(work.rounds).toEqual([['X', '9']]);
   });
 });
 

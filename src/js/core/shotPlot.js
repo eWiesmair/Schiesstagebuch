@@ -1,6 +1,6 @@
 // Trefferbild: Lage der Treffer auf der Scheibe (mm), Ringwert aus Lage und Kaliber, Gruppen-Kennzahlen.
 // Koordinaten in mm ab Scheibenmitte: x nach rechts, y nach oben (positiv = hoch).
-import { formatFixed, formatPlain } from './format.js';
+import { formatFixed, formatPlain, plural } from './format.js';
 import { isRingMode } from './scoring.js';
 import { getTargetGeometry } from './targets.js';
 import { parseDecimal, roundTo } from './util.js';
@@ -10,6 +10,8 @@ import { parseDecimal, roundTo } from './util.js';
  * face = { id, top, rTop, step, rX, blackFrom, border, caliber, ringMax, innerToken } – Radien in mm.
  */
 
+// Ringwert eines Fehlschusses
+export const MISS_TOKEN = '0';
 // Kaliber für die Linienberührung, wenn weder erkannt noch durch die Scheibe vorgegeben (mm)
 export const DEFAULT_CALIBER_MM = 9;
 const MIN_CALIBER_MM = 4;
@@ -151,6 +153,15 @@ export function computeGroupCenter(points) {
   const meanRadius = pts.reduce((a, p) => a + Math.hypot(p.x - meanX, p.y - meanY), 0) / pts.length;
   return { count: pts.length, meanX, meanY, meanRadius };
 }
+
+/** Fehlschüsse: Wert 0 ohne Lage (kein Loch auf der Scheibe). Eine 0 mit Lage ist ein Loch neben den Ringen, ein leeres Feld ist offen. */
+export function countMisses(rounds, plots) {
+  const placed = new Set(plots.map(p => `${p.r}:${p.s}`));
+  return rounds.reduce((sum, row, r) => sum + row.filter((v, s) => v === MISS_TOKEN && !placed.has(`${r}:${s}`)).length, 0);
+}
+
+/** „1 Fehlschuss“, „2 Fehlschüsse“, ohne Fehlschuss ''. */
+export const missText = (n) => (n ? plural(n, 'Fehlschuss', 'Fehlschüsse') : '');
 
 /**
  * Kennzahlen einer Trefferlage: Anzahl, mittlerer Treffpunkt (mm), größter Abstand zweier Treffer

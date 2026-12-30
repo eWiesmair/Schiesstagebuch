@@ -2,7 +2,7 @@
 // Der Dialog arbeitet auf einer Kopie (core/plotEdit.js) – erst „Übernehmen“ schreibt in den Eintrag.
 import { formatMm1 } from '../core/format.js';
 import {
-  addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
+  addMiss, addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
   insertLinkShots, placeShot, plotEditResult, removeSelected, restoreShot, selectNextBorder, setCaliber, snapshotShot, toggleSelected
 } from '../core/plotEdit.js';
 import { createPlotView, MAX_PLOT_ZOOM, placeView, pointInView, showPoint, stepZoom, viewHalf, zoomText } from '../core/plotView.js';
@@ -135,10 +135,10 @@ function renderSelected() {
   }));
 }
 
-// Kachel-Markierung je Grenzfall-Stand: Rahmen und Punkt (ausgewählt: weißer Rahmen, der Punkt zeigt den Stand)
-const SLOT_RING = { open: 'ring-2 ring-yellow-400', ok: 'ring-2 ring-emerald-500' };
+// Kachel-Markierung je Grenzfall-Stand, Fehlschuss rot: Rahmen und Punkt (ausgewählt: weißer Rahmen, der Punkt zeigt den Stand)
+const SLOT_RING = { open: 'ring-2 ring-yellow-400', ok: 'ring-2 ring-emerald-500', miss: 'ring-2 ring-red-500' };
 const SLOT_DOT = { open: 'bg-yellow-400', ok: 'bg-emerald-400' };
-const SLOT_TITLE = { open: 'Grenzfall offen', ok: 'Grenzfall bestätigt' };
+const SLOT_TITLE = { open: 'Grenzfall offen', ok: 'Grenzfall bestätigt', miss: 'Fehlschuss' };
 
 function renderSlots(status = []) {
   const wrap = byId('plotSlots');
@@ -152,11 +152,13 @@ function renderSlots(status = []) {
     const state = status[s] || null;
     const ring = s === work.selected ? 'ring-2 ring-white' : (SLOT_RING[state] || '');
     btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${ring}`;
-    if (state) btn.dataset.border = state;
+    if (state === 'miss') btn.dataset.miss = '';
+    else if (state) btn.dataset.border = state;
     const style = getTileStyle(token, 'rings', work.ringMax);
     if (style) {
       applyTileStyle(btn, style);
       btn.textContent = token;
+      if (state === 'miss') btn.style.color = '#fca5a5';
     } else {
       btn.className += ' bg-tactical-950 border border-dashed border-white/15 text-slate-600';
       btn.textContent = '–';
@@ -248,6 +250,8 @@ function onPointerMove(e) {
   }
 }
 
+const showRoundFull = () => showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
+
 // Ohne Bewegung: vorhandenen Treffer auswählen bzw. neuen setzen
 function onPointerUp(e) {
   pointers.delete(e.pointerId);
@@ -260,7 +264,7 @@ function onPointerUp(e) {
     toggleSelected(work, tap);
   } else {
     const result = addShot(work, toMm({ x: e.clientX, y: e.clientY }));
-    if (result === 'full') showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
+    if (result === 'full') showRoundFull();
     if (result !== 'added') return;
     armed = false;
   }
@@ -298,6 +302,7 @@ export function bindShotPlotEvents() {
   onClick('btnPlotAdd', change(() => { armed = !armed; }));
   onClick('btnPlotZoomIn', change(() => stepZoom(view, 1, getEditShot(work, work.selected))));
   onClick('btnPlotZoomOut', change(() => stepZoom(view, -1, getEditShot(work, work.selected))));
+  onClick('btnPlotMiss', change(() => { if (addMiss(work) === 'full') showRoundFull(); }));
   onClick('btnPlotDelete', change(() => removeSelected(work)));
   onClick('btnPlotBorders', change(() => { selectNextBorder(work); showSelected(); }));
 

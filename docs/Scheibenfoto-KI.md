@@ -52,6 +52,7 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
      war der Eintrag vorher leer, wächst der Ablauf: Stehen alle Treffer in einer Runde, bekommt jede Runde einen Schuss mehr
      (höchstens 30), sonst nutzt die App die nächste leere oder eine neue Runde (höchstens 20). Löschen macht das rückgängig.
    - Dicht nebeneinander: mit zwei Fingern oder − / + vergrößern (bis 6×) oder „+ Neuer Treffer“ wählen.
+   - Hat ein Schuss die Scheibe verfehlt: „+ Fehlschuss (0)“. Er zählt mit 0 Ringen, die Kachel ist rot. Ein leeres Feld (–) bleibt offen.
 6. **Übernehmen**, und bei der nächsten Serie weiter ab Schritt 1. Am Ende wie gewohnt **Speichern**.
 
 Welcher Eintrag bekommt die Treffer? Ein Eintrag von **heute** im Editor (Ringwertung mit Scheibe) wird
@@ -143,6 +144,7 @@ Sind Treffer mit Lage gespeichert, gibt es das Trefferbild auch als Bild (1920 �
 Ergebnisgrafik): **PNG erstellen → Trefferbild → Speichern/Ansehen** oder in der Eintrag-Ansicht in der Karte
 „Trefferbild“ **Als PNG**. Es zeigt Kopf und Kennzahlen, die Scheibe mit allen Treffern (eine Farbe je Runde), den
 mittleren Treffpunkt (✚), Treffpunkt-Lage, Streuung, Ø Abstand und eine Legende mit den Ringsummen je Runde.
+Fehlschüsse (0 ohne Lage) stehen als eigene Angabe dabei, zum Beispiel „4 Treffer • 1 Fehlschuss“.
 Dateiname: `JJJJ-MM-TT_Trefferbild_<Waffe>.png`.
 
 ## Trefferbild von Hand

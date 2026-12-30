@@ -5,7 +5,8 @@ import { countHits, getTargetPlan } from '../model.js';
 import { formatPlain } from '../format.js';
 import { describeScoredTarget } from '../targets.js';
 import {
-  TARGET_COLORS, computeGroupStats, describeOffset, describeTargetFace, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, normalizeShotPlots
+  TARGET_COLORS, computeGroupStats, countMisses, describeOffset, describeTargetFace, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius,
+  missText, normalizeShotPlots
 } from '../shotPlot.js';
 import { computeStatistics } from '../stats.js';
 import { drawFrame } from './frame.js';
@@ -101,7 +102,8 @@ export function describeShotPlotImage(state) {
     color: ROUND_COLORS[i % ROUND_COLORS.length]
   })) : [];
   const colorOf = (r) => (multi ? ROUND_COLORS[usedRounds.indexOf(r) % ROUND_COLORS.length] : ROUND_COLORS[0]);
-  const totalHits = countHits(state.rounds);
+  const misses = countMisses(state.rounds, plots);
+  const totalHits = countHits(state.rounds) - misses;
   const target = state.target;
   const angles = getGroupAngles(state, group);
   const corr = angles && angles.correction;
@@ -122,7 +124,8 @@ export function describeShotPlotImage(state) {
       }] : [])
     ] : [],
     info: [
-      `${plots.length} von ${totalHits} Treffern mit Lage`,
+      misses && plots.length === totalHits ? `${plots.length} Treffer  •  ${missText(misses)}`
+        : [`${plots.length} von ${totalHits} Treffern mit Lage`, missText(misses)].filter(Boolean).join('  •  '),
       [target ? `Scheibe ${describeScoredTarget(target, state)}` : '', `Kaliber ${formatPlain(getPlotCaliberMm(state))} mm`].filter(Boolean).join('  •  ')
     ]
   };
