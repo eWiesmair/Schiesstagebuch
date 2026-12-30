@@ -12,6 +12,10 @@ export const WEAPON_TYPES = [
 ];
 
 const WEAPON_TYPE_IDS = WEAPON_TYPES.map(t => t.id);
+
+/** Langwaffe (AR, Präzisionsgewehr) nach der Waffenart */
+export const isLongGun = (icon) => icon === 'ar' || icon === 'precision';
+
 const MAX_CALIBERS = 6;
 
 // Kaliber einer Waffe (z. B. Wechselsystem 9×19 + .22lr): ohne Leere und Doppelte (normalisiert verglichen)

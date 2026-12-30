@@ -12,7 +12,7 @@ import { bindSensorEvents } from './sensor.js';
 import { markDirty, onDirtyChange } from './draft.js';
 import { commitEditorChange } from './editorChange.js';
 import { renderAllEditorUI, renderSessionStatusUI, renderTabsUI } from './editor.js';
-import { renderSetupUI, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editorSetup.js';
+import { renderSetupUI, selectPosition, selectRangeById, selectScoringProfileById, selectWeaponById, selectWeaponCaliber } from './editorSetup.js';
 import { keyToken, handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './editorSession.js';
@@ -110,6 +110,10 @@ export function bindEditorEvents() {
   byId('weaponCaliberChips').addEventListener('click', (e) => {
     const btn = e.target.closest('.weapon-caliber-chip');
     if (btn) selectWeaponCaliber(btn.dataset.caliber);
+  });
+  byId('positionButtons').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-position]');
+    if (btn) selectPosition(btn.dataset.position);
   });
   byId('selectScoringProfile').addEventListener('change', (e) => selectScoringProfileById(e.target.value));
 

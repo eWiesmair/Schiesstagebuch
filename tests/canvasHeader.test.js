@@ -23,7 +23,7 @@ function recordingContext() {
 const distanceLine = (state) => {
   const { c, texts } = recordingContext();
   drawHeader(c, state);
-  return texts.find(t => t.startsWith('DISTANZ')) || null;
+  return texts.find(t => /^(DISTANZ|ANSCHLAG)/.test(t)) || null;
 };
 
 const st = (extra) => createNewEditorState({ date: '2026-12-07', weaponName: 'Glock 17', ...extra });
@@ -43,5 +43,13 @@ describe('Grafik-Kopf: Distanz', () => {
   it('DryFire und Weiterbildung: keine Distanz', () => {
     expect(distanceLine(st({ sessionType: 'dryfire', distance: '25m' }))).toBeNull();
     expect(distanceLine(st({ sessionType: 'course', distance: '25m' }))).toBeNull();
+  });
+
+  it('Langwaffe mit Anschlag: hinter der Distanz, ohne Distanz allein', () => {
+    const rifle = { weaponIcon: 'precision', position: 'prone' };
+    expect(distanceLine(st({ ...rifle, distance: '100m' }))).toBe('DISTANZ: 100m · Liegend');
+    expect(distanceLine(st({ ...rifle, distance: '' }))).toBe('ANSCHLAG: Liegend');
+    expect(distanceLine(st({ ...rifle, sessionType: 'dryfire' }))).toBe('ANSCHLAG: Liegend');
+    expect(distanceLine(st({ ...rifle, weaponIcon: 'pistol', distance: '100m' }))).toBe('DISTANZ: 100m');
   });
 });
