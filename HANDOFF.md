@@ -1,10 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/cool-hawking-4pb3lp` (Basis main nach #319) | **Status:** `stabil`, Stand inkl. PR „KI-Absehen“
+- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/cool-hawking-4pb3lp` (Basis main nach #320) | **Status:** `stabil`, Stand inkl. #321
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - **KI-Absehen (#320, Nutzer 2026-12-31, E3 A):** Absehen-Link `#absehen?…` füllt „Neues Absehen“ aus; die KI liefert ihn mit dem Optik-Link in einer Antwort, verbunden über den Namen
-  (Reihenfolge egal). „Antwort einfügen“: erst Absehen, dann Optik. „Mit KI anlegen“ bei Absehen, Schnittstellenseite. Teil 3 von 3. Regeln: `docs/Entscheidungen.md`, Stammdaten und Wartung.
+  (Reihenfolge egal). „Antwort einfügen“: erst Absehen, dann Optik. „Mit KI anlegen“ bei Absehen, Schnittstellenseite. Teil 3 von 3. #321: Auftrag nennt nicht bemaßte Bauteile (Leuchtpunkt) unter „Nicht gefunden“.
 - **Absehen als Stammdaten (#319, Nutzer 2026-12-31, E1–E5 A):** Liste „Absehen“ (`customReticles`) aus Bausteinen, Vorschau, „Als Kopie bearbeiten“, Optiken per Name verknüpft,
   „Absehen ungeprüft“ bis zum Häkchen. Datenformat 20 (alle Geräte aktualisieren). Teil 2 von 3.
 - **KI-Optikdaten (#318, Nutzer 2026-12-31, E1–E5 A):** Optik-Link `#optik?…` füllt „Neue Optik“ aus, Seite unter Funktionen (nur mit Ballistik), „Mit KI anlegen“ bei Optiken. Teil 1 von 3.
