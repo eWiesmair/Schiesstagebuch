@@ -1,11 +1,11 @@
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, test, visible, masterSummary, openMasterPage } from './helpers.js';
 import { LASER_MORE_SESSIONS, LASER_MORE_SHOTS, laserCsv } from './laserCsv.js';
 
 test('Laser Academy: weitere Scheiben werden erkannt, gezeichnet und in den Stammdaten gezeigt', async ({ page }) => {
   // Ohne Funktion: kein Bereich „Laser-Scheiben“ in den Stammdaten
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
-  await expect(page.locator('#masterLaser')).toBeHidden();
+  await expect(page.locator('#masterRow-laser')).toBeHidden();
   await goHome(page);
 
   await openSettingsPage(page, 'features');
@@ -37,10 +37,10 @@ test('Laser Academy: weitere Scheiben werden erkannt, gezeichnet und in den Stam
   // Stammdaten → Laser-Scheiben: alle eingebauten Scheiben, nur ansehen
   await goHome(page);
   await page.click('#homeTileMaster');
+  await visible(page, 'masterRow-laser');
+  await expect(masterSummary(page, 'laser')).toHaveText('27');
+  await openMasterPage(page, 'laser');
   await visible(page, 'masterLaser');
-  await expect(page.locator('#masterLaser .collapse-summary')).toHaveText('27');
-  await page.click('#masterLaser .collapse-toggle');
-  await visible(page, 'masterLaserBody');
   const list = page.locator('#laserTargetList figure');
   await expect(list).toHaveCount(27);
   await expect(list.nth(0)).toHaveAttribute('data-laser-sheet', '4-7');

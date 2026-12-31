@@ -1,4 +1,4 @@
-import { backToList, captureHits, editItem, expect, expectDbCounts, goHome, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, expectDbCounts, goHome, openSettingsPage, saveSession, test, visible, newItem } from './helpers.js';
 
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
@@ -145,7 +145,7 @@ test('Änderungsprotokoll: Waffe anlegen, umbenennen und löschen', async ({ pag
   };
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Journalwaffe');
   await page.click('#btnWeaponFormSave');
   await expect.poll(weaponEntry).toMatchObject({ r: expect.any(Number) });

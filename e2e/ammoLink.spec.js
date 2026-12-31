@@ -1,4 +1,4 @@
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, test, visible, newItem, openMasterPage } from './helpers.js';
 
 // KI-Munitionsdaten (Nutzer 2026-12-29, E1–E7 A): Munitions-Link (#munition?…) öffnet das Formular vorausgefüllt,
 // gespeichert wird erst mit „Speichern“; gleiche Bezeichnung → „Vorhandene ergänzen“ / „Als neue anlegen“.
@@ -18,8 +18,8 @@ const ammoCount = (page) => page.evaluate(() => new Promise((resolve) => {
 async function openAmmoList(page) {
   await goHome(page);
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterAmmoBody').isHidden()) await page.click('#masterAmmo .collapse-toggle');
-  await visible(page, 'masterAmmoBody');
+  await openMasterPage(page, 'ammo');
+  await visible(page, 'masterAmmo');
 }
 
 async function saveFromLink(page, params = LINK) {
@@ -56,7 +56,7 @@ test('Link füllt das Formular, Werte der KI sind markiert, gespeichert wird ers
   await openAmmoList(page);
   await expect(page.locator('#ammoList')).toContainText(`${NAME} (Los 4711)`);
   // Formular danach wieder ohne Markierung und Hinweis
-  await page.click('#btnNewAmmo');
+  await newItem(page, 'ammo');
   await expect(page.locator('#ammoFormKiNote')).toBeHidden();
   await expect(kiFields(page)).toHaveCount(0);
 });

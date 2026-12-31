@@ -1,5 +1,5 @@
 import { DB_NAME, STORE_META } from '../src/js/core/constants.js';
-import { backToList, expect, expectPngDownload, goHome, openFeature, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { backToList, expect, expectPngDownload, goHome, openFeature, openItem, openSettingsPage, saveSession, test, visible, newItem, masterSummary, openMasterPage } from './helpers.js';
 
 // Scheibenkarten: anlegen, Treffer-Link mit Karte, QR-Code. Baut auf den eingebauten Scheiben auf.
 test.use({ masterData: 'defaults' });
@@ -8,7 +8,7 @@ const go = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
 const shots = (card, extra = '') => `#treffer?v=1&scheibe=praezision&kal=9${extra}&karte=${card}&t=0,0;0,-40;60,0;10,10;-5,20`;
 
 async function addWeapon(page, name, calibers) {
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', name);
   for (const c of calibers) {
     await page.fill('#weaponFormCaliber', c);
@@ -19,7 +19,7 @@ async function addWeapon(page, name, calibers) {
 }
 
 async function addCard(page, { caliber }) {
-  await page.click('#btnNewCard');
+  await newItem(page, 'cards');
   await page.selectOption('#cardFormCaliber', caliber);
   await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
   if (!(await page.inputValue('#cardFormDistance'))) await page.fill('#cardFormDistance', '25');
@@ -35,7 +35,7 @@ const K22 = 'G17-22-TN-25-P10';
 // Stand, Waffe mit zwei Kalibern, Karten K9 (9 mm) und K22 (.22 lr)
 async function setup(page) {
   await page.click('#homeTileMaster');
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'Teststand Nord');
   await page.click('#btnRangeFormSave');
   await backToList(page);
@@ -67,7 +67,7 @@ test('Schlüssel kopieren: neben der Karte in der Liste und auf ihrer Seite', as
 
 test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftrag nennt die Karten', async ({ page }) => {
   await setup(page);
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'Duell');
   await page.selectOption('#profileFormTarget', { label: 'Schnellfeuer' });
   await page.click('#btnProfileFormSave');
@@ -75,7 +75,7 @@ test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftra
   await expect(page.locator('#cardList')).toContainText(K9);
   await expect(page.locator('#cardList')).toContainText('Glock 17 · .22 lr · 25m');
 
-  await page.click('#btnNewCard');
+  await newItem(page, 'cards');
   await page.selectOption('#cardFormCaliber', '9 mm');
   await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
   await page.fill('#cardFormDistance', '25');
@@ -90,7 +90,7 @@ test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftra
   // Waffe wird von den Karten gebraucht: Löschen gesperrt
   await page.click('#btnCardFormCancel');
   await page.click('#btnConfirmOk');
-  await page.click('#weaponList button[aria-label="Glock 17 öffnen"]');
+  await openItem(page, 'weaponList', 'Glock 17');
   await expect(page.locator('#itemFacts')).toContainText('G17');
   await page.click('#btnItemDelete');
   await expect(page.locator('#toast')).toContainText('Scheibenkarten');
@@ -104,11 +104,11 @@ test('Karte anlegen: Kürzel setzt sich zusammen, gleiche Karte gesperrt, Auftra
 
 test('Kürzel: Vorschläge, Ändern benennt Karten um, Verwechselbares gesperrt, bleibt nach dem Neuladen', async ({ page }) => {
   await setup(page);
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'Vereinshaus Ost');
   await page.click('#btnRangeFormSave');
   await backToList(page);
-  await page.click('#masterCodes .collapse-toggle');
+  await openMasterPage(page, 'codes');
   const code = (name) => page.getByRole('textbox', { name: `Kürzel ${name}`, exact: true });
   const group = (kind) => page.locator(`#codeGroup_${kind}`);
   const missing = page.locator('#codeMissingList');
@@ -120,7 +120,7 @@ test('Kürzel: Vorschläge, Ändern benennt Karten um, Verwechselbares gesperrt,
   await expect(code('Teststand Nord')).toHaveValue('TN'); // mit der Karte vergeben
   await expect(code('Vereinshaus Ost')).toHaveValue('');
   await expect(code('Vereinshaus Ost')).toHaveAttribute('placeholder', 'VO');
-  await expect(page.locator('#masterCodes .collapse-summary')).toContainText('fehlen');
+  await expect(masterSummary(page, 'codes')).toContainText('fehlen');
 
   await code('Vereinshaus Ost').fill('tn');
   await code('Vereinshaus Ost').press('Tab');
@@ -155,7 +155,7 @@ test('Kürzel: Vorschläge, Ändern benennt Karten um, Verwechselbares gesperrt,
   await page.reload();
   await page.click('#homeTileMaster');
   await expect(page.locator('#cardList')).toContainText('G17-K-TN-25-P10');
-  await page.click('#masterCodes .collapse-toggle');
+  await openMasterPage(page, 'codes');
   await expect(code('9 mm')).toBeHidden(); // nach dem Öffnen der App wieder zugeklappt
   await group('caliber').locator('summary').click();
   await expect(code('9 mm')).toHaveValue('K');
@@ -273,7 +273,7 @@ test('QR-Code der Karte: neuer Eintrag vorbereitet, beim zweiten Mal der passend
 
 test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffer-Link nur mit Hinweis', async ({ page }) => {
   await setup(page);
-  await page.click('#btnNewCard');
+  await newItem(page, 'cards');
   await page.selectOption('#cardFormCaliber', '9 mm');
   await page.selectOption('#cardFormProfile', { label: 'IPSC Minor' });
   await expect(page.locator('#cardFormDistance')).toBeHidden();
@@ -289,7 +289,7 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await expect(page.locator('#itemExtra canvas')).toBeVisible();
   await expect(page.locator('#itemFacts')).not.toContainText('fehlt');
   await backToList(page);
-  await page.click('#btnNewCard');
+  await newItem(page, 'cards');
   await page.selectOption('#cardFormCaliber', '9 mm');
   await page.selectOption('#cardFormProfile', { label: 'IPSC Minor' });
   await page.click('#btnCardFormSave');
@@ -319,7 +319,7 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
 async function openCards(page) {
   await page.reload();
   await page.click('#homeTileMaster');
-  await page.click('#masterCards .collapse-toggle');
+  await openMasterPage(page, 'cards');
 }
 
 // Karten K9 und K22 auf zusammen `total` Karten ergänzen (andere Distanzen), direkt in der Datenbank
@@ -392,7 +392,7 @@ test('Karten drucken: alle Bögen in einem Druck, Karte genau 85 × 55 mm, danac
   await expect(page.locator('#cardPrintCount')).toHaveText('Alle bereits gedruckt');
   await expect(page.locator('#btnCardPrintPreview')).toBeDisabled();
   await page.click('#btnCardPrintClose');
-  await page.click('#btnNewCard');
+  await newItem(page, 'cards');
   await page.selectOption('#cardFormCaliber', '9 mm');
   await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
   await page.fill('#cardFormDistance', '50');

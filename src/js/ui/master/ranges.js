@@ -181,7 +181,7 @@ async function saveRangeForm() {
 export function bindRangeEvents() {
   buildRangeFormControls();
   registerMasterKind({
-    kind: 'range', storeKey: 'customRanges', label: 'Schießstand', section: 'masterRanges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
+    kind: 'range', storeKey: 'customRanges', label: 'Schießstand', listView: 'master:ranges', newTitle: 'Neuer Schießstand', formId: 'rangeForm',
     name: (r) => r.name, title: (r) => r.name, facts: rangeFacts,
     render: renderRangeList, open: openRangeForm, close: closeRangeForm, save: saveRangeForm
   });

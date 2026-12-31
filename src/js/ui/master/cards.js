@@ -180,7 +180,7 @@ function cardPreview(card) {
 
 export function bindCardEvents() {
   registerMasterKind({
-    kind: 'card', storeKey: 'targetCards', label: 'Scheibenkarte', section: 'masterCards', newTitle: 'Neue Scheibenkarte', formId: 'cardForm',
+    kind: 'card', storeKey: 'targetCards', label: 'Scheibenkarte', listView: 'master:cards', newTitle: 'Neue Scheibenkarte', formId: 'cardForm',
     name: (c) => c.name, title: (c) => c.name, facts: cardFacts, extra: cardPreview,
     removeNote: 'Einträge bleiben erhalten; die gedruckte Karte wird danach nicht mehr erkannt.',
     render: renderCardList, open: openCardForm, close: closeCardForm, save: saveCardForm

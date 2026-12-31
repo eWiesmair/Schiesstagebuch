@@ -1,7 +1,7 @@
 // Stammdaten: gemeinsame Bausteine (Listenzeile, Gruppenüberschrift, Fehlertext, Speichern).
 import { describeRemovalBlock, describeRemovalQuestion, planMasterRemoval, restoreRemoved } from '../../core/masterRemoval.js';
 import { store } from '../../store.js';
-import { bindCollapsibleSections, setSectionOpen, setSectionSummary } from '../collapsible.js';
+import { setSectionSummary } from '../collapsible.js';
 import { deleteWithUndo, showToast } from '../dialogs.js';
 import { byId, setChipOn } from '../dom.js';
 import { recordRemoved, recordSaved, registerRecordKind } from '../itemPage.js';
@@ -102,16 +102,8 @@ export function emptyHint(text) {
   return p;
 }
 
-// Auf- und zuklappbare Bereiche: gemeinsame Umsetzung in ../collapsible.js
-export const setMasterSummary = (sectionId, text) => setSectionSummary(sectionId, text);
-
-export function expandMasterSection(sectionId) {
-  setSectionOpen(sectionId, true);
-}
-
-export function bindMasterSections() {
-  bindCollapsibleSections('#viewMaster');
-}
+// Pille der Zeile in der Übersicht (Anzahl bzw. was ansteht); tone wie ../collapsible.js
+export const setMasterSummary = (sectionId, text, tone = '') => setSectionSummary(sectionId, text, tone);
 
 /* --------------------------- Neu zeichnen ---------------------------- */
 // Was eine Liste außer sich selbst noch zeigt (Namen in Kombinationen, Auswahl im Editor, Scheibe im Wertungsmodus, Wertungsmodus der Karte).
@@ -154,7 +146,7 @@ export function renderMasterLists(keys = [...RENDERERS].filter(([, r]) => r.view
  * render() (Liste zeichnen), removeNote (Zusatz der Rückfrage), removable (false = kein Löschen).
  */
 export function registerMasterKind({ storeKey, name, render, removeNote = '', removable = true, ...def }) {
-  registerRenderer(storeKey, render, def.listView || 'master');
+  registerRenderer(storeKey, render, def.listView.split(':')[0]); // 'master:weapons' → 'master'
   const find = (id) => (store[storeKey] || []).find(x => x && x.id === id) || null;
   const remove = (id) => {
     const rec = find(id);

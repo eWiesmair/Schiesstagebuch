@@ -203,7 +203,7 @@ function comboFacts(c) {
 
 export function bindComboEvents() {
   registerMasterKind({
-    kind: 'combo', storeKey: 'customCombos', label: 'Kombination', section: 'masterCombos', newTitle: 'Neue Kombination', formId: 'comboForm',
+    kind: 'combo', storeKey: 'customCombos', label: 'Kombination', listView: 'master:combos', newTitle: 'Neue Kombination', formId: 'comboForm',
     name: (c) => comboLabel(c, comboRefs()), title: (c) => comboLabel(c, comboRefs()), facts: comboFacts,
     removeNote: 'Waffe, Optik und Munition bleiben erhalten.',
     render: renderComboList, open: openComboForm, close: closeComboForm, save: saveComboForm

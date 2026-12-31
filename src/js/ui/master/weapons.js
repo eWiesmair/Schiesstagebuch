@@ -143,13 +143,13 @@ function addWeaponFormCaliber() {
 function renderWeaponList() {
   const wrap = byId('weaponList');
   wrap.innerHTML = '';
-  setMasterSummary('masterWeapons', String(store.customWeapons.length));
+  const due = new Set(weaponsDue().map(w => w.id));
+  setMasterSummary('masterWeapons', due.size ? '⚠ Reinigung' : String(store.customWeapons.length), due.size ? 'warn' : '');
   renderHeaderHints();
   if (!store.customWeapons.length) {
     wrap.appendChild(emptyHint('Noch keine Waffen angelegt. Tippe auf „+ Neue Waffe“. Im Eintrag wählst du sie dann aus.'));
     return;
   }
-  const due = new Set(weaponsDue().map(w => w.id));
   groupWeaponsByType(store.customWeapons).forEach(g => {
     wrap.appendChild(groupHeading(g.label));
     g.items.forEach(w => wrap.appendChild(createMasterRow({
@@ -228,7 +228,7 @@ function weaponFacts(w) {
 
 export function bindWeaponEvents() {
   registerMasterKind({
-    kind: 'weapon', storeKey: 'customWeapons', label: 'Waffe', section: 'masterWeapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
+    kind: 'weapon', storeKey: 'customWeapons', label: 'Waffe', listView: 'master:weapons', newTitle: 'Neue Waffe', formId: 'weaponForm',
     name: (w) => w.name, title: (w) => w.name, facts: weaponFacts, extra: (w) => weaponIconSvg(w.icon), card: renderMaintenanceCard,
     render: renderWeaponList, open: openWeaponForm, close: closeWeaponForm, save: saveWeaponForm
   });

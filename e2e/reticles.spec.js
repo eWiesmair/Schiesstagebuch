@@ -1,4 +1,4 @@
-import { backToList, editItem, expect, goHome, openFeature, openItem, openSettingsPage, test, visible } from './helpers.js';
+import { backToList, editItem, expect, goHome, openFeature, openItem, openSettingsPage, test, visible, newItem, masterSummary, openMasterPage } from './helpers.js';
 
 // Stammdaten Absehen (Nutzer 2026-12-31, E1–E5 A): eigene Liste, mehrfach verwendbar, aus Bausteinen gezeichnet;
 // eingebaute bleiben fest. Alle Werte erfunden.
@@ -13,10 +13,6 @@ async function openMaster(page) {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
 }
-async function openSection(page, id) {
-  if (await page.locator(`#${id}Body`).isHidden()) await page.click(`#${id} .collapse-toggle`);
-  await visible(page, `${id}Body`);
-}
 const fill = async (page, values) => { for (const [key, value] of Object.entries(values)) await page.fill(`#reticleForm${key}`, value); };
 const meta = (page, key) => page.evaluate(k => new Promise((resolve) => {
   indexedDB.open('SchiessTagebuchDB').onsuccess = (e) => {
@@ -26,8 +22,8 @@ const meta = (page, key) => page.evaluate(k => new Promise((resolve) => {
 }), key);
 
 async function newOptic(page, name, { reticleName = '', reticle = '' } = {}) {
-  await openSection(page, 'masterOptics');
-  await page.click('#btnNewOptic');
+  await openMasterPage(page, 'optics');
+  await newItem(page, 'optics');
   await page.fill('#opticFormName', name);
   await page.selectOption('#opticFormPlane', 'ffp');
   await page.fill('#opticFormClick', '0,1');
@@ -40,8 +36,8 @@ async function newOptic(page, name, { reticleName = '', reticle = '' } = {}) {
 }
 
 async function newReticle(page) {
-  await openSection(page, 'masterReticles');
-  await page.click('#btnNewReticle');
+  await openMasterPage(page, 'reticles');
+  await newItem(page, 'reticles');
   await visible(page, 'reticleForm');
   await fill(page, { Name: NAME, Maker: 'Beispiel', Step: '1', Down: '10', LabelStep: '2', SideStep: '1', Side: '8', SideFine: '0,5', SideFineFrom: '4', WindRows: '1–2: 1–2; 3–4: 1–3', WindDot: '0,1', Dot: '0,15' });
 }
@@ -51,11 +47,11 @@ test('Ohne Ballistik kein Abschnitt; anlegen mit Vorschau, Fehler nennen, bleibt
   await expect(page.locator('#masterReticles')).toBeHidden();
   await goHome(page);
   await openMaster(page);
-  await openSection(page, 'masterReticles');
-  await expect(page.locator('#masterReticles .collapse-summary')).toHaveText('4'); // eingebaute
+  await openMasterPage(page, 'reticles');
+  await expect(masterSummary(page, 'reticles')).toHaveText('4'); // eingebaute
   await expect(page.locator('#reticleList')).toContainText('Noch keine eigenen Absehen');
 
-  await page.click('#btnNewReticle');
+  await newItem(page, 'reticles');
   await expect(page.locator('#reticleFormPreview')).toContainText('Vorschau erscheint');
   await page.click('#btnReticleFormSave');
   await expect(page.locator('#reticleFormError')).toHaveText('Bitte gib einen Namen an.');
@@ -88,8 +84,8 @@ test('Ohne Ballistik kein Abschnitt; anlegen mit Vorschau, Fehler nennen, bleibt
   await expect.poll(async () => ((await meta(page, 'customReticles')) || []).length).toBe(1);
   await page.reload();
   await page.click('#homeTileMaster');
-  await openSection(page, 'masterReticles');
-  await expect(page.locator('#masterReticles .collapse-summary')).toHaveText('5');
+  await openMasterPage(page, 'reticles');
+  await expect(masterSummary(page, 'reticles')).toHaveText('5');
   await editItem(page, 'reticleList', NAME);
   await expect(page.locator('#reticleFormWindRows')).toHaveValue('1–2: 1–2');
 });
@@ -103,7 +99,7 @@ test('Optiken: mit dem Namen verknüpfen, auswählen, umbenennen, löschen nennt
   await backToList(page);
   await newOptic(page, 'Testoptik B', { reticle: `${NAME} (Beispiel)` });
   const row = page.locator('#reticleList > *', { hasText: NAME });
-  await openSection(page, 'masterReticles');
+  await openMasterPage(page, 'reticles');
   await expect(row).toContainText('in 2 Optiken · mrad · Skala bis 10');
   await expect(row).toContainText('ungeprüft');
 
@@ -121,10 +117,10 @@ test('Optiken: mit dem Namen verknüpfen, auswählen, umbenennen, löschen nennt
   await page.click('#btnItemDelete');
   await expect(page.locator('#confirmMessage')).toContainText('Verwendet in Optiken „Testoptik A“, „Testoptik B“. Dort bleibt nur der Name stehen.');
   await page.click('#btnConfirmOk');
-  await openSection(page, 'masterOptics');
+  await openMasterPage(page, 'optics');
   await expect(page.locator('#opticList')).toContainText('Muster MR-3');
   await page.click('#toast button');
-  await openSection(page, 'masterReticles');
+  await openMasterPage(page, 'reticles');
   await expect(page.locator('#reticleList')).toContainText('in 2 Optiken');
   await openItem(page, 'opticList', 'Testoptik B');
   await expect(page.locator('#itemFacts')).toContainText('Muster MR-3 (Beispiel)');
@@ -133,7 +129,7 @@ test('Optiken: mit dem Namen verknüpfen, auswählen, umbenennen, löschen nennt
 
 test('Eingebautes Absehen: fest, „Als Kopie bearbeiten“ legt ein eigenes an', async ({ page }) => {
   await openMaster(page);
-  await openSection(page, 'masterReticles');
+  await openMasterPage(page, 'reticles');
   await openItem(page, 'reticleList', 'VPA-2 MIL');
   await expect(page.locator('#btnItemDelete')).toBeHidden();
   await expect(page.locator('#btnItemEdit')).toHaveText('Als Kopie bearbeiten');
@@ -159,15 +155,15 @@ test('Ballistik-Rechner: eigenes Absehen statt Hilfsraster, „Kombiniert“ auf
   await page.click('#btnReticleFormSave');
   await backToList(page);
   await newOptic(page, 'Testoptik A', { reticle: `${NAME} (Beispiel)` });
-  await openSection(page, 'masterWeapons');
-  await page.click('#btnNewWeapon');
+  await openMasterPage(page, 'weapons');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Testbüchse');
   await page.fill('#weaponFormCaliber', '.22 lr');
   await page.click('#btnWeaponAddCaliber');
   await page.click('#btnWeaponFormSave');
   await backToList(page);
-  await openSection(page, 'masterAmmo');
-  await page.click('#btnNewAmmo');
+  await openMasterPage(page, 'ammo');
+  await newItem(page, 'ammo');
   await page.fill('#ammoFormManufacturer', 'Testmarke');
   await page.fill('#ammoFormCaliber', '.22 lr');
   if (await page.locator('#ammoFormVelocity').isHidden()) await page.click('#ammoFormDetails summary');
@@ -177,8 +173,8 @@ test('Ballistik-Rechner: eigenes Absehen statt Hilfsraster, „Kombiniert“ auf
   await page.fill('#ammoFormBc', '0,12');
   await page.click('#btnAmmoFormSave');
   await backToList(page);
-  await openSection(page, 'masterCombos');
-  await page.click('#btnNewCombo');
+  await openMasterPage(page, 'combos');
+  await newItem(page, 'combos');
   await page.fill('#comboFormSightHeight', '55');
   await page.fill('#comboFormZero', '50');
   await page.click('#btnComboFormSave');

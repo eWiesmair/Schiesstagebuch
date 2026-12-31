@@ -138,8 +138,32 @@ export async function enableMantis(page) {
   await goHome(page);
 }
 
+// Stammdaten: Seite einer Liste öffnen wie der Nutzer (weapons | ammo | … aus ui/masterNav.js), von der Startseite, der Übersicht oder einer anderen Liste aus
+export async function openMasterPage(page, key) {
+  if (await page.locator('#viewMaster').isHidden()) await page.click('#homeTileMaster');
+  await visible(page, 'viewMaster');
+  if (await page.locator('#masterHub').isHidden()) {
+    const title = await page.locator(`#masterRow-${key} .set-title`).textContent();
+    if (await page.locator('#masterPageTitle').textContent() === title) return;
+    await page.click('#btnMasterBack');
+    if (await page.locator('#viewHome').isVisible()) await page.click('#homeTileMaster'); // Liste war direkt von der Startseite geöffnet (Kachel „Ballistik“)
+  }
+  await page.click(`#masterRow-${key}`);
+  await visible(page, 'masterPageHeader');
+}
+// „+ Neu“ auf der Seite einer Liste
+const NEW_BUTTON = { weapons: 'btnNewWeapon', ammo: 'btnNewAmmo', optics: 'btnNewOptic', reticles: 'btnNewReticle', combos: 'btnNewCombo', targets: 'btnNewTarget', profiles: 'btnNewProfile', cards: 'btnNewCard', ranges: 'btnNewRange', clubs: 'btnNewClub', shooter: 'btnEditShooter' };
+export async function newItem(page, key) {
+  await openMasterPage(page, key);
+  await page.click(`#${NEW_BUTTON[key]}`);
+}
+// Kurzinfo (Pille) der Liste in der Übersicht
+export const masterSummary = (page, key) => page.locator(`#masterRow-${key} [data-hub-summary]`);
+const LIST_PAGE = { weaponList: 'weapons', ammoList: 'ammo', opticList: 'optics', reticleList: 'reticles', comboList: 'combos', targetList: 'targets', profileList: 'profiles', cardList: 'cards', rangeList: 'ranges', clubList: 'clubs', shooterView: 'shooter' };
+
 // Datensatz-Seite (ui/itemPage.js): Zeile der Liste öffnet die Details; dort Bearbeiten, Löschen, Zurück zur Liste
 export async function openItem(page, list, name) {
+  if (LIST_PAGE[list]) await openMasterPage(page, LIST_PAGE[list]);
   await page.click(`#${list} button[aria-label="${name} öffnen"]`);
   await expect(page.locator('#itemDetail')).toBeVisible();
 }

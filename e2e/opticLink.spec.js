@@ -1,4 +1,4 @@
-import { expect, expectButtonRule, featureRow, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, expectButtonRule, featureRow, goHome, openFeature, openSettingsPage, test, visible, newItem, openMasterPage } from './helpers.js';
 
 // KI-Optikdaten (Nutzer 2026-12-31): Optik-Link (#optik?…) öffnet das Formular vorausgefüllt, gespeichert wird erst mit
 // „Speichern“; gleiche Optik → „Vorhandene ergänzen“ / „Als neue Optik anlegen“; nur mit der Funktion Ballistik.
@@ -60,8 +60,8 @@ test('Ballistik ausgeschaltet: erst fragen; danach ausgefülltes Formular, gespe
   // Neues Formular ohne Markierung und Hinweis; die Funktion ist eingeschaltet
   await goHome(page);
   await page.click('#homeTileMaster');
-  await visible(page, 'masterOptics');
-  await page.click('#btnNewOptic');
+  await visible(page, 'masterRow-optics');
+  await newItem(page, 'optics');
   await expect(page.locator('#opticFormKiNote')).toBeHidden();
   await expect(page.locator('#opticForm .field-ki')).toHaveCount(0);
   await expect(page.locator('#opticFormName')).toHaveValue('');
@@ -151,7 +151,7 @@ test('Funktionsseite: nur mit Ballistik, KI-Auftrag, Antwort einfügen; Einstieg
 
   await goHome(page);
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterOpticsBody').isHidden()) await page.click('#masterOptics .collapse-toggle');
+  await openMasterPage(page, 'optics');
   await page.click('#btnOpticKi');
   await visible(page, 'featureOpticKi');
   await page.click('#btnSettingsBack');

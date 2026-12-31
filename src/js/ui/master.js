@@ -1,13 +1,14 @@
 // Stammdaten-Ansicht: Waffen, Munition, Optiken, Absehen und Kombinationen (Ballistik), Schießstände, Scheiben, Laser-Scheiben, Wertungsmodi, Scheibenkarten, Kürzel, Schütze und Vereine.
 // Die einzelnen Bereiche liegen in master/ (Munition in ammo.js); jede Liste meldet sich dort an (registerMasterKind),
-// gezeichnet wird über master/common.js (rerenderMaster: Liste und alles, was ihre Daten mitbenutzt).
+// Übersicht und Seiten: masterNav.js; gezeichnet wird über master/common.js (rerenderMaster: Liste und alles, was ihre Daten mitbenutzt).
 import { store } from '../store.js';
 import { bindAmmoFormEvents, renderAmmoFormDatalists } from './master/ammo.js';
 import { setSectionSummary } from './collapsible.js';
 import { byId } from './dom.js';
 import { renderAllEditorUI } from './editor.js';
 import { registerView, switchView } from './router.js';
-import { bindMasterSections, expandMasterSection, registerRenderer, renderMasterLists } from './master/common.js';
+import { applyMasterPage, bindMasterNav, masterPage, renderMasterRows } from './masterNav.js';
+import { registerRenderer, renderMasterLists } from './master/common.js';
 import { bindPeopleEvents, renderShooterView } from './master/people.js';
 import { renderLaserTargetList } from './master/laserTargets.js';
 import { bindProfileEvents } from './master/profiles.js';
@@ -26,9 +27,6 @@ function renderBallisticsSwitch() {
   const on = store.ballisticsEnabled;
   setSectionSummary('featureBallistics', on ? 'An' : 'Aus', on ? 'ok' : '');
   byId('toggleBallistics').checked = on;
-  byId('masterOptics').classList.toggle('hidden', !on);
-  byId('masterReticles').classList.toggle('hidden', !on);
-  byId('masterCombos').classList.toggle('hidden', !on);
   byId('ammoFormBallistics').classList.toggle('hidden', !on);
   byId('settingsRow-feature-optic-ki').classList.toggle('hidden', !on);
   if (!on) { closeOpticForm(); closeReticleForm(); closeComboForm(); }
@@ -43,6 +41,9 @@ export function renderBallisticsUI() {
 }
 
 export function renderMasterView() {
+  // Funktion der offenen Liste inzwischen aus (z. B. über den Cloud-Abgleich): zurück zur Übersicht
+  if (store.masterPage && !masterPage(store.masterPage)) { switchView('master'); return; }
+  renderMasterRows();
   renderBallisticsSwitch();
   renderMasterLists(); // jede Liste einmal
   renderLaserTargetList();
@@ -50,19 +51,13 @@ export function renderMasterView() {
   renderAmmoFormDatalists();
 }
 
-// Aus dem Eintrag direkt zum passenden Stammdaten-Bereich springen
-export function gotoMaster(section) {
-  switchView('master');
-  const id = { weapons: 'masterWeapons', ammo: 'masterAmmo', ranges: 'masterRanges', targets: 'masterTargets', profiles: 'masterProfiles', shooter: 'masterShooter', clubs: 'masterClubs', optics: 'masterOptics', reticles: 'masterReticles', combos: 'masterCombos', cards: 'masterCards', codes: 'masterCodes' }[section];
-  const el = id && byId(id);
-  if (el) expandMasterSection(id);
-  if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-}
+/** Direkt zu einer Liste (Schlüssel aus masterNav.js), z. B. aus dem Eintrag */
+export const gotoMaster = (page) => switchView(`master:${page}`);
 
 export function bindMasterEvents() {
-  registerView('master', { render: renderMasterView });
+  registerView('master', { render: renderMasterView, open: (page) => { applyMasterPage(page); renderMasterView(); }, page: masterPage });
   registerRenderer('editor', renderAllEditorUI); // Auswahl im Eintrag (Waffe, Munition, Stand, Wertung)
-  bindMasterSections();
+  bindMasterNav();
   bindWeaponEvents();
   bindRangeEvents();
   bindTargetEvents();

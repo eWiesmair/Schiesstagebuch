@@ -8,8 +8,6 @@ import { renderLaserSheet } from '../laserSheet.js';
 import { setMasterSummary } from './common.js';
 
 export function renderLaserTargetList() {
-  const section = byId('masterLaser');
-  section.classList.toggle('hidden', !store.laserEnabled);
   if (!store.laserEnabled) return;
   const targets = listLaserTargets();
   setMasterSummary('masterLaser', String(targets.length));

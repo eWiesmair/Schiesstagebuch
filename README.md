@@ -278,7 +278,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „Backup fällig“ erscheint dann nur, wenn es seit 3 Tagen fehlschlägt.
   **Neues Gerät:** Nach dem Verbinden kommt das Firebase-Projekt aus dem Repo, mit E-Mail, Anmelde- und Sync-Passwort ist alles eingerichtet.
   Ohne Kalender-Link zeigt die App eine selbst abgelegte `termine.ics`
-- **Stammdaten** – Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, unter „Angaben“ per
+- **Stammdaten** – Übersicht in drei Gruppen (Waffen und Munition mit Optiken, Absehen, Kombinationen · Scheiben und Wertung · Schießstände und Vereine) mit Anzahl
+  bzw. „⚠ Reinigung“ und fehlenden Kürzeln; je Liste eine eigene Seite mit „+ Neu“ (`ui/masterNav.js`). Listen: Waffen (Name, ein oder mehrere Kaliber – z. B. Wechselsystem 9×19 + .22lr, unter „Angaben“ per
   Schnellauswahl; Waffenart → Waffen-Icon; nach Waffenart gruppiert; **Wartung** auf der Detailseite, siehe unten), Munition
   (Hersteller, Produktlinie, Kaliber, Geschosstyp, Gewicht in gr mit Umrechnung in g, **Geschwindigkeitsklasse**
   Subsonic/SV/HV/Hyper, V0 in fps oder m/s mit Umrechnung, Stück je Packung, Artikel-Nr., **Los-Nr.** – das Los
@@ -695,7 +696,7 @@ src/
                       githubCloud.js neues Gerät einrichten (Firebase-Projekt aus dem Repo)
       connections.js  Kurzinfos zu GitHub und Cloud (Übersicht, Verbindungen); settingsLink.js springt auf eine Einstellungsseite und merkt sich,
                       woher man kam („Zurück“)
-      master.js       Stammdaten-Ansicht (Einstieg)
+      master.js       Stammdaten-Ansicht (Einstieg); masterNav.js Übersicht und Seite je Liste
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), reticles (Absehen: Liste, Formular mit Vorschau), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;

@@ -115,7 +115,7 @@ function targetPreview(t) {
 
 export function bindTargetEvents() {
   registerMasterKind({
-    kind: 'target', storeKey: 'targets', label: 'Scheibe', section: 'masterTargets', newTitle: 'Neue Scheibe', formId: 'targetForm',
+    kind: 'target', storeKey: 'targets', label: 'Scheibe', listView: 'master:targets', newTitle: 'Neue Scheibe', formId: 'targetForm',
     name: (t) => t.name, title: (t) => t.name, facts: targetFacts, extra: targetPreview,
     removeNote: 'Gespeicherte Einträge behalten ihre Scheibe und Wertung.',
     render: renderTargetList, open: openTargetForm, close: closeTargetForm, save: saveTargetForm,
