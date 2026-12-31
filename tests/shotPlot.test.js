@@ -475,6 +475,14 @@ describe('Trefferbild als PNG', () => {
     expect(d.info[0]).toBe('3 von 3 Treffern mit Lage');
     expect(d.kpis).toHaveLength(3); // ohne Distanz keine Winkel
   });
+  it('Fehlschüsse (0 ohne Lage) zählen nicht als Treffer', () => {
+    const info = (rounds) => describeShotPlotImage(cloneSessionToEditor({ ...withPlots(), rounds })).info[0];
+    expect(info([['10', '9'], ['8', '0']])).toBe('3 Treffer  •  1 Fehlschuss');
+    expect(info([['10', '9'], ['8', '7']])).toBe('3 von 4 Treffern mit Lage');
+    expect(info([['0', '9'], ['8', '']])).toBe('3 von 3 Treffern mit Lage'); // Loch neben den Ringen
+    const more = cloneSessionToEditor({ ...withPlots(), roundsCount: 3, rounds: [['10', '9'], ['8', '0'], ['7', '0']] });
+    expect(describeShotPlotImage(more).info[0]).toBe('3 von 4 Treffern mit Lage  •  2 Fehlschüsse');
+  });
   it('mit Distanz: Streuung als Winkel, Visier-Kachel nur bei Langwaffe und ab 3 Treffern', () => {
     const pistol = describeShotPlotImage({ ...withPlots(), distance: '25m' });
     expect(pistol.kpis).toHaveLength(3);

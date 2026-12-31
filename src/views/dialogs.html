@@ -193,20 +193,27 @@
       <!-- Scheibenkarte: Treffer kämen zu einem vorhandenen Eintrag -->
       <button id="btnPlotNewEntry" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition">Stattdessen neuer Eintrag</button>
       <div id="plotTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
-      <p class="text-[11px] text-slate-400">Tippen: Treffer setzen · Treffer ziehen: verschieben · Treffer antippen: auswählen</p>
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="btnPlotAdd" type="button" class="plot-btn flex-auto whitespace-nowrap" aria-pressed="false">+ Neuer Treffer</button>
+        <button id="btnPlotZoomOut" type="button" class="plot-btn" aria-label="Verkleinern">−</button>
+        <span id="plotZoomText" class="w-8 text-center text-xs font-bold text-slate-200" aria-live="polite">1×</span>
+        <button id="btnPlotZoomIn" type="button" class="plot-btn" aria-label="Vergrößern">+</button>
+        <button id="btnPlotFull" type="button" class="plot-btn flex-auto whitespace-nowrap">Ganze Scheibe</button>
+      </div>
+      <p id="plotHint" class="text-[11px] text-slate-400"></p>
       <div id="plotSelected" class="hidden flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-tactical-950 border border-white/10">
         <span id="plotSelectedText" class="text-xs text-slate-200 flex-1 min-w-[9rem]"></span>
         <div id="plotSelectedOptions" class="flex gap-1.5"></div>
         <button id="btnPlotDelete" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/40 text-xs font-semibold text-red-300">Löschen</button>
       </div>
       <div id="plotSlots" class="grid gap-1.5"></div>
-      <p class="text-[11px] text-slate-400"><span class="text-yellow-300">Gelb</span>: Grenzfall offen · <span class="text-emerald-400">Grün</span>: bestätigt · <span class="text-sky-400">blauer Punkt</span>: Treffer liegt auf der Scheibe</p>
+      <p class="text-[11px] text-slate-400"><span class="text-yellow-300">Gelb</span>: Grenzfall offen · <span class="text-emerald-400">Grün</span>: bestätigt · <span class="text-sky-400">blauer Punkt</span>: Treffer liegt auf der Scheibe · <span class="text-red-300">Rot</span>: Fehlschuss</p>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
         <label class="flex items-center gap-2">Kaliber
-          <input id="inputPlotCaliber" type="text" inputmode="decimal" class="w-16 px-2 py-1 rounded-lg bg-tactical-950 border border-white/15 text-white text-sm text-right" aria-label="Kaliber in mm" />
-          mm <span class="text-slate-500">(Linienberührung)</span>
+          <input id="inputPlotCaliber" type="text" inputmode="decimal" class="w-16 px-2 py-1 rounded-lg bg-tactical-950 border border-white/15 text-white text-sm text-right" aria-label="Kaliber in mm (Linienberührung)" />
+          mm
         </label>
-        <button id="btnPlotFull" type="button" class="px-2.5 py-1 rounded-lg bg-tactical-800 border border-white/10 text-xs font-semibold text-slate-200">Ganze Scheibe</button>
+        <button id="btnPlotMiss" type="button" class="plot-btn is-miss whitespace-nowrap">+ Fehlschuss (0)</button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <p id="plotStats" class="flex-1 min-w-[12rem] text-xs text-slate-400"></p>
