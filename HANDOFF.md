@@ -1,10 +1,10 @@
 # HANDOFF
-- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/jolly-curie-c5cux3` (Basis main nach #315) | **Status:** `stabil`, Stand inkl. #316
+- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/jolly-curie-c5cux3` (Basis main nach #316) | **Status:** `stabil`, Stand inkl. #317
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
 - **Schießhand je IPSC-Stage (#316, Nutzer 2026-12-31, E1–E2 A):** freiwillige Auswahl Beidhändig, Strong Hand, Weak Hand, Gemischt; in Liste, Eintrag und Ergebnisbild.
-  Datenformat 19 (alle Geräte aktualisieren). Regeln: `docs/Entscheidungen.md`, Einträge und Treffer.
+  Datenformat 19 (alle Geräte aktualisieren). Regeln: `docs/Entscheidungen.md`, Einträge und Treffer. #317: Ergebnisbild ab 17 Stages ohne Überlappung (`computeStageLayout`).
 - **Anschlag & Auflage bei Langwaffen (#314, Nutzer 2026-12-31, E1–E4 A):** eigene Karte mit Körperhaltung, Auflage vorne/hinten und „Bewegtes Ziel“, eigene Zeile im Tagebuch,
   Analyse getrennt, Auflage hinten als Vergleich; Datenformat 18 (alle Geräte aktualisieren). Regeln: `docs/Entscheidungen.md`, Einträge und Treffer, Analyse.
 - **Trefferbild: fehlende Treffer und Fehlschüsse nachtragen (#312, Nutzer 2026-12-30, E1–E3 A):** Tipp in eine volle Runde nach dem Foto-Import schafft Platz (`makeRoom`), Zoom bis 6×
@@ -24,8 +24,7 @@ Nur zu den Themen oben; alles andere: README, Abschnitt „Struktur“.
 
 ## Offene Punkte & bekannte Bugs
 - In manchen Claude-Umgebungen scheitert lokal der Laufzeit-Test an `#panelHits`.
-- Ergebnisbild ab 17 IPSC-Stages (drei Spalten): Werte überlappen, z. B. Punkte und Hit Factor (`core/canvas/stageTable.js`); bestand schon vor #316, eigener PR.
-- Am echten Gerät zu prüfen, Ideen, Einschränkungen: `docs/Offene-Themen.md`.
+- Kein konkreter Fehler der App bekannt. Am echten Gerät zu prüfen, Ideen, Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
 - „Foto findet den Termin“ (#311) und Termin mit dem fertigen Eintrag (#313) am echten Kalender, Zoom, fehlende Treffer und Fehlschuss (#312), Anschlag & Auflage (#310, #314), Schießhand (#316), „Kombiniert“ (#307) am Stand mit der Paragon, Knöpfe (#308) und Grenzfälle (#305) am Handy prüfen: `docs/Offene-Themen.md`, Abschnitt 1.
