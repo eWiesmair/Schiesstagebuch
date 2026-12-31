@@ -376,6 +376,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   im Bild (läge dicht am X). Verworfen: nächster Strich mit ▼-Klicks (1B), über der Grenze alles am Turm (2B), Grenze in echten mrad
   (3B), feste 6 (4B), eigener Modus neben dem alten (5B); Wind gemischt (Drall/Coriolis klicken, Wind auf einem Windpunkt halten), weil
   das VPA-2 Windpunkte nur in den Reihen 1/3/5/7/9 hat und die Anzeige je Entfernung wechseln würde; Wind frei halten (C).
+- **Fleck vergleichen** (Nutzer 2026-12-31, E1 C, E2–E5 A, E6 B, E7 B, E9 A): eigene Unterseite `ballistics:fleck` (verworfen: Kasten unter der
+  Schusstafel, Teil des Kombinations-Formulars), Absprung als Link „Fleck vergleichen ›“ neben „Kombination“ im Rechner (verworfen: Zeile unter der
+  Schusstafel, Zeile auf der Startseite). Eigener Fleck + bis zu 2 weitere, Vorschlag kurz 25/50/75, sonst 50/100/200 m; Kurve, Trefferbild und
+  Tabelle; Ziel ±1…±15 cm, Start ±5. Nur ansehen, kein Knopf „Als Fleck übernehmen“. Nichts gemerkt (verworfen: je Kombination auf dem Gerät).
+  Kombination und Entfernung starten wie im Rechner und sind auf der Seite eigens wählbar, ohne den Rechner zu ändern (E8, Nutzer). Gerechnet mit
+  `computeShots` und dem Abgleich, Wetter vom Fleck, ohne Wind, Winkel und Erddrehung. Farben je Fleck fest (eigener orange), auf Farbschwäche geprüft.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

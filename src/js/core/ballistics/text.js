@@ -281,3 +281,20 @@ export function watchCopyText({ included, skipped, bytes }) {
     skipped: missing ? `Nicht dabei: ${missing}` : ''
   };
 }
+
+/* ------------------------------ Fleck vergleichen ------------------------------ */
+/** Lage zur Visierlinie in cm: „+2,9“, „−10,8“, gerundete Null „0,0“. */
+export const signedCmText = (v) => (v === null || v === undefined ? '–' : signed(v, 1));
+
+/**
+ * Wo ein Fleck ins Ziel trifft (hitBands): „trifft 10–199 m · höchstens +2,9 cm“, mehrere Bereiche mit „und“,
+ * reicht der letzte bis ans Ende der Kurve: „ab 12 m bis über 300 m“.
+ */
+export function zeroBandText({ bands, open, peak }) {
+  const parts = bands.map(([a, b], i) => (open && i === bands.length - 1 ? `ab ${a} m bis über ${b} m` : `${a}–${b} m`));
+  const where = parts.length ? `trifft ${parts.join(' und ')}` : 'trifft nirgends';
+  return peak === null ? where : `${where} · höchstens ${signedCmText(peak)} cm`;
+}
+
+/** Zielgröße: „±5 cm“ und „Ø 10 cm“. */
+export const targetText = (tolCm) => ({ tol: `±${formatFixed(tolCm, 0)} cm`, size: `Ø ${formatFixed(tolCm * 2, 0)} cm` });
