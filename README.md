@@ -417,7 +417,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Stand-Entfernungen sind V0 und BC aus Treffern nicht trennbar); Vorschau mit Rest je Punkt („bisher“/„danach“, Haken
   = Punkt verwenden) und Schusstafel vorher/nachher, Warnung bei mehr als 10 % (V0) bzw. 20 % (BC) Abweichung,
   **Übernehmen** / **Rückgängig** (eine Stufe zurück). Rechner, Tafel, Bild und Druck rechnen dann damit („abgeglichen
-  am … aus n Messpunkten“); die Kontrolltabelle der Kombination zeigt weiter die Ausgangswerte. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  am … aus n Messpunkten“); die Kontrolltabelle der Kombination zeigt weiter die Ausgangswerte. **Fleck vergleichen** („Fleck vergleichen ›“
+  neben „Kombination“, eigene Seite mit Zurück): welche Fleck-Entfernung passt – der eigene Fleck und bis zu zwei weitere (Vorschlag kurz 25/50/75 m,
+  sonst 50/100/200 m; entfernen, aus einer Liste oder frei hinzufügen), ohne Wind mit dem Fleck-Wetter: Kurve zur Visierlinie mit Zielband, je Fleck
+  „trifft … m · höchstens … cm“ für ein Ziel ±1…±15 cm (Start ±5), Trefferbild ohne Korrektur auf einer Entfernung (Start aus dem Rechner, − / +,
+  Tippen in Kurve oder Tabelle) und Tabelle in cm. Kombination und Entfernung starten wie im Rechner, sind hier eigens wählbar und ändern ihn
+  nicht; nichts wird gemerkt. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne und bewegtes Ziel (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
@@ -601,7 +606,8 @@ src/
                       dopeCard (Schusstafel zum Mitnehmen: Inhalt, PNG-Zeichnung, Druckblatt),
                       truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt),
                       entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination),
-                      watchExport (Text „STB1“ für die Uhr-App: Kombinationen samt Abgleich, Gegenrichtung zum Testen)
+                      watchExport (Text „STB1“ für die Uhr-App: Kombinationen samt Abgleich, Gegenrichtung zum Testen),
+                      zeroCompare (Fleck vergleichen: Vorschlag, Kurven je Fleck in cm, Bereiche im Ziel, Tabellen-Zeilen)
       ranges.js       Stammdaten: Schießstände (Öffnungszeiten, Distanzen)
       contact.js      Adresse und Kontakt für Stände, Vereine, Schütze: Land, Homepage, Telefon, Anschrift, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
@@ -688,7 +694,8 @@ src/
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf),
-                      watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“)
+                      watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“),
+                      compare (Unterseite „Fleck vergleichen“: Kurve, Trefferbild, Tabelle)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite Verbindungen → GitHub;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Seite „GitHub-Backup“;

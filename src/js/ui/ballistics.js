@@ -11,6 +11,7 @@ import { store } from '../store.js';
 import { currentCombo, distanceOf, gridOf, opticOf, state, update } from './ballistics/calcState.js';
 import { bindDirectionEvents } from './ballistics/direction.js';
 import { bindDopeEvents } from './ballistics/dope.js';
+import { bindCompareEvents, renderCompare, startCompare } from './ballistics/compare.js';
 import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
 import { bindReticleEvents } from './ballistics/reticle.js';
 import { bindTruingEvents } from './ballistics/truing.js';
@@ -20,6 +21,7 @@ import { bindWeatherEvents } from './ballistics/weatherDialog.js';
 import { comboRefs } from './comboStore.js';
 import { byId } from './dom.js';
 import { newRecord, openRecordEditor } from './itemPage.js';
+import { previousView } from './navHistory.js';
 import { registerView, switchView } from './router.js';
 
 /* -------------------------------- Eingaben -------------------------------- */
@@ -68,8 +70,30 @@ function editCombo(id) {
   else newRecord('combo');
 }
 
+// Unterseite: null = Rechner, 'fleck' = „Fleck vergleichen“ (eigener Verlaufseintrag, Nutzer 2026-12-31, E1 C)
+const PAGES = ['fleck'];
+let page = null;
+
+function renderView() {
+  const compare = page === 'fleck' && store.ballisticsEnabled && Boolean(currentCombo());
+  byId('balCompare').classList.toggle('hidden', !compare);
+  if (!compare) { renderBallisticsView(); return; }
+  byId('balEmpty').classList.add('hidden');
+  byId('balMain').classList.add('hidden');
+  renderCompare();
+}
+
+function openView(name) {
+  page = name;
+  if (page === 'fleck') startCompare();
+  renderView();
+}
+
 export function bindBallisticsEvents() {
-  registerView('ballistics', { render: renderBallisticsView });
+  registerView('ballistics', { render: renderView, open: openView, page: (name) => (PAGES.includes(name) ? name : null) });
+  bindCompareEvents();
+  byId('btnBalCompare').addEventListener('click', () => switchView('ballistics:fleck'));
+  byId('btnBalCompareBack').addEventListener('click', () => switchView(previousView() || 'ballistics'));
   bindDopeEvents();
   bindDopeCardEvents();
   bindReticleEvents();

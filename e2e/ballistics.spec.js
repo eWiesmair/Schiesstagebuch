@@ -997,6 +997,81 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balOut')).not.toContainText('Coriolis');
 });
 
+test('Fleck vergleichen: Absprung neben „Kombination“, Vorschlag, Ziel, Flecke ändern, Trefferbild – nichts gemerkt, Rechner bleibt', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#balDistance')).toHaveValue('100');
+  const before = await page.locator('#balTableBody').innerText();
+
+  await page.click('#btnBalCompare');
+  await visible(page, 'balCompare');
+  await expect(page.locator('#balMain')).toBeHidden();
+  await expect(page.locator('#balCmpComboNote')).toContainText('Fleck der Kombination: 50 m');
+  // Vorschlag bei kurzem Fleck: 25/50/75 m, der eigene ohne Entfernen-Knopf, mehr als drei gehen nicht
+  await expect(page.locator('#balCmpChips [data-zero]')).toHaveCount(3);
+  await expect(page.locator('#balCmpChips [data-zero]')).toHaveText([/25 m/, /50 m\s*dein Fleck/, /75 m/]);
+  await expect(page.locator('#balCmpChips [data-zero="50"] [data-remove]')).toHaveCount(0);
+  await expect(page.locator('#btnBalCmpAdd')).toBeDisabled();
+  await expect(page.locator('#balCmpCurve polyline')).toHaveCount(3);
+  // Ziel ±5 cm: je Fleck „trifft … m“; auf dem Fleck 0,0, Start mit 100 m aus dem Rechner
+  await expect(page.locator('#balCmpTol')).toHaveText('±5 cm');
+  await expect(page.locator('#balCmpBands li')).toHaveCount(3);
+  await expect(page.locator('#balCmpBands li[data-zero="50"]')).toContainText(/trifft \d+–\d+ m · höchstens \+\d,\d cm/);
+  await expect(page.locator('#balCmpDist')).toHaveText('100 m');
+  await expect(page.locator('#balCmpRows tr[aria-current="true"]')).toHaveAttribute('data-range', '100');
+  await expect(page.locator('#balCmpRows tr[data-range="50"] td').nth(2)).toHaveText('0,0');
+  await expect(page.locator('#balCmpRows tr[data-range="100"] td').nth(2)).toHaveClass(/text-slate-500/);
+  const bands = await page.locator('#balCmpBands').innerText();
+  await page.click('#btnBalCmpTolPlus');
+  await expect(page.locator('#balCmpTol')).toHaveText('±6 cm');
+  await expect(page.locator('#balCmpTolSize')).toHaveText('(Ø 12 cm)');
+  await expect.poll(() => page.locator('#balCmpBands').innerText()).not.toBe(bands);
+
+  // 75 m entfernen, eigene 35 m hinzufügen; 25 m behält ihre Farbe
+  const color25 = await page.locator('#balCmpChips [data-zero="25"] i').getAttribute('style');
+  await page.click('#balCmpChips [data-remove="75"]');
+  await expect(page.locator('#balCmpChips [data-zero]')).toHaveCount(2);
+  await expect(page.locator('#balCmpChips [data-zero="25"] i')).toHaveAttribute('style', color25);
+  await page.click('#btnBalCmpAdd');
+  await visible(page, 'balCmpAdd');
+  await expect(page.locator('#balCmpChoices [data-add="25"]')).toBeDisabled();
+  await page.fill('#balCmpOwn', '35');
+  await page.click('#btnBalCmpOwn');
+  await expect(page.locator('#balCmpAdd')).toBeHidden();
+  await expect(page.locator('#balCmpChips [data-zero]')).toHaveText([/25 m/, /35 m/, /50 m/]);
+  await expect(page.locator('#balCmpHead th')).toHaveText(['Entf.', '25 m', '35 m', '50 m']);
+
+  // Trefferbild: Tabelle und − / + wählen die Entfernung, nicht den Rechner
+  await page.click('#balCmpRows tr[data-range="75"]');
+  await expect(page.locator('#balCmpDist')).toHaveText('75 m');
+  await page.click('#btnBalCmpDistPlus');
+  await expect(page.locator('#balCmpDist')).toHaveText('80 m');
+  await expect(page.locator('#balCmpHits [data-zero]')).toHaveCount(3);
+  await expect(page.locator('#balCmpTarget circle[stroke="#fff"]')).toHaveCount(3);
+  // Tippen in die Kurve
+  const box = await page.locator('#balCmpCurve').boundingBox();
+  await page.locator('#balCmpCurve').click({ position: { x: box.width * 0.9, y: box.height * 0.5 } });
+  await expect(page.locator('#balCmpDist')).toHaveText('185 m');
+
+  // Zurück (Knopf): Rechner unverändert
+  await page.click('#btnBalCompareBack');
+  await visible(page, 'balMain');
+  await expect(page.locator('#balCompare')).toBeHidden();
+  await expect(page.locator('#balDistance')).toHaveValue('100');
+  expect(await page.locator('#balTableBody').innerText()).toBe(before);
+  // erneut öffnen: wieder der Vorschlag und ±5 cm (nichts gemerkt); Zurück-Taste führt zum Rechner
+  await page.click('#btnBalCompare');
+  await expect(page.locator('#balCmpChips [data-zero]')).toHaveText([/25 m/, /50 m/, /75 m/]);
+  await expect(page.locator('#balCmpTol')).toHaveText('±5 cm');
+  await expect(page.locator('#balCmpDist')).toHaveText('100 m');
+  await page.goBack();
+  await visible(page, 'balMain');
+  await expect(page.locator('#balCompare')).toBeHidden();
+});
+
 test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im Druck nur die Tafel', async ({ page }) => {
   await enableBallistics(page);
   await createKkCombo(page);
