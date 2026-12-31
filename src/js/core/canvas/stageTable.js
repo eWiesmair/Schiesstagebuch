@@ -1,6 +1,6 @@
 // Stages bzw. Durchgänge eines IPSC-Eintrags: eine Zeile je Stage mit Schuss, Zeit, Punkten und Hit Factor (Nutzer 2026-12-28, E3).
 import { formatHitFactor, formatSeconds } from '../format.js';
-import { getStages, stageLabel, stageWords } from '../stages.js';
+import { getStages, handLabel, stageLabel, stageWords } from '../stages.js';
 import { GRID_AREA } from './grid.js';
 import { fitText, measureWith } from './text.js';
 import { roundedRectPath } from './shapes.js';
@@ -25,13 +25,14 @@ export function computeStageLayout(n) {
   return { cols, rows, rowH, rowGap, colW, startX: GRID_AREA.x, startY: GRID_AREA.y + (GRID_AREA.h - height) / 2 };
 }
 
-/** Zeilen der Tabelle: [{ label, values: [Schuss, Zeit, Punkte, Hit Factor] }]; „–“ = nicht eingetragen */
+/** Zeilen der Tabelle: [{ label, hand, handShort (Schießhand, '' ohne Angabe), values: [Schuss, Zeit, Punkte, Hit Factor] }]; „–“ = nicht eingetragen */
 export function getStageRows(stats, state) {
   const stages = getStages(state);
   return stages.map((stage, i) => {
     const st = stats.stages[i];
     return {
       label: stage.name && stages.length > 1 ? `${i + 1} · ${stage.name}` : stageLabel(state, stage, i),
+      hand: handLabel(stage), handShort: handLabel(stage, { short: true }),
       values: [st.shotsKnown ? String(st.totalShots) : '–', formatSeconds(st.time), st.scored ? String(st.totalScore) : '–', formatHitFactor(st.hitFactor)]
     };
   });
@@ -57,9 +58,19 @@ function drawStageRow(c, L, x, y, row) {
   c.textBaseline = 'middle';
   c.textAlign = 'left';
   c.fillStyle = '#F3F4F6';
-  const label = fitText(row.label.toUpperCase(), w * NAME_END - pad, measureWith(c, nameFont));
+  // Schießhand direkt hinter dem Namen, bei drei Spalten als Kürzel
+  const hand = (L.cols > 2 ? row.handShort : row.hand).toUpperCase();
+  const handFont = font(600, size * 0.68);
+  const handW = hand ? measureWith(c, handFont)(hand) + size * 0.5 : 0;
+  const label = fitText(row.label.toUpperCase(), w * NAME_END - pad - handW, measureWith(c, nameFont));
   c.font = nameFont;
   c.fillText(label, x + pad, midY);
+  if (hand) {
+    const handX = x + pad + c.measureText(label).width + size * 0.5;
+    c.font = handFont;
+    c.fillStyle = COLOR.meta;
+    c.fillText(hand, handX, midY + size * 0.06);
+  }
   c.textAlign = 'right';
   c.font = font(700, size);
   row.values.forEach((value, i) => {

@@ -87,6 +87,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   - „Neuer Eintrag“ und Karten übernehmen Ziele nur, wenn es genau eine Stage gibt: Die Ziele eines Matches zählten sonst gleich als Schüsse.
     „Als Vorlage“ übernimmt alle Stages.
   - Datenformat 14, weil ältere App-Versionen die Stages verwerfen.
+- **Schießhand je Stage** (`HANDS` in `core/stages.js`, Nutzer 2026-12-31, E1–E2 je A): freiwillige Auswahl Beidhändig, Strong Hand, Weak Hand, Gemischt; Feld `hand`,
+  fehlt ohne Angabe. Datenformat 19. Neue Werte nur ergänzen, IDs nie ändern.
+  - E1 A: Bezeichnungen wie im Match, verworfen „Starke Hand / Schwache Hand“. E2 A: „Letzte wiederholen“ und „Als Vorlage“ übernehmen sie, „Neuer Eintrag“ und
+    Karten nicht (sonst stünde nach einem Weak-Hand-Training ungewollt wieder „Weak Hand“); verworfen: nie übernehmen.
+  - Ergebnisbild: hinter dem Namen der Stage, bei drei Spalten als Kürzel (SH, WH), bei einer Stage mit Zielen im Kopf. Verworfen: Vergleich in der Analyse nach Schießhand.
 - **Anschlag bei Langwaffen** (`core/position.js`, Nutzer 2026-12-30, E1–E4 je A): Liegend, Sitzend, Kniend, Stehend, freiwillig, unter der Munition.
   - E2 A: ein Anschlag je Eintrag, bei einem Wechsel ein neuer Eintrag. Verworfen: Anschlag je Runde (mehr Eingabe, größerer Umbau). Der Nachweis zählt
     Trainings mit derselben Waffe am selben Tag weiter als einen Termin.

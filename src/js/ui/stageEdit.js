@@ -76,6 +76,16 @@ function updateDuration(value) {
   markDirty();
 }
 
+// Schießhand; „Keine Angabe“ entfernt das Feld
+function updateHand(value) {
+  const stage = getActiveStage();
+  if (!stage) return;
+  if (value) stage.hand = value;
+  else delete stage.hand;
+  markDirty();
+  renderCanvas();
+}
+
 function stepPenalty(field, delta) {
   const stage = getActiveStage();
   if (!stage) return;
@@ -131,12 +141,12 @@ function removeStage() {
   });
 }
 
-/** „Stage leeren“ (Schnell-Leiste): Schuss, Zeit, Treffer, Strafen und Hit Factor; Name und Ziele bleiben */
+/** „Stage leeren“ (Schnell-Leiste): Schuss, Zeit, Treffer, Strafen und Hit Factor; Name, Ziele und Schießhand bleiben */
 export function clearStage() {
   const index = store.activeStage;
   const label = stageLabel(store.state, getActiveStage(), index);
   changeWithUndo({
-    title: `${stageWords(store.state).one} leeren?`, message: 'Schuss, Zeit, Treffer, Strafen und Hit Factor zurücksetzen? Name und Ziele bleiben erhalten.', okLabel: 'Leeren',
+    title: `${stageWords(store.state).one} leeren?`, message: 'Schuss, Zeit, Treffer, Strafen und Hit Factor zurücksetzen? Name, Ziele und Schießhand bleiben erhalten.', okLabel: 'Leeren',
     done: `„${label}“ geleert`, undone: `„${label}“ wiederhergestellt`
   }, (st) => { st.stages[index] = copyStageSetup(st.stages[index]); });
 }
@@ -162,6 +172,7 @@ export function bindStageEvents() {
     byId(id).addEventListener('input', (e) => updateStage(key, clean(e.target.value)));
     byId(id).addEventListener('change', (e) => { if (getActiveStage()) e.target.value = show(getActiveStage()[key]); }); // bereinigt anzeigen
   });
+  byId('selectStageHand').addEventListener('change', (e) => updateHand(e.target.value));
   [['inputPaperTargets', 'paperTargets'], ['inputHitsPerPaper', 'hitsPerPaper'], ['inputSteelTargets', 'steelTargets']].forEach(([id, key]) => {
     byId(id).addEventListener('change', (e) => changeTargets({ [key]: e.target.value }));
   });

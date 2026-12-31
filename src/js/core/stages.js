@@ -37,11 +37,22 @@ export const getDuration = (state) => (usesStages(state) ? normalizeDuration(sta
 /** „42 min“ bzw. '' */
 export const formatDuration = (minutes) => (minutes === null ? '' : `${minutes} min`);
 
+/** Schießhand einer Stage (Feld `hand`, freiwillig; ohne Angabe fehlt es): [{ id, label, short }] */
+export const HANDS = [
+  { id: 'both', label: 'Beidhändig', short: 'BH' },
+  { id: 'strong', label: 'Strong Hand', short: 'SH' },
+  { id: 'weak', label: 'Weak Hand', short: 'WH' },
+  { id: 'mixed', label: 'Gemischt', short: 'Gem.' }
+];
+
+/** „Weak Hand“, short: „WH“; ohne oder mit unbekannter Angabe '' */
+export const handLabel = (stage, { short = false } = {}) => HANDS.find(h => h.id === stage.hand)?.[short ? 'short' : 'label'] || '';
+
 const targetsOf = (stage) => resolveFormat({ ...stage, scoringMode: 'ipsc' });
 
 /**
  * Eine Stage im gültigen Format: name; shots ('' = aus den Zielen); time (s, '' = keine); Ziele mit Trefferraster rounds;
- * noShoots, procedurals (Strafen); hitFactor ('' = berechnet, sonst von Hand, geht der Berechnung vor).
+ * noShoots, procedurals (Strafen); hitFactor ('' = berechnet, sonst von Hand, geht der Berechnung vor); hand (Schießhand, fehlt ohne Angabe).
  */
 export function normalizeStage(raw = {}) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -54,7 +65,8 @@ export function normalizeStage(raw = {}) {
     rounds: normalizeRows(src.rounds, getTargetPlan({ scoringMode: 'ipsc', paperTargets, hitsPerPaper, steelTargets })),
     noShoots: clampInt(src.noShoots, 0, MAX_IPSC_PENALTY_COUNT, 0),
     procedurals: clampInt(src.procedurals, 0, MAX_IPSC_PENALTY_COUNT, 0),
-    hitFactor: normalizeAwardResult(src.hitFactor, { hitFactor: true })
+    hitFactor: normalizeAwardResult(src.hitFactor, { hitFactor: true }),
+    ...(handLabel(src) ? { hand: src.hand } : {})
   };
 }
 
@@ -106,27 +118,28 @@ export const hasTargets = (stage) => Number(stage.paperTargets) + Number(stage.s
 /** Schusszahl bekannt: eingetragen oder aus den Zielen */
 export const isShotCountKnown = (stage) => stage.shots !== '' || hasTargets(stage);
 
-/** Ergebnis eingetragen (Schüsse, Zeit, Treffer, Strafen oder Hit Factor von Hand)? Name und Ziele zählen nicht. */
+/** Ergebnis eingetragen (Schüsse, Zeit, Treffer, Strafen oder Hit Factor von Hand)? Name, Ziele und Schießhand zählen nicht. */
 export const stageHasData = (stage) => stage.shots !== '' || stage.time !== '' || stage.hitFactor !== ''
   || stage.noShoots > 0 || stage.procedurals > 0 || countHits(stage.rounds) > 0;
 
 /** Anzahl Stages mit Ergebnis (gehen verloren, wenn Art oder Wertung wechselt) */
 export const countFilledStages = (state) => (usesStages(state) ? getStages(state).filter(stageHasData).length : 0);
 
-/** Leere Stage mit Name und Zielen der Vorlage, ohne Ergebnis („Letzte wiederholen“, „Als Vorlage“); withName: false = ohne Name */
-export function copyStageSetup(stage, { withName = true } = {}) {
-  const { name, paperTargets, hitsPerPaper, steelTargets } = stage;
-  return normalizeStage({ name: withName ? name : '', paperTargets, hitsPerPaper, steelTargets });
+/** Leere Stage mit Name, Zielen und Schießhand der Vorlage, ohne Ergebnis („Letzte wiederholen“, „Als Vorlage“); targetsOnly: nur die Ziele („Neuer Eintrag“, Karten) */
+export function copyStageSetup(stage, { targetsOnly = false } = {}) {
+  const { name, paperTargets, hitsPerPaper, steelTargets, hand } = stage;
+  const targets = { paperTargets, hitsPerPaper, steelTargets };
+  return normalizeStage(targetsOnly ? targets : { ...targets, name, hand });
 }
 
 /**
- * Stages eines Eintrags ohne Ergebnis für einen neuen. all: alle mit Namen („Als Vorlage“); sonst die Ziele nur, wenn es genau
+ * Stages eines Eintrags ohne Ergebnis für einen neuen. all: alle mit Namen und Schießhand („Als Vorlage“); sonst die Ziele nur, wenn es genau
  * eine gibt, und eine leere Stage nach einem Match mit mehreren – ihre Ziele zählten sonst gleich als Schüsse.
  */
 export function copyStages(source, { all = false } = {}) {
   const stages = getStages(source);
   if (all) return stages.map(stage => copyStageSetup(stage));
-  return [copyStageSetup(stages.length === 1 ? stages[0] : {}, { withName: false })];
+  return [copyStageSetup(stages.length === 1 ? stages[0] : {}, { targetsOnly: true })];
 }
 
 /** Stage mit anderen Zielen (changes: paperTargets, hitsPerPaper, steelTargets; Leeres bleibt). Liefert { stage, lost } – lost = entfallende Treffer. */

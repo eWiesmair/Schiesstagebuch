@@ -168,15 +168,15 @@ describe('Tabelle der Stages', () => {
     }
   });
 
-  it('nennt Nummer und Name, „–“ ohne Angabe', () => {
+  it('nennt Nummer, Name und Schießhand, „–“ ohne Angabe', () => {
     const state = entry({
       scoringMode: 'ipsc', sessionType: 'competition',
-      stages: [{ name: 'Bahn', paperTargets: 1, time: 5, rounds: [['A', 'C']] }, { shots: 12 }, { time: 4, hitFactor: '5,5' }]
+      stages: [{ name: 'Bahn', paperTargets: 1, time: 5, rounds: [['A', 'C']] }, { shots: 12, hand: 'weak' }, { time: 4, hitFactor: '5,5' }]
     });
     expect(getStageRows(computeStatistics(state), state)).toEqual([
-      { label: '1 · Bahn', values: ['2', '5,00', '8', '1,6000'] },
-      { label: 'Stage 2', values: ['12', '–', '–', '–'] },
-      { label: 'Stage 3', values: ['–', '4,00', '–', '5,5000'] }
+      { label: '1 · Bahn', hand: '', handShort: '', values: ['2', '5,00', '8', '1,6000'] },
+      { label: 'Stage 2', hand: 'Weak Hand', handShort: 'WH', values: ['12', '–', '–', '–'] },
+      { label: 'Stage 3', hand: '', handShort: '', values: ['–', '4,00', '–', '5,5000'] }
     ]);
   });
 });

@@ -5,6 +5,7 @@ import { formatGermanDate } from '../format.js';
 import { getWeaponLabel } from '../model.js';
 import { describeStance } from '../position.js';
 import { getSessionType, getSessionTypeConfig } from '../sessionType.js';
+import { getStages, handLabel, hasTargets, usesStages } from '../stages.js';
 import { roundedRectPath } from './shapes.js';
 import { COLOR, font } from './style.js';
 import { drawTargetIcon } from './targetIcons.js';
@@ -81,12 +82,16 @@ export function drawHeader(c, targetState) {
   }
 }
 
-// „DISTANZ: 100m · Liegend · Zweibein“; ohne Distanz (z. B. DryFire) „ANSCHLAG: Liegend · Zweibein“ ('' = keine Zeile)
+// „DISTANZ: 100m · Liegend · Zweibein“; ohne Distanz (z. B. DryFire) „ANSCHLAG: Liegend · Zweibein“; IPSC mit einer Stage „SCHIESSHAND: Weak Hand“ ('' = keine Zeile)
 function describeDistance(state, type) {
   const distance = String(state.distance || '').trim();
   const stance = describeStance(state);
   const shown = type.distance && state.scoringMode !== 'ipsc' && (distance || (type.live && !stance));
   if (shown) return `DISTANZ: ${[distance || '–', stance].filter(Boolean).join(' · ')}`;
+  if (usesStages(state)) { // eine Stage mit Zielen: Raster statt Tabelle, die Schießhand steht hier
+    const [stage, ...more] = getStages(state);
+    return !more.length && hasTargets(stage) && handLabel(stage) ? `SCHIESSHAND: ${handLabel(stage)}` : '';
+  }
   return stance ? `ANSCHLAG: ${stance}` : '';
 }
 

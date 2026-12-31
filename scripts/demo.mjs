@@ -151,7 +151,7 @@ const hitRows = (text) => text.split(' ').map(row => [...row]);
 const MATCH_STAGES = [
   { name: 'Nur Stahl', steelTargets: 8, rounds: hitRows('S S S S S S S S'), shots: 9, time: 7.94 },
   { name: 'Lange Bahn', paperTargets: 14, steelTargets: 2, rounds: hitRows('AA AA AC AA CC AA AA CA AA AC AA AC AA AA S S'), time: 26.1 },
-  { name: 'Tisch', shots: 12, time: 9.87 } // nur Schuss und Zeit
+  { name: 'Tisch', shots: 12, time: 9.87, hand: 'weak' } // nur Schuss und Zeit
 ];
 list(6, i => {
   const stage = {
