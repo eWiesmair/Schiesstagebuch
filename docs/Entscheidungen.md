@@ -265,6 +265,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **KI-Absehen** (Nutzer 2026-12-31, Teil 3, E3 A): eigener Link `#absehen?…` (`core/reticleLink.js`), die KI liefert ihn mit dem Optik-Link in einer Antwort; verbunden wird über den Namen
   (`absehen` im Optik-Link = `name` hier), die Reihenfolge ist egal. Kennt die App das Absehen schon (eingebaut oder eigenes, im Auftrag genannt), genügt der Optik-Link.
   - Nur Maße aus einer Maßzeichnung, nie aus einem Bild abgemessen oder von einem ähnlichen Absehen übertragen; ohne Zeichnung kein Absehen-Link. Maße ohne `einheit` werden ausgelassen.
+  - Der Auftrag geht die Bauteile der Reihe nach durch; ein sichtbares, aber nicht bemaßtes Bauteil nennt die KI unter „Nicht gefunden“ (Nutzer 2026-12-31: der Leuchtpunkt fehlte still). Den Mittelpunkt nennt er auch „Leuchtpunkt“.
   - Das Häkchen „verglichen“ setzt nie der Link; ergänzt der Link ein vorhandenes Absehen mit abweichenden Werten, ist es wieder ungeprüft. Eingebaute Namen legen nichts an.
   - „Antwort einfügen“ mit beiden Links: erst das Absehen, nach dem Speichern die Optik (findet es dann über den Namen); „Abbrechen“ beim Absehen öffnet die Optik nicht.
 - IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,

@@ -109,6 +109,9 @@ describe('KI-Auftrag mit Absehen-Link', () => {
     expect(text).toContain('Eigenes A-1');
     expect(text).toContain('Miss nichts aus einem Bild ab');
     expect(text).toContain('Name des Absehens ist in beiden Links gleich');
+    // Bauteile ohne Maß nennt die KI, statt sie still wegzulassen (Nutzer 2026-12-31: Leuchtpunkt fehlte)
+    expect(text).toContain('Mittelpunkt (auch Leuchtpunkt');
+    expect(text).toMatch(/Ist ein Bauteil im Absehen zu sehen, aber nicht bemaßt, nennst du es mit den fehlenden Maßen unter „Nicht gefunden“/);
     expect(buildOpticInstructions('https://example.org/S.html')).not.toContain('schon angelegt');
   });
 });

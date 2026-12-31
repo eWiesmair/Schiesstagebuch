@@ -207,8 +207,11 @@ Nur wenn das Absehen keines der oben genannten ist und eine Maßzeichnung vorlie
 - Strichskala Seite: Abstand der Striche und wie weit; Zwischenstriche mit Abstand und ab wo; beginnt die Skala nicht in der Mitte, ab wo.
 - Fallpunkte: Querstriche oder Punkte unter der Mitte, mit der Zahl im Glas. Form: 4=1.63;5=2.76 (Zahl im Glas = Tiefe). Ohne Zahl im Glas nur die Tiefe.
 - Windpunkte: je Reihe die Tiefe und die Punkte je Seite. Form: 1-2:1-2;3-4:1-3 (in Tiefe 1 und 2 je ein Punkt bei 1 und 2). Unregelmäßige Punkte mit /: 1.63:0.65/1.33.
-- Durchmesser der Windpunkte, des Mittelpunkts und des Kreises (außen) mit Strichstärke; Form des Kreises: voll, luecken (vier Lücken) oder hufeisen (unten offen).
-- Balken: ab wo seitlich, unten und oben, Breite; feine Linie bis zu den Balken ja oder nein.
+- Windpunkte: Durchmesser; sind die Punkte bei 2, 4, 6 … größer, auch deren Durchmesser.
+- Mittelpunkt (auch Leuchtpunkt, Punkt in der Mitte): Durchmesser. Mitte frei: bis wohin die Linien in der Mitte fehlen.
+- Kreis um die Mitte: Durchmesser außen, Strichstärke und Form: voll, luecken (vier Lücken an den Achsen) oder hufeisen (unten offen).
+- Balken (dicke Linien außen): ab wo seitlich, unten und oben, Breite; feine Linie bis zu den Balken ja oder nein.
+- Geh die Bauteile in dieser Reihenfolge durch: Strichskala Höhe, Strichskala Seite, Fallpunkte, Windpunkte, Mittelpunkt, Kreis, Balken. Ist ein Bauteil im Absehen zu sehen, aber nicht bemaßt, nennst du es mit den fehlenden Maßen unter „Nicht gefunden“, zum Beispiel „Mittelpunkt: Durchmesser“. Dort trägt der Nutzer es von Hand nach.
 - Teile ohne Baustein (Entfernungsmesser, großer Ring für 1×) nennst du unter „Nicht übernommen“.
 
 # Antwort
@@ -234,7 +237,11 @@ Mit Absehen-Link danach, ebenso kurz:
 Einheit: mrad
 Skala: Höhe alle 1 bis 12 unten, Seite alle 1 bis 10
 Windpunkte: Reihen 1–12
+Mittelpunkt: Ø 0,15
+Kreis: Ø 1,4, vier Lücken
+Balken: ab 14
 Quelle: example.com
+Nicht gefunden: Kreis Strichstärke
 Nicht übernommen: Entfernungsmesser
 
 [Absehen im Schießtagebuch anlegen](LINK2)
