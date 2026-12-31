@@ -151,6 +151,8 @@ export function renderLogbookView() {
     span(l2, 'min-w-0 truncate text-sm font-bold text-white', e.title);
     span(l2, 'shrink-0 text-xs font-semibold text-slate-400', e.secondary);
 
+    // Langwaffen: „Sitzend · Aufgelegt“ (Nutzer 2026-12-31: eigene Zeile, in Zeile 1 am schmalen Handy abgeschnitten)
+    if (e.stance) span(line(''), 'min-w-0 truncate text-xs font-semibold text-slate-300', e.stance);
     if (e.subtitle) span(line(''), 'min-w-0 truncate text-xs text-slate-400', e.subtitle);
 
     btn.addEventListener('click', () => openEntryView(s.id, 'logbook'));

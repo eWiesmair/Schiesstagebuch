@@ -3,7 +3,7 @@ import { formatAwardResult, formatMatchPercent, formatPlacement, getCompetitionN
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
-import { getPosition, positionLabel } from './position.js';
+import { describeStance, frontSupportLabel, getStance, positionLabel, rearSupportLabel } from './position.js';
 import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getXLabel } from './scoring.js';
@@ -21,6 +21,7 @@ export function getScoringLabel(entry, profiles = []) {
 //   Zeile 1: Datum · Art            | Hauptwert (Platz, sonst Ergebnis)
 //   Zeile 2: Titel (Name; Training/Bewerb ohne Name: Wertung · Distanz; sonst Waffe)
 //            | Zweitwert (bei Platz das Ergebnis, sonst Ø bzw. Punkte)
+//   eigene Zeile: Körperhaltung und Auflage vorne („Liegend · Zweibein“), nur bei Langwaffen mit Angabe (Tagebuch)
 //   Zeile 3: übrige Angaben in fester Reihenfolge: Waffe · Distanz · Sensor · Schießstand
 //            (ohne Wertung – wie beim Training, wo sie im Titel steht; Distanz nur, wenn nicht im Titel)
 export function summarizeEntry(entry, profiles = []) {
@@ -48,6 +49,7 @@ export function summarizeEntry(entry, profiles = []) {
     primary: parts ? `${parts.rank}${parts.of}` : result,
     secondary: parts ? result : extra,
     title: name || discipline || weapon || type.label,
+    stance: describeStance(entry),
     subtitle: details.filter(Boolean).join(' · ')
   };
 }
@@ -114,11 +116,12 @@ const shotCountText = (entry, type) => (type.shotCount && entry.shotCount !== ''
   ? `${getShotsFired(entry, 0)} Schuss` : '');
 
 // Eckdaten für die schreibgeschützte Ansicht: [{ label, value }] (leere Werte entfallen); beim Gefühl zusätzlich feeling (1–5) für das Gesicht.
-// Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz, Anschlag,
+// Für alle Arten dieselbe Reihenfolge wie auf der Karte: Datum, Art, Platzierung, Waffe, Munition, Distanz, Körperhaltung und Auflage,
 // Wertung, Ablauf, Dauer (IPSC), Schießstand, Gefühl – danach das Ergebnis.
 export function describeEntryDetails(entry, profiles = []) {
   const type = getSessionTypeConfig(entry);
   const ipsc = entry.scoringMode === 'ipsc';
+  const stance = getStance(entry);
   const rows = [
     ['Datum', formatShortDate(entry.date)],
     ['Art', [getSessionTypeLabel(entry), getCompetitionName(entry)].filter(Boolean).join(' – ')],
@@ -127,7 +130,10 @@ export function describeEntryDetails(entry, profiles = []) {
     ['Waffe', type.weapon ? getWeaponLabel(entry) : ''],
     ['Munition', type.live ? entry.ammo : ''],
     ['Distanz', type.distance && !ipsc ? entry.distance : ''],
-    ['Anschlag', positionLabel(getPosition(entry))],
+    ['Körperhaltung', positionLabel(stance.position)],
+    ['Auflage vorne', frontSupportLabel(stance.supportFront)],
+    ['Auflage hinten', rearSupportLabel(stance.supportRear)],
+    ['Ziel', stance.movingTarget ? 'Bewegt' : ''],
     ['Wertung', type.live || type.result ? getScoringLabel(entry, profiles) : sensorLabel(entry)],
     ['Ablauf', type.shooting ? describeFormatLong(entry) : ''],
     ['Dauer', formatDuration(getDuration(entry))],

@@ -48,6 +48,7 @@ describe('Grafik-Kopf: Distanz', () => {
   it('Langwaffe mit Anschlag: hinter der Distanz, ohne Distanz allein', () => {
     const rifle = { weaponIcon: 'precision', position: 'prone' };
     expect(distanceLine(st({ ...rifle, distance: '100m' }))).toBe('DISTANZ: 100m · Liegend');
+    expect(distanceLine(st({ ...rifle, supportFront: 'bipod', distance: '100m' }))).toBe('DISTANZ: 100m · Liegend · Zweibein');
     expect(distanceLine(st({ ...rifle, distance: '' }))).toBe('ANSCHLAG: Liegend');
     expect(distanceLine(st({ ...rifle, sessionType: 'dryfire' }))).toBe('ANSCHLAG: Liegend');
     expect(distanceLine(st({ ...rifle, weaponIcon: 'pistol', distance: '100m' }))).toBe('DISTANZ: 100m');

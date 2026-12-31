@@ -123,7 +123,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(verdicts).toEqual({
       'Demo-Pistole · 25 m · Präzision 1–10 + X': 'better',
       'Demo-Pistole · 25 m · Schnellfeuer 1–10 + X': 'stable',
-      'Demo-Büchse · 100 m · Liegend · Präzision 1–10 + X': 'worse',
+      'Demo-Büchse · 100 m · Liegend · Zweibein · Präzision 1–10 + X': 'worse',
       'Demo-KK-Pistole · 25 m · Präzision 1–10 + X': 'insufficient',
       'Demo-Pistole · 10 m · Fallscheiben': 'better',
       'Demo-Pistole · IPSC · Minor': 'better'

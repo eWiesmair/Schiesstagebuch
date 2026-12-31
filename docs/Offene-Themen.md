@@ -15,7 +15,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 |---|---|
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
-| Anschlag bei Langwaffen | Knöpfe „Liegend … Stehend“ am Handy gut zu treffen; Wechsel des Anschlags über „Neuer Eintrag“ am Stand |
+| Anschlag & Auflage | Dropdowns am Handy gut bedienbar, Zeile in der Tagebuch-Liste; Wechsel des Anschlags über „Neuer Eintrag“ am Stand |
 | IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
 | Link von der Uhr | Auf dem iPhone öffnet ein Link immer Safari; eine App auf dem Startbildschirm hat dort ein eigenes Tagebuch. Android: Öffnet er die installierte App? Aus der Uhr heraus erst mit der Uhr-App prüfbar |
 | Sammelscheiben-Link (#302) | mit einem echten KI-Link: Frage „Auf N Schuss erhöhen“, Verteilung auf drei Runden, Ablauf nach „Übernehmen“ |

@@ -15,7 +15,7 @@ describe('Tagebuch-Karte', () => {
   it('fasst einen Ring-Eintrag in drei Zeilen zusammen: Training mit Disziplin als Titel, Waffe darunter', () => {
     expect(summarizeEntry(ringEntry(), profiles)).toEqual({
       date: '07.12.2026', type: 'Training', competition: false, highlight: false,
-      primary: '44 / 500', secondary: 'Ø 8,8',
+      primary: '44 / 500', secondary: 'Ø 8,8', stance: '',
       title: 'Ringwertung · 25m', subtitle: 'Glock 17 · SV Nord'
     });
   });

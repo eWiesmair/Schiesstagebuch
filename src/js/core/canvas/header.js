@@ -3,7 +3,7 @@ import { getCompetitionName } from '../competition.js';
 import { SESSION_TYPES } from '../constants.js';
 import { formatGermanDate } from '../format.js';
 import { getWeaponLabel } from '../model.js';
-import { getPosition, positionLabel } from '../position.js';
+import { describeStance } from '../position.js';
 import { getSessionType, getSessionTypeConfig } from '../sessionType.js';
 import { roundedRectPath } from './shapes.js';
 import { COLOR, font } from './style.js';
@@ -81,13 +81,13 @@ export function drawHeader(c, targetState) {
   }
 }
 
-// „DISTANZ: 100m · Liegend“; ohne Distanz (z. B. DryFire) „ANSCHLAG: Liegend“ ('' = keine Zeile)
+// „DISTANZ: 100m · Liegend · Zweibein“; ohne Distanz (z. B. DryFire) „ANSCHLAG: Liegend · Zweibein“ ('' = keine Zeile)
 function describeDistance(state, type) {
   const distance = String(state.distance || '').trim();
-  const position = positionLabel(getPosition(state));
-  const shown = type.distance && state.scoringMode !== 'ipsc' && (distance || (type.live && !position));
-  if (shown) return `DISTANZ: ${[distance || '–', position].filter(Boolean).join(' · ')}`;
-  return position ? `ANSCHLAG: ${position}` : '';
+  const stance = describeStance(state);
+  const shown = type.distance && state.scoringMode !== 'ipsc' && (distance || (type.live && !stance));
+  if (shown) return `DISTANZ: ${[distance || '–', stance].filter(Boolean).join(' · ')}`;
+  return stance ? `ANSCHLAG: ${stance}` : '';
 }
 
 // "TRAINING", "DRYFIRE", "WEITERBILDUNG" (dezent) bzw. "BEWERB", "SIEGEREHRUNG" (gold) neben der Distanz

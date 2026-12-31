@@ -34,6 +34,13 @@ describe('getSetupCardSummaries', () => {
     expect(s.sensorBlock).toBe('Aus');
   });
 
+  it('Anschlag & Auflage: Kurzform, sonst „Keine Angabe“', () => {
+    const rifle = { weaponName: 'Büchse', weaponIcon: 'precision' };
+    const stance = (over) => getSetupCardSummaries(createNewEditorState({ ...rifle, ...over })).stanceCard;
+    expect(stance({ position: 'sitting', supportFront: 'rested', movingTarget: true })).toBe('Sitzend · Aufgelegt · bewegt');
+    expect(stance({})).toBe('Keine Angabe');
+  });
+
   it('Sensor-Karte: nur eingetragene Durchgänge zählen', () => {
     const st = createNewEditorState({ sessionType: 'dryfire', sensor: 'mantisx' });
     st.sensorRuns = [createSensorRun()];
