@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, openItem, test, visible } from './helpers.js';
+import { expect, openItem, test, visible, masterSummary } from './helpers.js';
 import { DB_NAME } from '../src/js/core/constants.js';
 
 // Umstellung „Scheibe und Wertung trennen“: Bestand alter Form (Format 9) in der Datenbank, die App wandelt ihn beim Start um.
@@ -53,7 +53,7 @@ test('Alter Bestand: Übersicht einmal zeigen, Scheiben zusammengelegt, Karten u
   await visible(page, 'viewHome');
   await expect(page.locator('#confirmModal')).toBeHidden();
   await page.click('#homeTileMaster');
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('4');
+  await expect(masterSummary(page, 'targets')).toHaveText('4');
   await expect(page.locator('#cardList')).toContainText('G17-9-TN-25-P11');
   await expect(page.locator('#cardList')).not.toContainText('fehlt');
 });

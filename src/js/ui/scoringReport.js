@@ -4,7 +4,6 @@ import { SCORING_REPORT_META_KEY } from '../core/constants.js';
 import { dbDeleteMeta, dbGetMeta } from '../core/db.js';
 import { describeSplitReport } from '../core/scoringSplit.js';
 import { openConfirm } from './dialogs.js';
-import { expandMasterSection } from './master/common.js';
 import { hasOpenModal } from './modal.js';
 import { switchView } from './router.js';
 
@@ -17,7 +16,6 @@ export async function showScoringReport() {
       ...lines.map(l => `• ${l}`)].join('\n\n'),
     async () => {
       await done();
-      switchView('master');
-      expandMasterSection('masterProfiles');
+      switchView('master:profiles');
     }, { okLabel: 'Ansehen', cancelLabel: 'OK', danger: false, onCancel: done });
 }

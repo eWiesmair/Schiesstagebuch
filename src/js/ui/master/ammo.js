@@ -212,7 +212,7 @@ function ammoFacts(a) {
 
 export function bindAmmoFormEvents() {
   registerMasterKind({
-    kind: 'ammo', storeKey: 'customAmmo', label: 'Munition', section: 'masterAmmo', newTitle: 'Neue Munition', formId: 'ammoForm',
+    kind: 'ammo', storeKey: 'customAmmo', label: 'Munition', listView: 'master:ammo', newTitle: 'Neue Munition', formId: 'ammoForm',
     name: (a) => a.name, title: (a) => a.name, facts: ammoFacts,
     render: renderAmmoList, open: openAmmoForm, close: closeAmmoForm, save: () => saveAmmoForm()
   });

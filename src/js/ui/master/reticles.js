@@ -204,7 +204,7 @@ function editCopy(r) {
 
 export function bindReticleMasterEvents() {
   registerMasterKind({
-    kind: 'reticle', storeKey: 'customReticles', label: 'Absehen', section: 'masterReticles', newTitle: 'Neues Absehen', formId: 'reticleForm',
+    kind: 'reticle', storeKey: 'customReticles', label: 'Absehen', listView: 'master:reticles', newTitle: 'Neues Absehen', formId: 'reticleForm',
     name: (r) => r.name, title: (r) => r.name, facts: reticleFacts, extra: reticlePreview,
     find: (id) => findReticle(id) || store.customReticles.find(r => r.id === id) || null,
     canRemove: (r) => !findReticle(r.id),

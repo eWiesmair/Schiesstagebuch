@@ -1,4 +1,4 @@
-// Auf- und zuklappbare Bereiche (Stammdaten, Backup). Standard: zugeklappt.
+// Auf- und zuklappbare Bereiche (Einstellungen, Datensatz-Seite). Standard: zugeklappt.
 // Aufbau: <section id="X"> mit Knopf .collapse-toggle (inkl. .collapse-chevron, .collapse-summary)
 // und Körper #XBody. Der Kopf bleibt sichtbar und zeigt eine Kurzinfo (z. B. Anzahl).
 import { byId } from './dom.js';
@@ -26,7 +26,7 @@ const SUMMARY_TONES = {
 };
 
 // Kurzinfo im Kopf; tone '' (neutral) | 'ok' (grün) | 'warn' (gelb, z. B. „Backup fällig“) | 'info' (blau)
-// Steht für den Bereich eine Zeile in den Einstellungen, füllt sie auch deren Pille ([data-hub-summary="<Abschnitt>"]).
+// Steht für den Bereich eine Zeile in einer Übersicht (Einstellungen, Stammdaten), füllt sie auch deren Pille ([data-hub-summary="<Abschnitt>"]).
 export function setSectionSummary(sectionId, text, tone = '') {
   const active = SUMMARY_TONES[tone] || SUMMARY_TONES[''];
   const fill = (el) => {

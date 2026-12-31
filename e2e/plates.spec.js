@@ -1,10 +1,10 @@
-import { backToList, expect, goHome, openItem, removeItem, saveSession, seedDefaultMasterData, test, visible } from './helpers.js';
+import { backToList, expect, goHome, openItem, removeItem, saveSession, seedDefaultMasterData, test, visible, newItem, openMasterPage } from './helpers.js';
 
 test('Fallscheiben: Wertungsmodus anlegen, Treffer/Fehler erfassen, im Tagebuch und in der Ansicht', async ({ page }) => {
   // Stammdaten: neuer Wertungsmodus „Fallscheiben“ – Icon „Fallscheibe“ wird mitgewählt, kein X-Schalter
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'Popper 10m');
   await page.click('[data-profile-mode="plates"]');
   await expect(page.locator('[data-target-type="plate"]')).toHaveAttribute('aria-pressed', 'true');
@@ -64,12 +64,12 @@ test('Fallscheiben: „Verwendet in“ zählt Einträge auch, wenn der Wertungsm
 
   // Modus löschen und mit gleicher Wertung neu anlegen: neue ID, der Eintrag behält die alte
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .collapse-toggle');
+  await openMasterPage(page, 'profiles');
   await removeItem(page, 'profileList', 'Fallscheiben');
   await expect(page.locator('#confirmModal')).toContainText('In 1 Eintrag verwendet');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#profileList')).not.toContainText('Treffer/Fehler');
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'Fallscheibe neu');
   await page.click('[data-profile-mode="plates"]');
   await page.click('#btnProfileFormSave');

@@ -1,4 +1,4 @@
-import { captureHits, expect, goHome, saveSession, test, visible } from './helpers.js';
+import { captureHits, expect, goHome, saveSession, test, visible, newItem } from './helpers.js';
 
 // Anschlag bei Langwaffen (core/position.js)
 test.use({ masterData: 'defaults' });
@@ -7,7 +7,7 @@ const detail = (page, label) => page.locator('#entryDetails dt', { hasText: labe
 
 async function addWeapon(page, name, type) {
   await page.click('#homeTileMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await visible(page, 'weaponForm');
   await page.fill('#weaponFormName', name);
   await page.click(`#weaponForm [data-weapon-type="${type}"]`);

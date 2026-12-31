@@ -225,7 +225,7 @@ function opticPreview(o) {
 
 export function bindOpticEvents() {
   registerMasterKind({
-    kind: 'optic', storeKey: 'customOptics', label: 'Optik', section: 'masterOptics', newTitle: 'Neue Optik', formId: 'opticForm',
+    kind: 'optic', storeKey: 'customOptics', label: 'Optik', listView: 'master:optics', newTitle: 'Neue Optik', formId: 'opticForm',
     name: (o) => o.name, title: (o) => o.name, facts: opticFacts, extra: opticPreview,
     render: renderOpticList, open: openOpticForm, close: closeOpticForm, save: saveOpticForm
   });

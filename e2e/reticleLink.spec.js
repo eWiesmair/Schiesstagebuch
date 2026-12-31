@@ -1,4 +1,4 @@
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, test, visible, openMasterPage } from './helpers.js';
 
 // KI-Absehen (Nutzer 2026-12-31, Teil 3): Absehen-Link (#absehen?…) öffnet „Neues Absehen“ vorausgefüllt; mit dem Optik-Link in einer
 // Antwort verbindet die App beide über den Namen, die Reihenfolge ist egal. Alle Werte erfunden.
@@ -105,7 +105,7 @@ test('Optik zuerst, Absehen danach: Speichern verknüpft; eingebautes Absehen le
 
   await goHome(page);
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterReticlesBody').isHidden()) await page.click('#masterReticles .collapse-toggle');
+  await openMasterPage(page, 'reticles');
   await page.click('#btnReticleKi');
   await visible(page, 'featureOpticKi');
 });

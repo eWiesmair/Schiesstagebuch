@@ -1,4 +1,4 @@
-import { backToList, expect, goHome, openFeature, openSettingsPage, saveSession, test, visible } from './helpers.js';
+import { backToList, expect, goHome, openFeature, openSettingsPage, saveSession, test, visible, newItem, openMasterPage } from './helpers.js';
 
 // Funktion „Termine“: Kalender-Link (ICS), Startseite, Liste, Termin, Eintrag starten; Datei als Ersatz für den Link.
 test.use({ masterData: 'defaults' });
@@ -18,11 +18,11 @@ const home = (page) => page.locator('#homeAppointmentsList > button');
 // Stand „FSV Musterstadt“ mit Kürzel FSV, Funktion eingeschaltet, Link eingetragen
 async function setup(page, { url = URL } = {}) {
   await page.click('#homeTileMaster');
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'FSV Musterstadt');
   await page.click('#btnRangeFormSave');
   await backToList(page);
-  await page.click('#masterCodes .collapse-toggle');
+  await openMasterPage(page, 'codes');
   await page.click('#btnAdoptCodes');
   await goHome(page);
   await expect(page.locator('#homeAppointments')).toBeHidden(); // anfangs aus
@@ -186,7 +186,7 @@ test('Ein Termin, ein Eintrag: Begonnenes wird fortgesetzt, auch nach Änderunge
 test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkannt', async ({ page }) => {
   await serve(page, ics(['k', 0, 'Bewerb - FSV - Krampus\r\nDESCRIPTION:Bewerb 2: CS2-9-FSV-25-P10\\nBewerb 4: CS2-9-FSV-50-P10 6x5\\nAblauf: 3x10\\nNennschluss 1.12.\\nMunition: XX']));
   await page.click('#homeTileMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'CZ Shadow 2');
   await page.fill('#weaponFormCaliber', '9 mm');
   await page.click('#btnWeaponFormSave');
@@ -220,7 +220,7 @@ test('Kürzel in der Notiz: mehrere Einträge zum Starten, erfasste werden erkan
 test('Notiz ohne Zeilenumbrüche: durchgängige Schlüssel, zwei gleiche werden einzeln erfasst, Kommentar bleibt Notiz', async ({ page }) => {
   await serve(page, ics(['n', 0, 'Bewerb - FSV - Neujahr\r\nDESCRIPTION:CS2-9-FSV-25-P10-2x5 CS2-9-FSV-25-P10-2x5 /* Nennschluss 29.12. */'], ['o', 3, 'Bewerb - FSV - Cup\r\nDESCRIPTION:CS2-9-FSV-25-P10 Gehörschutz']));
   await page.click('#homeTileMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'CZ Shadow 2');
   await page.fill('#weaponFormCaliber', '9 mm');
   await page.click('#btnWeaponFormSave');
@@ -335,7 +335,7 @@ test('Foto mit Scheibenkarte findet den Termin: Eintrag starten, bei zwei gleich
     ['g', -1, `Bewerb - FSV - Vortagscup\r\nDESCRIPTION:${K25}-4x5`], ['a', -20, 'Bewerb - FSV - Altcup']
   ));
   await page.click('#homeTileMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'CZ Shadow 2');
   await page.fill('#weaponFormCaliber', '9 mm');
   await page.click('#btnWeaponFormSave');

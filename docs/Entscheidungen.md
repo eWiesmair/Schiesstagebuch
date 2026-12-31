@@ -240,6 +240,9 @@ welche Datei was macht in der [README](../README.md#struktur).
   „ca.“. Waffe mit einem Kaliber: alle Einträge zählen; Wechselsystem: Einträge ohne passendes Kaliber werden genannt, nicht mitgezählt.
 - „Schüsse je Waffe“ in der Analyse und die Wartung zählen gleich, beide über `getWearShots` (`core/maintenance.js`): Training, Bewerb (auch ohne
   Ablauf) und Weiterbildung.
+- **Übersicht und Seiten** (Nutzer 2026-12-31, E1 A, E2 B, E3 A): gegliedert wie die Einstellungen, je Liste eine Seite; Optiken, Absehen und Kombinationen in
+  „Waffen und Munition“; „+ Neu“ nur auf der Seite der Liste. „Zurück“ führt dorthin, woher man kam. Verworfen: Sammelseiten mit Klapp-Karten (ein Schritt mehr),
+  eine lange Seite mit Überschriften, eigene Gruppe „Ballistik“, „+ Neu“ in jeder Zeile der Übersicht.
 - Detailseite (Nutzer 2026-12-19): Bearbeiten auf derselben Seite, nach dem Speichern zurück zu den Details, Rückfrage bei ungespeicherten
   Änderungen, „Verwendet in“ zugeklappt, in der Liste nur „›“.
 - **KI-Munitionsdaten** (Nutzer 2026-12-29, E1–E7 A): Link `#munition?…` statt Importdatei (kein Herunterladen und Importieren). Der Link füllt nur das
@@ -274,8 +277,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Neue Stammdaten-Liste, alle Stellen (Vorlage: `targetCards`, #235):
   - Kern: `store.js`, `journal.js` (`SYNC_LIST_KINDS`), `masterLists.js` (`MASTER_LISTS`), `cloudSync.js` (Art + Beschriftung), `backup.js`,
     `backupPlan.js`, `importPlan.js` (Feldnamen), `cloudPlan.js` (`buildRefs`), `masterRemoval.js`.
-  - Oberfläche: `ui/master.js`, `ui/master/common.js` (`DEPENDENTS`), `views/master.html`, `item.html`, `backup.html` (`data-db-count`, Test).
-  - Tests: `journal`, `masterRemoval`, `dataConsistency`, `e2e/record.spec.js` (Reihenfolge der Abschnitte). Doku laut `CLAUDE.md`.
+  - Oberfläche: `ui/masterNav.js` (`MASTER_PAGES`), `ui/master.js`, `ui/master/common.js` (`DEPENDENTS`), `views/master.html` (Zeile, „+ Neu“, Seite), `item.html`, `backup.html` (`data-db-count`, Test).
+  - Tests: `journal`, `masterRemoval`, `dataConsistency`, `e2e/record.spec.js` (Reihenfolge der Zeilen). Doku laut `CLAUDE.md`.
 
 ## Einstellungen, Sicherung und Cloud
 

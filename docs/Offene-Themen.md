@@ -32,6 +32,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | KI-Munitionsdaten (#303) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen |
 | KI-Optikdaten (#318) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Optiken (Name und Datenblatt), Werte gegen das Datenblatt prüfen, auch eine bereits angelegte |
 | Absehen als Stammdaten | eigenes Absehen anlegen, mit der Herstellerzeichnung vergleichen und Häkchen setzen; Zeichnung und „Kombiniert“ im Rechner |
+| Stammdaten: Übersicht und Seiten | am Handy: Zurück-Taste Datensatz → Liste → Übersicht, Sprung aus dem Eintrag und zurück, Symbol „Reinigung“ im App-Kopf |
 | KI-Absehen | Maßzeichnung an die KI, beide Links aus einer Antwort (Tippen und „Antwort einfügen“), Vorschau mit der Zeichnung vergleichen |
 | Ballistik „Kombiniert“ neu | am Stand mit der Paragon: Marke auf dem Strich + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“ bei Böen, Grenze „Absehen bis“ bei 6× und 15× |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |

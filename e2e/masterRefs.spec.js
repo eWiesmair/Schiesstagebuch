@@ -1,4 +1,4 @@
-import { backToList, captureHits, editItem, expect, goHome, openItem, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, goHome, openItem, saveSession, test, visible, newItem } from './helpers.js';
 
 // Stammdaten sind über IDs mit den Einträgen verknüpft: Umbenennen wirkt auf alle Einträge.
 
@@ -9,17 +9,17 @@ async function openMaster(page) {
 
 async function createMasterData(page) {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Pistole Alt');
   await page.fill('#weaponFormCaliber', '9×19');
   await page.click('#btnWeaponFormSave');
   await backToList(page);
-  await page.click('#btnNewAmmo');
+  await newItem(page, 'ammo');
   await page.fill('#ammoFormManufacturer', 'Hersteller Alt');
   await page.fill('#ammoFormCaliber', '9×19');
   await page.click('#btnAmmoFormSave');
   await backToList(page);
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'Stand Alt');
   await page.click('#btnRangeFormSave');
   await backToList(page);
@@ -29,11 +29,6 @@ async function createMasterData(page) {
 
 async function renameAll(page) {
   await openMaster(page);
-  // Bereiche sind nach einem Neuladen zugeklappt
-  for (const id of ['masterWeapons', 'masterAmmo', 'masterRanges']) {
-    const toggle = page.locator(`#${id} .collapse-toggle`);
-    if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
-  }
   await editItem(page, 'weaponList', 'Pistole Alt');
   await page.fill('#weaponFormName', 'Pistole Neu');
   await page.click('#btnWeaponFormSave');

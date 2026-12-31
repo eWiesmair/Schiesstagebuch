@@ -1,4 +1,4 @@
-import { backToList, editItem, expect, openItem, removeItem, test, visible } from './helpers.js';
+import { backToList, editItem, expect, openItem, removeItem, test, visible, newItem, masterSummary, openMasterPage } from './helpers.js';
 
 // Diese Tests bauen auf den eingebauten Standard-Wertungsmodi und -Scheiben auf (neue App startet ohne)
 test.use({ masterData: 'defaults' });
@@ -10,7 +10,7 @@ async function openMaster(page) {
 
 test('Stammdaten: Waffe mit zwei Kalibern anlegen und im Setup auswählen', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await visible(page, 'weaponForm');
   await page.fill('#weaponFormName', 'Testpistole');
   for (const caliber of ['9×19', '.22lr']) {
@@ -37,14 +37,14 @@ test('Stammdaten: Waffe mit zwei Kalibern anlegen und im Setup auswählen', asyn
 test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ page }) => {
   await openMaster(page);
 
-  await page.click('#btnNewAmmo');
+  await newItem(page, 'ammo');
   await page.fill('#ammoFormManufacturer', 'Testhersteller');
   await page.fill('#ammoFormCaliber', '9×19');
   await page.click('#btnAmmoFormSave');
   await backToList(page);
   await expect(page.locator('#ammoList')).toContainText('Testhersteller');
 
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'Teststand Nord');
   await page.fill('#rangeFormCity', 'Linz');
   await page.locator('#rangeFormDistances input[type="checkbox"]').first().check();
@@ -52,7 +52,7 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
   await backToList(page);
   await expect(page.locator('#rangeList')).toContainText('Teststand Nord');
 
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'Testwertung');
   await page.press('#profileFormName', 'Enter'); // Enter speichert
   await expect(page.locator('#itemTitle')).toHaveText('Testwertung');
@@ -69,7 +69,7 @@ test('Stammdaten: Munition, Schießstand und Wertungsmodus anlegen', async ({ pa
 test('Stammdaten: Vorschläge stehen als Liste unter dem Feld (keine Datalist), Escape schließt erst die Liste', async ({ page }) => {
   await openMaster(page);
   await expect(page.locator('input[list]')).toHaveCount(0);
-  await page.click('#btnNewAmmo');
+  await newItem(page, 'ammo');
   const list = page.locator('#suggestList');
   await expect(list).toHaveCount(0); // Fokus beim Öffnen allein öffnet keine Liste
 
@@ -112,7 +112,7 @@ test('Stammdaten: Vorschläge stehen als Liste unter dem Feld (keine Datalist), 
 
 test('Stammdaten: Waffen-Kaliber – Vorschlagsliste unter der ganzen Zeile', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   const cal = page.locator('#weaponFormCaliber');
   await cal.click();
   await cal.pressSequentially('9×');
@@ -126,7 +126,7 @@ test('Stammdaten: Waffen-Kaliber – Vorschlagsliste unter der ganzen Zeile', as
 
 test('Stammdaten: Enter speichert in jedem Formular, im Kaliber-Feld fügt Enter erst das Kaliber hinzu', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Enter-Pistole');
   await page.fill('#weaponFormCaliber', '9×19');
   await page.press('#weaponFormCaliber', 'Enter');
@@ -137,7 +137,7 @@ test('Stammdaten: Enter speichert in jedem Formular, im Kaliber-Feld fügt Enter
   await expect(page.locator('#itemTitle')).toHaveText('Enter-Pistole');
   await backToList(page);
 
-  await page.click('#btnNewClub');
+  await newItem(page, 'clubs');
   await page.fill('#clubFormName', 'SV Enter');
   await page.press('#clubFormCity', 'Enter');
   await expect(page.locator('#itemTitle')).toHaveText('SV Enter');
@@ -147,7 +147,7 @@ test('Stammdaten: Enter speichert in jedem Formular, im Kaliber-Feld fügt Enter
 
 test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.click('#btnWeaponFormSave');
   await visible(page, 'weaponFormError');
   await page.click('#btnWeaponFormCancel'); // nichts eingegeben: ohne Rückfrage zurück zur Liste
@@ -157,9 +157,9 @@ test('Stammdaten: Pflichtfeld-Fehler und Abbrechen', async ({ page }) => {
 
 test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
   await openMaster(page);
-  for (const [button, form] of [['btnNewWeapon', 'weaponForm'], ['btnNewRange', 'rangeForm'], ['btnNewProfile', 'profileForm'],
-    ['btnNewClub', 'clubForm'], ['btnEditShooter', 'shooterForm'], ['btnNewAmmo', 'ammoForm'], ['btnNewTarget', 'targetForm']]) {
-    await page.click(`#${button}`);
+  for (const [key, form] of [['weapons', 'weaponForm'], ['ranges', 'rangeForm'], ['profiles', 'profileForm'],
+    ['clubs', 'clubForm'], ['shooter', 'shooterForm'], ['ammo', 'ammoForm'], ['targets', 'targetForm']]) {
+    await newItem(page, key);
     await visible(page, form);
     await page.keyboard.press('Escape');
     await expect(page.locator(`#${form}`)).toBeHidden();
@@ -169,7 +169,7 @@ test('Stammdaten: Escape schließt das offene Formular', async ({ page }) => {
 
 test('Escape schließt nur das oberste Fenster: Rückfrage zu, Formular bleibt offen', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Escape-Test');
   await page.click('[data-weapon-type="precision"]');
   await page.click('#btnWeaponFormSave');
@@ -192,7 +192,7 @@ test('Escape schließt nur das oberste Fenster: Rückfrage zu, Formular bleibt o
 
 test('Zurück-Taste (Android): Bearbeiten → Details → Liste; geänderte Eingaben fragen erst nach', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Zurück-Test');
   await page.click('[data-weapon-type="precision"]');
   await page.click('#btnWeaponFormSave');
@@ -222,12 +222,14 @@ test('Zurück-Taste (Android): Bearbeiten → Details → Liste; geänderte Eing
   await expect(page.locator('#weaponList')).toContainText('Zurück-Test');
   await expect(page.locator('#weaponList')).not.toContainText('geändert');
   await page.goBack();
+  await visible(page, 'masterHub');
+  await page.goBack();
   await visible(page, 'viewHome');
 });
 
 test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Altname');
   await page.click('[data-weapon-type="precision"]');
   await page.click('#btnWeaponFormSave');
@@ -262,7 +264,7 @@ test('Stammdaten: Waffe bearbeiten und löschen', async ({ page }) => {
 
 test('Stammdaten: Verein löschen mit Rückfrage und Rückgängig', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewClub');
+  await newItem(page, 'clubs');
   await page.fill('#clubFormName', 'Testverein');
   await page.click('#btnClubFormSave');
   await backToList(page);
@@ -278,14 +280,14 @@ test('Stammdaten: Verein löschen mit Rückfrage und Rückgängig', async ({ pag
 
 test('Stammdaten: IPSC-Wertungsmodus mit Öffnungszeiten-Stand', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'IPSC Major Test');
   await page.click('[data-profile-mode="ipsc-major"]');
   await page.click('#btnProfileFormSave');
   await backToList(page);
   await expect(page.locator('#profileList')).toContainText('IPSC Major Test');
 
-  await page.click('#btnNewRange');
+  await newItem(page, 'ranges');
   await page.fill('#rangeFormName', 'Stand mit Zeiten');
   const monday = page.locator('#rangeFormHours > *').first();
   await monday.locator('.range-day-cb').check();
@@ -306,44 +308,56 @@ test('Setup: Sprung zu den Stammdaten', async ({ page }) => {
   await visible(page, 'masterRanges');
 });
 
-test('Stammdaten: Bereiche sind zugeklappt und lassen sich auf- und zuklappen', async ({ page }) => {
+// Nutzer 2026-12-31 (E1 A, E2 B, E3 A): Übersicht in drei Gruppen, je Liste eine Seite, „+ Neu“ nur dort
+test('Stammdaten: Übersicht, Seite einer Liste und Zurück', async ({ page }) => {
   await openMaster(page);
-  const sections = ['masterWeapons', 'masterAmmo', 'masterTargets', 'masterProfiles', 'masterShooter', 'masterClubs', 'masterRanges'];
-  for (const id of sections) {
-    await expect(page.locator(`#${id} .collapse-toggle`)).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator(`#${id}Body`)).toBeHidden();
-  }
-  await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('0');
-  await expect(page.locator('#masterShooter .collapse-summary')).toHaveText('leer');
+  await visible(page, 'masterHub');
+  await expect(page.locator('#masterHub .set-group')).toHaveText(['Waffen und Munition', 'Scheiben und Wertung', 'Schießstände und Vereine']);
+  // ohne Ballistik und Laser Academy fehlen deren Listen
+  await expect(page.locator('#masterHub .set-title:visible')).toHaveText(['Waffen', 'Munition', 'Scheiben', 'Wertungsmodi', 'Scheibenkarten', 'Kürzel', 'Schießstände', 'Vereine', 'Schütze']);
+  await expect(masterSummary(page, 'weapons')).toHaveText('0');
+  await expect(masterSummary(page, 'shooter')).toHaveText('leer');
+  await expect(page.locator('#btnNewWeapon')).toBeHidden();
 
-  // Kopf antippen klappt auf und wieder zu
-  await page.click('#masterRanges .collapse-toggle');
-  await expect(page.locator('#masterRanges .collapse-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await visible(page, 'rangeList');
-  await page.click('#masterRanges .collapse-toggle');
-  await expect(page.locator('#masterRangesBody')).toBeHidden();
-
-  // „+ Neu“ klappt den Bereich automatisch auf; Anzahl im Kopf folgt
+  // Zeile öffnet genau eine Liste; Datensatz → Liste → Übersicht → Startseite
+  await page.click('#masterRow-weapons');
+  await expect(page.locator('#masterPageTitle')).toHaveText('Waffen');
+  await visible(page, 'weaponList');
+  await expect(page.locator('#masterHub')).toBeHidden();
+  await expect(page.locator('#masterPages > section:visible')).toHaveCount(1);
+  await expect(page.locator('#masterPageHeader button:visible')).toHaveCount(2); // Zurück und „+ Neue Waffe“
   await page.click('#btnNewWeapon');
-  await visible(page, 'weaponForm');
-  await page.fill('#weaponFormName', 'Klapppistole');
+  await page.fill('#weaponFormName', 'Seitenpistole');
   await page.click('#btnWeaponFormSave');
   await backToList(page);
-  await expect(page.locator('#masterWeapons .collapse-summary')).toHaveText('1');
-  await expect(page.locator('#masterAmmoBody')).toBeHidden();
+  await expect(page.locator('#masterPageTitle')).toHaveText('Waffen');
+  await expect(page.locator('#weaponList button')).toBeVisible();
+  await page.click('#btnMasterBack');
+  await visible(page, 'masterHub');
+  await expect(masterSummary(page, 'weapons')).toHaveText('1');
 
-  // Sprung aus dem Eintrag öffnet den passenden Bereich
-  await page.click('#btnHeaderHome');
+  // Zurück-Taste geht denselben Weg
+  await page.click('#masterRow-weapons');
+  await openItem(page, 'weaponList', 'Seitenpistole');
+  await page.goBack();
+  await visible(page, 'masterWeapons');
+  await page.goBack();
+  await visible(page, 'masterHub');
+  await page.goBack();
+  await visible(page, 'viewHome');
+
+  // Sprung aus dem Eintrag öffnet gleich die Liste, Zurück führt in den Eintrag
   await page.click('#homeTileEditor');
   await page.click('#tabBtnSetup');
   await page.click('[data-goto-master="ranges"]');
-  await visible(page, 'viewMaster');
-  await visible(page, 'masterRangesBody');
+  await visible(page, 'masterRanges');
+  await page.click('#btnMasterBack');
+  await visible(page, 'viewEditor');
 });
 
 test('Stammdaten: Wertungsmodus wählt Scheibe und Punkte, Setup zeigt beides', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'LP 1–12');
   await expect(page.locator('#profileFormTarget')).toBeEnabled();
   await expect(page.locator('#profileFormTarget option')).toHaveCount(5); // „ohne Scheibe“ und alle aus den Stammdaten
@@ -368,7 +382,7 @@ test('Stammdaten: Wertungsmodus wählt Scheibe und Punkte, Setup zeigt beides', 
   await expect(page.locator('#profileList')).toContainText('Ringe/Punkte • Zielscheibe • Luftpistole 1–12');
 
   // Verwendete Scheibe lässt sich nicht löschen; „Verwendet in“ nennt den Wertungsmodus (zugeklappt)
-  await page.click('#masterTargets .collapse-toggle');
+  await openMasterPage(page, 'targets');
   await openItem(page, 'targetList', 'Luftpistole');
   await expect(page.locator('#itemUsage .collapse-summary')).toHaveText('1 Wertungsmodus');
   await expect(page.locator('#itemUsageBody')).toBeHidden();
@@ -400,8 +414,8 @@ test('Stammdaten: Wertungsmodus wählt Scheibe und Punkte, Setup zeigt beides', 
 
 test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vorlage', async ({ page }) => {
   await openMaster(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('4');
-  await page.click('#masterTargets .collapse-toggle');
+  await expect(masterSummary(page, 'targets')).toHaveText('4');
+  await openMasterPage(page, 'targets');
   await visible(page, 'targetList');
   await expect(page.locator('#targetList')).toContainText('Präzision');
   await expect(page.locator('#targetList')).toContainText('Ø 120 mm, Ringbreite 5 mm · 11 Ringe');
@@ -409,7 +423,7 @@ test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vo
   await expect(page.locator('#targetList svg')).toHaveCount(4); // Bild je Scheibe
 
   // Neue Scheibe aus Vorlage „Schnellfeuer“, eigener Name
-  await page.click('#btnNewTarget');
+  await newItem(page, 'targets');
   await visible(page, 'targetForm');
   await page.fill('#targetFormName', 'Duell Verein');
   await page.selectOption('#targetFormTemplate', 'tg_duel');
@@ -423,18 +437,18 @@ test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vo
   await expect(page.locator('#targetForm')).toBeHidden();
   await expect(page.locator('#itemExtra svg')).toHaveCount(1); // Bild auf der Detailseite
   await backToList(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('5');
+  await expect(masterSummary(page, 'targets')).toHaveText('5');
   await expect(page.locator('#targetList')).toContainText('Duell Verein');
 
   // Bleibt nach Neuladen erhalten
   await page.reload();
   await openMaster(page);
-  await expect(page.locator('#masterTargets .collapse-summary')).toHaveText('5');
+  await expect(masterSummary(page, 'targets')).toHaveText('5');
 });
 
 test('Stammdaten: Wertungsmodus ohne Scheibe hat einen Höchstwert und kein Trefferbild', async ({ page }) => {
   await openMaster(page);
-  await page.click('#btnNewProfile');
+  await newItem(page, 'profiles');
   await page.fill('#profileFormName', 'Wild bis 5');
   await expect(page.locator('#profileFormRingMax')).toBeHidden();
   await page.selectOption('#profileFormTarget', { label: 'ohne Scheibe' });
@@ -461,7 +475,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
   const titles = (list) => page.locator(`#${list} > button > span.min-w-0 > span:first-child`);
 
   for (const name of ['P10', 'p2', 'Glock 17']) {
-    await page.click('#btnNewWeapon');
+    await newItem(page, 'weapons');
     await page.fill('#weaponFormName', name);
     await page.click('#btnWeaponFormSave');
     await backToList(page);
@@ -469,7 +483,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
   await expect(titles('weaponList')).toHaveText(['Glock 17', 'p2', 'P10']);
 
   for (const name of ['Stand 10', 'Stand 9', 'Alpen']) {
-    await page.click('#btnNewRange');
+    await newItem(page, 'ranges');
     await page.fill('#rangeFormName', name);
     await page.click('#btnRangeFormSave');
     await backToList(page);
@@ -477,7 +491,7 @@ test('Stammdaten: Einträge alphanumerisch sortiert (Vereine, Stände, Wertungen
   await expect(titles('rangeList')).toHaveText(['Alpen', 'Stand 9', 'Stand 10']);
 
   for (const name of ['SV 12', 'sv 3', 'Adler']) {
-    await page.click('#btnNewClub');
+    await newItem(page, 'clubs');
     await page.fill('#clubFormName', name);
     await page.click('#btnClubFormSave');
     await backToList(page);

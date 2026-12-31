@@ -3,7 +3,7 @@
 import { expect, test as base } from '@playwright/test';
 import { buildDeviceLink } from '../src/js/core/deviceLink.js';
 import { connectGithub, useGithubFake } from '../e2e/githubHelpers.js';
-import { openFeature, openSettingsPage } from '../e2e/helpers.js';
+import { openFeature, openSettingsPage, openMasterPage } from '../e2e/helpers.js';
 import { seedDefaultMasterData, startEmpty } from '../e2e/seed.js';
 import { mantisFiles } from '../e2e/mantisCsv.js';
 import { createGithubFake } from '../tests/githubFake.js';
@@ -868,8 +868,8 @@ test('Sync-Passwort ändern: falsches altes Passwort wird abgelehnt, andere Ger�
 async function openProfiles(page) {
   await page.click('#btnHeaderHome');
   await page.click('#homeTileMaster');
-  if (await page.locator('#masterProfilesBody').isHidden()) await page.click('#masterProfiles .collapse-toggle');
-  await expect(page.locator('#masterProfilesBody')).toBeVisible();
+  await openMasterPage(page, 'profiles');
+  await expect(page.locator('#masterProfiles')).toBeVisible();
 }
 
 test('Neues, leeres Gerät (z. B. nach Löschen der Browserdaten): holt alles ohne Rückfrage, geänderter Wertungsmodus bleibt', async ({ page, browser }) => {

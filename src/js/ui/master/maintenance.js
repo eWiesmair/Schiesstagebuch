@@ -17,7 +17,7 @@ import { currentRecordId, openRecord } from '../itemPage.js';
 import { hideModal, showModal } from '../modal.js';
 import { persist } from '../persist.js';
 import { switchView } from '../router.js';
-import { expandMasterSection, renderMasterLists, setError } from './common.js';
+import { renderMasterLists, setError } from './common.js';
 
 const BROOM_ICON = '<path d="M12 3v7M7 10h10l1 4H6zM6 14l-1 7h14l-1-7M9.7 17.5V21M14.3 17.5V21"/>';
 
@@ -274,14 +274,9 @@ export function readMaintenanceForm() {
 function openDueWeapons() {
   const due = weaponsDue();
   if (!due.length) return renderHeaderHints();
-  if (due.length === 1) {
-    if (store.activeView === 'item') switchView('master'); // Zurück führt zur Liste, nicht in das verlassene Formular
-    openRecord('weapon', due[0].id);
-    return;
-  }
-  switchView('master');
-  expandMasterSection('masterWeapons');
-  setTimeout(() => byId('masterWeapons').scrollIntoView({ block: 'start' }), 50);
+  if (store.activeView === 'item') switchView('master'); // Zurück führt zu den Stammdaten, nicht in das verlassene Formular
+  if (due.length === 1) openRecord('weapon', due[0].id);
+  else switchView('master:weapons');
 }
 
 export function bindMaintenanceEvents() {

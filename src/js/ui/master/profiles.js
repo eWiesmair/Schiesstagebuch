@@ -139,7 +139,7 @@ function profileFacts(p) {
 
 export function bindProfileEvents() {
   registerMasterKind({
-    kind: 'profile', storeKey: 'scoringProfiles', label: 'Wertungsmodus', section: 'masterProfiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
+    kind: 'profile', storeKey: 'scoringProfiles', label: 'Wertungsmodus', listView: 'master:profiles', newTitle: 'Neuer Wertungsmodus', formId: 'profileForm',
     name: (p) => p.name, title: (p) => p.name, facts: profileFacts,
     render: renderProfileList, open: openProfileForm, close: closeProfileForm, save: saveProfileForm,
     canRemove: () => store.scoringProfiles.length > 1 // der letzte Wertungsmodus bleibt

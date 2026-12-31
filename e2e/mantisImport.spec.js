@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, startEmpty } from './helpers.js';
+import { APP_URL, expect, goHome, openFeature, saveSession, openSettingsPage, test, visible, startEmpty, newItem } from './helpers.js';
 import { csv, mantisFiles, SESSIONS, SHOTS } from './mantisCsv.js';
 
 async function openFeatures(page) {
@@ -11,7 +11,7 @@ async function openFeatures(page) {
 test('MantisX-CSV-Import: Vorschau mit Waffe, Import, erneuter Import ohne Änderung', async ({ page }) => {
   // Waffe in den Stammdaten (Zuordnung über den Namen)
   await page.click('#homeTileMaster');
-  await page.click('#btnNewWeapon');
+  await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Muster P1');
   await page.click('#btnWeaponFormSave');
   await goHome(page);

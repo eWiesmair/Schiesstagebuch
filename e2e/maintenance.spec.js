@@ -1,5 +1,5 @@
 import { createNewEditorState } from '../src/js/core/model.js';
-import { editItem, expect, goHome, openItem, test, visible } from './helpers.js';
+import { editItem, expect, goHome, openItem, test, visible, openMasterPage } from './helpers.js';
 
 // Wartung der Waffe: Schüsse seit der letzten Reinigung je Kaliber, Hinweis (Waffe, Startseite, Symbol im App-Kopf)
 const dayAgo = (n) => {
@@ -38,7 +38,7 @@ async function seed(page, weapons = WEAPONS) {
 
 async function openWeapons(page) {
   await page.click('#homeTileMaster');
-  if (await page.locator('#weaponList').isHidden()) await page.click('#masterWeapons .collapse-toggle');
+  await openMasterPage(page, 'weapons');
 }
 
 const tile = (page, caliber) => page.locator(`#maintenanceCounters [data-caliber="${caliber}"]`);

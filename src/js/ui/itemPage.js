@@ -25,17 +25,16 @@ const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'reticle', 'target', 'pr
 
 /**
  * Art anmelden. def: {
- *   kind (wie core/masterRemoval.js), label („Waffe“), newTitle („Neue Waffe“), listView ('master' | 'proof'),
+ *   kind (wie core/masterRemoval.js), label („Waffe“), newTitle („Neue Waffe“), listView (Ansicht der Liste, z. B. 'master:weapons' | 'proof'),
  *   header (Titel im App-Kopf), formId, find(id) → Datensatz | null, title(rec), facts(rec) → [[Beschriftung, Wert]]
  *   (leere Werte entfallen; Wert Text oder Element), extra?(rec) → Element | null (Vorschau, Links),
  *   card?(rec, host) zeichnet eine eigene Karte unter den Angaben (Wartung der Waffe),
  *   open(id | null) füllt und zeigt das Formular, close() blendet es aus, remove?(id) Löschen mit Rückfrage,
- *   canRemove?(rec), editAs?(rec) → { label, run } | null (anderer Knopf statt „Bearbeiten“, z. B. „Als Kopie bearbeiten“), save() speichert das Formular (auch per Enter), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
- *   ist er offen; Nutzer E1 A, 2026-12-20)
+ *   canRemove?(rec), editAs?(rec) → { label, run } | null (anderer Knopf statt „Bearbeiten“, z. B. „Als Kopie bearbeiten“), save() speichert das Formular (auch per Enter)
  * }
  */
 export function registerRecordKind(def) {
-  KINDS.set(def.kind, { listView: 'master', header: 'Stammdaten', canRemove: () => true, ...def });
+  KINDS.set(def.kind, { header: 'Stammdaten', canRemove: () => true, ...def });
 }
 
 const currentDef = () => (current ? KINDS.get(current.kind) : null);
@@ -61,7 +60,6 @@ function isRecordDirty() {
 
 // Formulare stehen je Art in views/forms/ im Halter #itemFormHost (views/item.html); open() zeigt das eigene
 function startForm(def, id) {
-  if (def.section) setSectionOpen(def.section, true);
   def.open(id);
   current.editing = true;
   current.snapshot = formState(byId(def.formId));

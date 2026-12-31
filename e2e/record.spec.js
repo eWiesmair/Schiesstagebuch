@@ -1,13 +1,14 @@
-import { backToList, captureHits, editItem, expect, goHome, removeItem, saveSession, test, visible } from './helpers.js';
+import { backToList, captureHits, editItem, expect, goHome, removeItem, saveSession, test, visible, newItem, masterSummary, openMasterPage } from './helpers.js';
 
 test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
-  // Reihenfolge: Munition ganz oben, dann Waffen; Schießstände ganz am Ende, direkt nach Schütze und Vereinen; Optiken, Absehen und Kombinationen (nur mit Ballistik sichtbar) nach den Waffen; Laser-Scheiben (nur mit Laser Academy sichtbar) nach den Scheiben; Scheibenkarten und ihre Kürzel nach den Wertungsmodi
-  const order = await page.locator('#viewMaster section').evaluateAll(list => list.map(s => s.id));
-  expect(order).toEqual(['masterAmmo', 'masterWeapons', 'masterOptics', 'masterReticles', 'masterCombos', 'masterTargets', 'masterLaser', 'masterProfiles', 'masterCards', 'masterCodes', 'masterShooter', 'masterClubs', 'masterRanges']);
+  // Reihenfolge: drei Gruppen, Waffen zuerst; Optiken, Absehen, Kombinationen nur mit Ballistik, Laser-Scheiben nur mit Laser Academy sichtbar
+  const order = await page.locator('#masterHub [data-master-page]').evaluateAll(list => list.map(r => r.dataset.masterPage));
+  expect(order).toEqual(['weapons', 'ammo', 'optics', 'reticles', 'combos', 'targets', 'laser', 'profiles', 'cards', 'codes', 'ranges', 'clubs', 'shooter']);
+  await openMasterPage(page, 'shooter');
   await expect(page.locator('#btnEditShooter')).toHaveText('+ Anlegen');
-  await page.click('#btnEditShooter');
+  await newItem(page, 'shooter');
   await page.click('#btnShooterFormSave');
   await visible(page, 'shooterFormError');
   await page.fill('#shooterFormName', 'Max Mustermann');
@@ -28,7 +29,7 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await backToList(page);
 
   for (const [name, no] of [['SV Musterdorf', '0815'], ['IPSC Club Beispiel', 'A-77']]) {
-    await page.click('#btnNewClub');
+    await newItem(page, 'clubs');
     await page.fill('#clubFormName', name);
     await page.fill('#clubFormMemberNo', no);
     await page.click('#btnClubFormSave');
@@ -51,7 +52,7 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await expect(page.locator('#itemUsage')).toBeHidden(); // Vereine: keine „Verwendet in“-Box
   await backToList(page);
   await expect(page.locator('#clubList')).toContainText('Linz, Österreich');
-  await page.click('#btnNewClub');
+  await newItem(page, 'clubs');
   await page.fill('#clubFormName', 'sv musterdorf');
   await page.click('#btnClubFormSave');
   await expect(page.locator('#clubFormError')).toContainText('bereits vorhanden');
@@ -65,9 +66,9 @@ test('Stammdaten: Schütze und mehrere Vereine anlegen', async ({ page }) => {
   await expect(page.locator('#shooterView')).toContainText('Max Mustermann');
   await expect(page.locator('#clubList')).toContainText('Mitgl.-Nr. 0815');
   await expect(page.locator('#clubList')).toContainText('IPSC Club Beispiel');
-  await expect(page.locator('#masterClubs .collapse-summary')).toHaveText('2');
+  await expect(masterSummary(page, 'clubs')).toHaveText('2');
 
-  await page.click('#masterClubs .collapse-toggle');
+  await openMasterPage(page, 'clubs');
   await removeItem(page, 'clubList', 'IPSC Club Beispiel');
   await page.click('#btnConfirmOk');
   await expect(page.locator('#viewMaster')).toBeVisible();
@@ -220,5 +221,5 @@ test('Nachweis: Behördenkontakte & Kontrollen erfassen, bearbeiten, löschen', 
   // Hinweis-Link öffnet die Schützendaten in den Stammdaten
   await page.click('#proofShooterHint button');
   await visible(page, 'viewMaster');
-  await visible(page, 'masterShooterBody');
+  await visible(page, 'masterShooter');
 });

@@ -1,5 +1,5 @@
 // Hilfe: Anleitung und Schnittstelle an jeder Funktion, Zurück führt dorthin, woher man kam (Nutzer 2026-12-29)
-import { expect, goHome, openFeature, openSettingsPage, test, visible } from './helpers.js';
+import { expect, goHome, openFeature, openSettingsPage, test, visible, openMasterPage } from './helpers.js';
 
 const title = (page) => page.locator('#settingsPageTitle');
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -129,12 +129,12 @@ test('Startseite: Anleitung und zurück', async ({ page }) => {
 
 test('Scheibenkarten in den Stammdaten: Anleitung und Karten-Link, Zurück zu den Stammdaten', async ({ page }) => {
   await page.click('#homeTileMaster');
-  await page.click('#masterCards .collapse-toggle');
+  await openMasterPage(page, 'cards');
   for (const [key, heading] of [['info-cards', 'Anleitung: Scheibenkarten'], ['api-card', 'Karten-Link']]) {
     await page.click(`#masterCards [data-settings-page="${key}"]`);
     await expect(title(page)).toHaveText(heading);
     await page.click('#btnSettingsBack');
     await visible(page, 'viewMaster');
-    await visible(page, 'masterCardsBody');
+    await visible(page, 'masterCards');
   }
 });

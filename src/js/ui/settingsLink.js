@@ -7,8 +7,9 @@ const ORIGINS = ['backup', 'home', 'master', 'appointments']; // nur Ansichten, 
 const cameFrom = new Map(); // Seite → Ansicht, von der aus sie zuletzt geöffnet wurde (Name für switchView)
 
 export function openSettings(page) {
-  const { activeView, settingsPage } = store;
-  const from = activeView === 'backup' && settingsPage ? `backup:${settingsPage}` : activeView;
+  const { activeView } = store;
+  const openPage = { backup: store.settingsPage, master: store.masterPage }[activeView];
+  const from = openPage ? `${activeView}:${openPage}` : activeView;
   if (from !== `backup:${page}`) {
     if (ORIGINS.includes(activeView)) cameFrom.set(page, from); else cameFrom.delete(page);
   }

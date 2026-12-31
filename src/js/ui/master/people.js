@@ -134,13 +134,13 @@ export function bindPeopleEvents() {
   fillCountries('shooterFormCountry');
   fillCountries('clubFormCountry');
   registerRecordKind({
-    kind: 'shooter', label: 'Schütze', section: 'masterShooter', newTitle: 'Schützendaten', formId: 'shooterForm',
+    kind: 'shooter', label: 'Schütze', listView: 'master:shooter', newTitle: 'Schützendaten', formId: 'shooterForm',
     find: () => (hasShooter(store.shooter) ? store.shooter : null),
     title: (sh) => sh.name, facts: shooterFacts,
     open: openShooterForm, close: closeShooterForm, save: saveShooterForm // kein Löschen (nur leeren über die Felder)
   });
   registerMasterKind({
-    kind: 'club', storeKey: 'clubs', label: 'Verein', section: 'masterClubs', newTitle: 'Neuer Verein', formId: 'clubForm',
+    kind: 'club', storeKey: 'clubs', label: 'Verein', listView: 'master:clubs', newTitle: 'Neuer Verein', formId: 'clubForm',
     name: (c) => c.name, title: (c) => c.name, facts: clubFacts,
     render: renderClubList, open: openClubForm, close: closeClubForm, save: saveClubForm
   });
