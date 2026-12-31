@@ -23,7 +23,7 @@ function recordingContext() {
 const distanceLine = (state) => {
   const { c, texts } = recordingContext();
   drawHeader(c, state);
-  return texts.find(t => /^(DISTANZ|ANSCHLAG)/.test(t)) || null;
+  return texts.find(t => /^(DISTANZ|ANSCHLAG|SCHIESSHAND)/.test(t)) || null;
 };
 
 const st = (extra) => createNewEditorState({ date: '2026-12-07', weaponName: 'Glock 17', ...extra });
@@ -52,5 +52,14 @@ describe('Grafik-Kopf: Distanz', () => {
     expect(distanceLine(st({ ...rifle, distance: '' }))).toBe('ANSCHLAG: Liegend');
     expect(distanceLine(st({ ...rifle, sessionType: 'dryfire' }))).toBe('ANSCHLAG: Liegend');
     expect(distanceLine(st({ ...rifle, weaponIcon: 'pistol', distance: '100m' }))).toBe('DISTANZ: 100m');
+  });
+
+  it('IPSC: Schießhand nur bei einer Stage mit Zielen (sonst steht sie in der Tabelle)', () => {
+    const ipsc = (...stages) => distanceLine(st({ scoringMode: 'ipsc', stages }));
+    const stage = { paperTargets: 2, hand: 'strong' };
+    expect(ipsc(stage)).toBe('SCHIESSHAND: Strong Hand');
+    expect(ipsc({ paperTargets: 2 })).toBeNull();
+    expect(ipsc({ shots: 6, hand: 'strong' })).toBeNull();
+    expect(ipsc(stage, stage)).toBeNull();
   });
 });

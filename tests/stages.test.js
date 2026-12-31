@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeImportedSession } from '../src/js/core/backup.js';
+import { buildBackupObject, extractBackupSessions, normalizeImportedSession } from '../src/js/core/backup.js';
+import { describeSessionChanges } from '../src/js/core/backupPlan.js';
 import { MAX_STAGES } from '../src/js/core/constants.js';
 import { cloneSessionToEditor, createNewEditorState, getShotsFired, pickTemplateFields, renormalizeState } from '../src/js/core/model.js';
 import { describeFormat } from '../src/js/core/scoring.js';
 import { getSessionSummary, toStoredSession } from '../src/js/core/session.js';
 import {
-  changeStageTargets, copyStages, countFilledStages, countStages, getPlannedShots, getStages, normalizeStage, stageLabel, stageView, usesStages
+  changeStageTargets, copyStages, countFilledStages, countStages, getPlannedShots, getStages, handLabel, HANDS, normalizeStage, stageLabel, stageView, usesStages
 } from '../src/js/core/stages.js';
 import { computeStageStatistics, computeStatistics } from '../src/js/core/stats.js';
 
@@ -53,6 +54,38 @@ describe('Stage prüfen', () => {
     expect(stats).toMatchObject({ totalShots: 27, scoredShots: 5 });
     expect(getShotsFired(st, stats.totalShots)).toBe(27);
     expect(getSessionSummary(toStoredSession(st, { id: 'a' })).totalShots).toBe(27);
+  });
+});
+
+describe('Schießhand', () => {
+  it('ist freiwillig: ohne oder mit unbekannter Angabe fehlt das Feld ganz (ältere Einträge bleiben im Abgleich unverändert)', () => {
+    ['', undefined, null, 'links'].forEach(hand => expect(normalizeStage({ hand })).not.toHaveProperty('hand'));
+    HANDS.forEach(({ id, label, short }) => {
+      const stage = normalizeStage({ hand: id });
+      expect(stage.hand).toBe(id);
+      expect([handLabel(stage), handLabel(stage, { short: true })]).toEqual([label, short]);
+    });
+    expect(handLabel({})).toBe('');
+  });
+
+  it('übersteht Speichern, Backup und andere Ziele', () => {
+    const stored = toStoredSession(match([{ shots: 6, hand: 'weak' }, { shots: 9 }]), { id: 'a' });
+    const file = JSON.parse(JSON.stringify(buildBackupObject({ sessions: [stored], meta: {} })));
+    [stored, cloneSessionToEditor(stored), normalizeImportedSession(extractBackupSessions(file)[0])].forEach(s => {
+      expect(s.stages.map(stage => stage.hand)).toEqual(['weak', undefined]);
+    });
+    const other = { ...stored, stages: stored.stages.map(stage => ({ ...stage, hand: 'strong' })) };
+    expect(JSON.stringify(describeSessionChanges(stored, other))).toContain('Stages'); // Abgleich-Dialog
+    expect(changeStageTargets(normalizeStage({ hand: 'weak' }), { paperTargets: '3' }).stage.hand).toBe('weak');
+  });
+
+  it('allein ist kein Ergebnis; „Als Vorlage“ übernimmt sie, „Neuer Eintrag“ nicht', () => {
+    const entry = match([{ name: 'Bahn', paperTargets: 2, hand: 'weak' }]);
+    expect(countFilledStages(entry)).toBe(0);
+    expect(pickTemplateFields(entry).stages).toMatchObject([{ name: 'Bahn', paperTargets: 2, hand: 'weak' }]);
+    const [next] = pickTemplateFields(entry, { allStages: false }).stages;
+    expect(next).toMatchObject({ name: '', paperTargets: 2 });
+    expect(next).not.toHaveProperty('hand');
   });
 });
 

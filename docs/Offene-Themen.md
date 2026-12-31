@@ -3,7 +3,7 @@
 Sammelstelle für alles, was nach den beiden Code-Analysen offen ist, mit genug Einzelheiten zum Weiterarbeiten. Der aktuelle
 Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen.
 
-Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
+Stand: 2026-12-29. Ein kleiner Fehler ist bekannt: Im Ergebnisbild überlappen ab 17 IPSC-Stages (drei Spalten, `core/canvas/stageTable.js`) die Werte, z. B. Punkte und Hit Factor.
 
 ## Vorgehen
 
@@ -16,7 +16,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Cloud-Abgleich mit dem echten Firebase-Projekt | automatische Tests laufen nur gegen den Emulator; wichtigster Fall: derselbe Datensatz auf zwei Geräten geändert → Fenster „Cloud abgleichen“. Verschoben, bis der Nutzer ein zweites Gerät einsetzt (2026-12-25) |
 | Ballistik-Abgleich an Messpunkten | noch nie mit echten Treffern geprüft (Treffer bestätigen → Abgleichen) |
 | Anschlag & Auflage | Dropdowns am Handy gut bedienbar, Zeile in der Tagebuch-Liste; Wechsel des Anschlags über „Neuer Eintrag“ am Stand |
-| IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches |
+| IPSC-Stages | Eingabe je Stage am Stand (Größe der Felder, Zurück-Taste führt zur Liste), Ergebnisbild eines ganzen Matches; Schießhand (#316): Auswahl am Handy gut bedienbar |
 | Link von der Uhr | Auf dem iPhone öffnet ein Link immer Safari; eine App auf dem Startbildschirm hat dort ein eigenes Tagebuch. Android: Öffnet er die installierte App? Aus der Uhr heraus erst mit der Uhr-App prüfbar |
 | Sammelscheiben-Link (#302) | mit einem echten KI-Link: Frage „Auf N Schuss erhöhen“, Verteilung auf drei Runden, Ablauf nach „Übernehmen“ |
 | KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |

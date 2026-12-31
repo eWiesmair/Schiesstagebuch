@@ -1,7 +1,7 @@
 // Tabelle der Stages (Editor: antippbar, Eintrag-Ansicht: aufklappbar): Nummer und Name, Schuss, Zeit, Hit Factor.
 import { formatFixed, formatSeconds } from '../core/format.js';
 import { describeTargets } from '../core/scoring.js';
-import { getStages, stageWords } from '../core/stages.js';
+import { getStages, handLabel, stageWords } from '../core/stages.js';
 
 const COLS = 'grid grid-cols-[minmax(0,1fr)_3rem_3.75rem_3.5rem] items-center gap-1';
 
@@ -29,7 +29,7 @@ export function buildStageRow(state, index, stats, tag = 'button') {
   const name = document.createElement('span');
   name.className = 'min-w-0';
   name.appendChild(cell(`${index + 1} · ${stage.name || stageWords(state).one}`, 'block truncate text-sm font-semibold text-white'));
-  const sub = [stats.scored ? `${stats.totalScore} Pkt.` : '', describeTargets(stage)].filter(Boolean).join(' · ');
+  const sub = [handLabel(stage), stats.scored ? `${stats.totalScore} Pkt.` : '', describeTargets(stage)].filter(Boolean).join(' · ');
   if (sub) name.appendChild(cell(sub, 'block truncate text-[11px] text-slate-400'));
   const value = (text, cls = 'text-slate-200') => cell(text, `text-right font-condensed text-base font-bold ${text === '–' ? 'text-slate-600' : cls}`);
   row.append(name, value(stats.shotsKnown ? String(stats.totalShots) : '–'), value(formatSeconds(stats.time)),

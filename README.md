@@ -159,8 +159,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
   - **IPSC-Stages**: Ein Eintrag enthält das ganze Match bzw. Training. Der Reiter „Treffer“ heißt dann **„Stages“** (Bewerb) oder
     **„Durchgänge“** (Training) und zeigt je Zeile Schuss, Zeit und Hit Factor, darüber die Summen; bis zu 30 je Eintrag. „+ Stage“ legt eine
-    leere an, „Letzte wiederholen“ dieselbe Übung mit denselben Zielen. Antippen öffnet eine Stage (↑ ↓ blättert, Zurück führt zur Liste):
+    leere an, „Letzte wiederholen“ dieselbe Übung mit denselben Zielen und derselben Schießhand. Antippen öffnet eine Stage (↑ ↓ blättert, Zurück führt zur Liste):
     Name, **Schuss und Zeit genügen**; Hit Factor von Hand (z. B. aus der Ergebnisliste) geht dem berechneten vor
+  - **Schießhand** je Stage (freiwillig): Beidhändig, Strong Hand, Weak Hand oder Gemischt. Steht in der Liste, im Eintrag und im Ergebnisbild; „Als Vorlage“
+    übernimmt sie, „Neuer Eintrag“ nicht. Kein Vergleich in der Analyse, nicht im Nachweis
   - Je Stage aufklappbar und freiwillig: **Papierziele** (je 1–3 Treffer A/C/D/M), **Stahlziele** (je 1 Treffer: S = fällt, M = Fehler),
     No-Shoots, Verfahrensfehler und Treffer. Aus den Zielen schlägt die App die Schusszahl vor; eine eingetragene Zahl gilt überall
     (Startseite, Analyse, Nachweis). Je Fehler (M), No-Shoot und Verfahrensfehler 10 Punkte Abzug (je Stage nie unter 0),
@@ -608,7 +610,7 @@ src/
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Eintrags
       rounds.js       Treffer-Raster und Ablauf (Runden, Ziele), Zeit, Schusszahl prüfen
-      stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Umwandlung älterer Einträge, Vorlage; Dauer des Eintrags
+      stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Schießhand, Umwandlung älterer Einträge, Vorlage; Dauer des Eintrags
       stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)

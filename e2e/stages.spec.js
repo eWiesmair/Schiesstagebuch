@@ -128,6 +128,49 @@ test('Training: Durchgänge wiederholen, blättern, leeren und entfernen mit „
   await goHome(page); // „Home“ verlässt den Editor auch bei geöffnetem Durchgang
 });
 
+test('Schießhand je Stage: Auswahl, Liste, „Letzte wiederholen“, Ansicht; „Neuer Eintrag“ ohne', async ({ page }) => {
+  await startIpsc(page, 'training');
+  await page.click('#tabBtnHits');
+  await row(page, 0).click();
+  const hand = page.locator('#selectStageHand');
+  await expect(hand.locator('option')).toHaveText(['Keine Angabe', 'Beidhändig', 'Strong Hand', 'Weak Hand', 'Gemischt']);
+  await expect(hand).toHaveValue('');
+  await fillStage(page, { inputStageShots: '6', inputStageTime: '9,2' });
+  await hand.selectOption('weak');
+  await page.click('#btnStageBack');
+  await expect(row(page, 0)).toContainText('Weak Hand');
+  await page.click('#btnStageRepeat');
+  await expect(hand).toHaveValue('weak');
+  await hand.selectOption(''); // wieder ohne Angabe
+  await page.click('#btnStageBack');
+  await expect(row(page, 1)).not.toContainText('Hand');
+
+  // Leeren behält die Schießhand
+  await row(page, 0).click();
+  await page.click('#btnClearAll');
+  await expect(page.locator('#confirmMessage')).toContainText('Schießhand bleiben erhalten');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#inputStageShots')).toHaveValue('');
+  await expect(hand).toHaveValue('weak');
+  await page.click('#toast button');
+  await expect(page.locator('#inputStageShots')).toHaveValue('6');
+  await page.click('#btnStageNext');
+  await page.click('#btnStageRemove'); // leer: ohne Rückfrage
+  await expect(page.locator('#stageRows button')).toHaveCount(1);
+
+  await saveSession(page);
+  await page.click('#btnHeaderNewSession');
+  await expect(page.locator('#toast')).toContainText('Neuer Eintrag');
+  await row(page, 0).click();
+  await expect(hand).toHaveValue('');
+
+  await page.reload(); // aus der Datenbank gelesen
+  await page.click('#homeRecentAll');
+  await page.locator('#logbookList > button').first().click();
+  await visible(page, 'viewEntry');
+  await expect(page.locator('#entryRounds')).toContainText('Weak Hand');
+});
+
 test('Eintrag im alten Format: Werte bleiben als eine Stage, auch nach dem Speichern', async ({ page }) => {
   await page.evaluate(() => new Promise((resolve, reject) => {
     const open = indexedDB.open('SchiessTagebuchDB');

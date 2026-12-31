@@ -5,7 +5,7 @@ import { MAX_STAGES } from '../core/constants.js';
 import { formatCount, formatHitFactor, formatPlain, formatSeconds } from '../core/format.js';
 import { normalizeAwardResult, normalizeIpscTime, normalizeShotCount } from '../core/rounds.js';
 import { describeTargets } from '../core/scoring.js';
-import { getPlannedShots, hasTargets, stageWords, usesStages } from '../core/stages.js';
+import { getPlannedShots, HANDS, handLabel, hasTargets, stageWords, usesStages } from '../core/stages.js';
 import { computeStageStatistics, computeStatistics } from '../core/stats.js';
 import { store } from '../store.js';
 import { getActiveStage } from './activeStage.js';
@@ -92,6 +92,9 @@ export function renderStageDetail(stage) {
   byId('btnStageNext').disabled = store.activeStage === st.stages.length - 1;
   byId('btnStageRemove').textContent = `${stageWords(st).one} entfernen`;
   STAGE_FIELDS.forEach(({ id, key, show }) => setValue(id, show(stage[key])));
+  const hand = byId('selectStageHand');
+  if (!hand.options.length) hand.append(new Option('Keine Angabe', ''), ...HANDS.map(h => new Option(h.label, h.id)));
+  hand.value = handLabel(stage) ? stage.hand : '';
   setValue('inputPaperTargets', String(stage.paperTargets));
   setValue('inputHitsPerPaper', String(stage.hitsPerPaper));
   setValue('inputSteelTargets', String(stage.steelTargets));
