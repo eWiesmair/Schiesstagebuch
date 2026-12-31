@@ -7,6 +7,7 @@ import { cleanText } from './format.js';
 import { appendRemark, extractHashLink, isHashLink, linkRemark, looseKey, normalizeSource, readHashLink, valueChecker } from './kiLink.js';
 import { mradToUnit, parseAngleText, unitMrad } from './optics.js';
 import { findReticleByName } from './ownReticles.js';
+import { RETICLE_LINK_NAME, RETICLE_LINK_VERSION } from './reticleLink.js';
 import { isOwnReticleId, RETICLES } from './reticles.js';
 import { toNumberOrNull } from './util.js';
 
@@ -164,15 +165,19 @@ export function mergeOpticValues(base, values, reticles = []) {
 
 /* --------------------------------------- KI-Auftrag --------------------------------------- */
 
-/** Auftrag für die KI-App (Einstellungen → Funktionen → KI-Optikdaten) */
-export function buildOpticInstructions(appUrl) {
+/**
+ * Auftrag für die KI-App (Einstellungen → Funktionen → KI-Optikdaten): Optik-Link und, mit Maßzeichnung, Absehen-Link
+ * (core/reticleLink.js) in einer Antwort. ownReticles: Namen der eigenen Absehen (dafür genügt der Optik-Link).
+ */
+export function buildOpticInstructions(appUrl, ownReticles = []) {
   return `# Aufgabe
-Du legst Zielfernrohre und andere Optiken für mein Schießtagebuch an. Ich nenne dir ein Modell oder schicke das Datenblatt. Du suchst die Daten des Herstellers und antwortest mit einer kurzen Liste und einem Link, der die Optik in der App anlegt.
+Du legst Zielfernrohre und andere Optiken für mein Schießtagebuch an. Ich nenne dir ein Modell oder schicke das Datenblatt. Du suchst die Daten des Herstellers und antwortest mit einer kurzen Liste und einem Link, der die Optik in der App anlegt. Gibt es eine Maßzeichnung des Absehens, legst du mit einem zweiten Link auch das Absehen an.
 Genauigkeit geht vor Vollständigkeit: Erfinde und schätze nie einen Wert. Mit den Werten wird die Turmverstellung berechnet, ein falscher Wert führt zu falschen Treffern. Was du in keiner verlässlichen Quelle findest, lässt du weg und nennst es unter „Nicht gefunden“.
 
 # Was ich dir schicke
 - Einen Namen, zum Beispiel „Hersteller Modell 3-15x50 SFP“.
 - Oder das Datenblatt, die Anleitung oder ein Foto von Verpackung oder Türmen.
+- Oder die Maßzeichnung eines Absehens. Dann genügt der Absehen-Link.
 Nenne ich mehrere Optiken, antwortest du je Optik mit eigener Liste und eigenem Link.
 Gibt es das Modell in mehreren Ausführungen (Bildebene, Absehen, mrad oder MOA, Baujahr), frag kurz nach und gib noch keinen Link aus.
 
@@ -192,7 +197,19 @@ Keine Foren, keine Testberichte, keine Werte eines ähnlichen Modells.
 - Verstellweg Höhe und Seite: der gesamte Weg in derselben Einheit. ±13 mrad sind 26, 170 cm auf 100 m sind 17 mrad.
 - Schutzkappen: ja, wenn die Türme unter Kappen liegen, sonst nein.
 - Zero-Stop: ja oder nein. Dazu der Weg über Null, nur wenn angegeben.
-- Absehen: Name laut Hersteller. Passt eines davon, genau diese Schreibweise: ${RETICLES.map(r => `${r.name} von ${r.maker}`).join(', ')}. In den Link kommt nur der Name ohne Hersteller.
+- Absehen: Name laut Hersteller. Passt eines davon, genau diese Schreibweise: ${RETICLES.map(r => `${r.name} von ${r.maker}`).join(', ')}. In den Link kommt nur der Name ohne Hersteller.${ownReticles.length ? ` Diese Absehen habe ich schon angelegt, dafür genügt der Name: ${ownReticles.join(', ')}.` : ''}
+
+# Absehen
+Nur wenn das Absehen keines der oben genannten ist und eine Maßzeichnung vorliegt (von mir oder vom Hersteller veröffentlicht). Ohne Maßzeichnung kein Absehen-Link, schreibe dann „Absehen: keine Maßzeichnung gefunden“.
+- Übernimm nur Maße, die in der Zeichnung stehen. Miss nichts aus einem Bild ab und übertrage nichts von einem ähnlichen Absehen.
+- Alle Maße in der Einheit des Absehens, gemessen ab der Mitte.
+- Strichskala Höhe: Abstand der Striche, wie weit nach unten und oben. Zahlen alle: Abstand der beschrifteten Striche.
+- Strichskala Seite: Abstand der Striche und wie weit; Zwischenstriche mit Abstand und ab wo; beginnt die Skala nicht in der Mitte, ab wo.
+- Fallpunkte: Querstriche oder Punkte unter der Mitte, mit der Zahl im Glas. Form: 4=1.63;5=2.76 (Zahl im Glas = Tiefe). Ohne Zahl im Glas nur die Tiefe.
+- Windpunkte: je Reihe die Tiefe und die Punkte je Seite. Form: 1-2:1-2;3-4:1-3 (in Tiefe 1 und 2 je ein Punkt bei 1 und 2). Unregelmäßige Punkte mit /: 1.63:0.65/1.33.
+- Durchmesser der Windpunkte, des Mittelpunkts und des Kreises (außen) mit Strichstärke; Form des Kreises: voll, luecken (vier Lücken) oder hufeisen (unten offen).
+- Balken: ab wo seitlich, unten und oben, Breite; feine Linie bis zu den Balken ja oder nein.
+- Teile ohne Baustein (Entfernungsmesser, großer Ring für 1×) nennst du unter „Nicht übernommen“.
 
 # Antwort
 Kurz und immer in dieser Form (Werte nur als Beispiel):
@@ -211,6 +228,19 @@ Nicht gefunden: –
 
 Danach denselben Link noch einmal als reinen Text in einem Codeblock.
 
+Mit Absehen-Link danach, ebenso kurz:
+
+**Absehen Name des Absehens**
+Einheit: mrad
+Skala: Höhe alle 1 bis 12 unten, Seite alle 1 bis 10
+Windpunkte: Reihen 1–12
+Quelle: example.com
+Nicht übernommen: Entfernungsmesser
+
+[Absehen im Schießtagebuch anlegen](LINK2)
+
+Und auch diesen Link als reinen Text in einem Codeblock.
+
 # Link
 ${appUrl}#${OPTIC_LINK_NAME}?v=${OPTIC_LINK_VERSION}&name=NAME&ebene=EBENE&kalib=KALIBRIERT&vmin=VON&vmax=BIS&einheit=EINHEIT&klick=KLICK&hoehe=HOEHE&seite=SEITE&kappen=KAPPEN&zerostop=ZEROSTOP&ueber=UEBERNULL&absehen=ABSEHEN&quelle=QUELLE
 - Großbuchstaben durch die Werte ersetzen. Fehlt ein Wert, den Teil samt „&“ weglassen.
@@ -220,6 +250,12 @@ ${appUrl}#${OPTIC_LINK_NAME}?v=${OPTIC_LINK_VERSION}&name=NAME&ebene=EBENE&kalib
 - Mit klick, hoehe, seite oder ueber muss auch einheit im Link stehen.
 - quelle: nur die Adresse der Website, zum Beispiel example.com.
 
+# Absehen-Link
+${appUrl}#${RETICLE_LINK_NAME}?v=${RETICLE_LINK_VERSION}&name=NAME&hersteller=HERSTELLER&einheit=EINHEIT&strich=STRICH&unten=UNTEN&oben=OBEN&zahlen=ZAHLEN&seite=SEITE&seitebis=SEITEBIS&seiteab=SEITEAB&fein=FEIN&feinab=FEINAB&fall=FALLPUNKTE&wind=WINDPUNKTE&wpunkt=WPUNKT&wpunkt2=WPUNKTGERADE&punkt=PUNKT&frei=FREI&kreis=KREIS&kreisstrich=KREISSTRICH&kreisform=KREISFORM&balkenseite=BALKENSEITE&balkenunten=BALKENUNTEN&balkenoben=BALKENOBEN&balkenbreite=BALKENBREITE&linie=LINIE&quelle=QUELLE
+- name: genau der Name, der im Optik-Link unter absehen steht. So verbindet die App beide.
+- Regeln wie beim Optik-Link: fehlende Werte samt „&“ weglassen, Punkt als Dezimalzeichen, Texte URL-kodieren. einheit ist Pflicht, sobald ein Maß im Link steht.
+- wpunkt2: Durchmesser der Windpunkte bei 2, 4, 6 …, nur wenn sie größer sind. frei: Mitte frei bis. linie: ja oder nein.
+
 # Kontrolle
-Prüfe vor dem Senden: Jeder Wert im Link steht auch in der Liste, kein Wert ist geschätzt, alle Winkel haben dieselbe Einheit, der Link hat keine Leerzeichen.`;
+Prüfe vor dem Senden: Jeder Wert im Link steht auch in der Liste, kein Wert ist geschätzt, alle Winkel haben dieselbe Einheit, kein Link hat Leerzeichen, und der Name des Absehens ist in beiden Links gleich.`;
 }

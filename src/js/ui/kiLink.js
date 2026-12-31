@@ -1,7 +1,9 @@
 // Gemeinsames der KI-Links, die ein Stammdaten-Formular vorausfüllen (ui/ammoLink.js, ui/opticLink.js): Hinweis über dem
 // Formular, goldener Rand für die Werte der KI und das Feld „Antwort einfügen“.
-import { showToast } from './dialogs.js';
+import { store } from '../store.js';
+import { openConfirm, showToast } from './dialogs.js';
 import { byId } from './dom.js';
+import { enableFeature } from './storage.js';
 
 /** Hinweis über dem Formular aus dem gelesenen Link ({ source, dropped }), mit Quelle und den weggelassenen Werten */
 export function kiNote({ source, dropped }) {
@@ -24,7 +26,7 @@ export function markKiFields(formId, noteId, fieldIds = [], note = '') {
   byId(noteId).classList.toggle('hidden', !note);
 }
 
-/** „Antwort einfügen“: Link aus dem eingefügten Text holen (extract) und öffnen (open); label: „Munitions-Link“ */
+/** „Antwort einfügen“: Link aus dem eingefügten Text holen (extract, leer = keiner) und öffnen (open); label: „Munitions-Link“ */
 export function bindPastedLink({ input: inputId, button, label, extract, open }) {
   const input = byId(inputId);
   const run = () => {
@@ -35,4 +37,11 @@ export function bindPastedLink({ input: inputId, button, label, extract, open })
   };
   byId(button).addEventListener('click', run);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+}
+
+// Optiken und Absehen gibt es nur mit der Funktion Ballistik: ausgeschaltet erst fragen, sonst wäre der Datensatz nach dem Speichern nicht zu sehen
+export function withBallistics(next) {
+  if (store.ballisticsEnabled) return next();
+  openConfirm('Ballistik einschalten?', 'Optiken und Absehen gehören zur Funktion Ballistik, die ausgeschaltet ist. Zum Anlegen wird sie eingeschaltet.',
+    async () => { await enableFeature('ballisticsEnabled'); next(); }, { okLabel: 'Einschalten', danger: false });
 }

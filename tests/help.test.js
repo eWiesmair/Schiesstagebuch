@@ -17,6 +17,7 @@ import { defaultTargets } from '../src/js/core/targets.js';
 import { parseWatchLink } from '../src/js/core/watchLink.js';
 import { parseAmmoLink } from '../src/js/core/ammoLink.js';
 import { parseOpticLink } from '../src/js/core/opticLink.js';
+import { parseReticleLink } from '../src/js/core/reticleLink.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const help = fs.readFileSync(path.join(root, 'src/views/help.html'), 'utf8');
@@ -46,6 +47,8 @@ describe('Schnittstellen', () => {
       values: { caliber: '9×19', velocityUnit: 'm/s', ballistics: { dragModel: 'g1', bc: 0.145, testBarrelMm: 150 } } });
     expect(parseOpticLink(example('apiOptic'))).toMatchObject({ ok: true, dropped: [], source: 'example.com',
       values: { name: 'Hersteller Modell 3-15x50', focalPlane: 'sfp', calibrationMag: 10, unit: 'mrad', clickValue: 0.1, reticleName: 'Mildot' } });
+    expect(parseReticleLink(example('apiReticle'))).toMatchObject({ ok: true, dropped: [], source: 'example.com',
+      values: { name: 'Muster MR-2', unit: 'mrad', ringShape: 'cross', postLine: true, drops: { length: 2 }, windRows: { length: 4 } } });
     // Kürzel der Demo-Daten: ohne angelegte Karte lesbar
     const demo = JSON.parse(fs.readFileSync(path.join(root, 'public/vorlagen/demo.json'), 'utf8'));
     const refs = { ranges: demo.customRanges, weapons: demo.customWeapons, ammo: demo.customAmmo, profiles: sanitizeScoringProfileList(demo.scoringProfiles), targets: defaultTargets() };
@@ -59,7 +62,7 @@ describe('Schnittstellen', () => {
     expect(terms(section('apiWatch')).sort()).toEqual(read('watchLink.js'));
     expect(terms(section('apiCard')).sort()).toEqual(read('cards.js'));
     // Links für Stammdaten: die Version liest die gemeinsame Datei kiLink.js
-    ['apiAmmo:ammoLink.js', 'apiOptic:opticLink.js'].map(t => t.split(':')).forEach(([id, file]) =>
+    ['apiAmmo:ammoLink.js', 'apiOptic:opticLink.js', 'apiReticle:reticleLink.js'].map(t => t.split(':')).forEach(([id, file]) =>
       expect(terms(section(id)).sort()).toEqual([...new Set([...read(file), ...read('kiLink.js')])].sort()));
   });
 
