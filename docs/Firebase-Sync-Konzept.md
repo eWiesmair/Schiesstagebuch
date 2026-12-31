@@ -111,7 +111,7 @@ users/{uid}/records/{kind:id}     {
   updatedAt,                       // Timestamp: Änderungszeit aus dem Journal – entscheidet Konflikte
   deletedAt,                       // Timestamp oder null (Grabstein)
   serverTime,                      // serverTimestamp(): Lesezeiger „was ist seit dem letzten Abgleich neu?“ (8.2)
-  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 19)
+  schemaVersion,                   // Datenformat der schreibenden App (SESSION_SCHEMA_VERSION, derzeit 20)
   deviceId,                        // Geräte-ID aus dem Journal
   enc                              // Base64: IV + Chiffrat ('' bei Grabstein)
 }
@@ -128,6 +128,7 @@ Gelöschte Datensätze bleiben als Grabstein (`deletedAt`, `enc: ''`) dauerhaft 
 | `weapon` | Meta `customWeapons` (mit Funktion „Ballistik“ zusätzlich `barrels`: Laufdaten je Kaliber; mit Wartung `maintenance`, `shotsBefore`, `cleanAfterShots`, `cleanAfterMonths`, ab Schema 8) | Waffen |
 | `ammo` | Meta `customAmmo` (mit Funktion „Ballistik“ zusätzlich `ballistics`: BC, Modell, Geschoss, Testlauf, Temperatur-Einfluss) | Munition |
 | `optic` | Meta `customOptics` (Optiken der Funktion „Ballistik“; ältere App-Versionen melden die Art als unbekannt) | Optiken |
+| `reticle` | Meta `customReticles` (eigene Absehen der Funktion „Ballistik“, seit Datenformat 20; ältere App-Versionen melden die Art als unbekannt und übernehmen Optiken mit Verweis darauf erst nach dem Aktualisieren) | Absehen |
 | `combo` | Meta `customCombos` (Kombinationen der Funktion „Ballistik“: Waffe + Kaliber + Optik + Munition über deren IDs, Visierhöhe, Fleck, Fleck-Wetter, gemessene V0, Messpunkte `dope` und Abgleich `truing` ab Schema 7; ältere App-Versionen melden die Art als unbekannt) | Kombinationen |
 | `range` | Meta `customRanges` | Schießstände |
 | `target` | Meta `targets` (ab Schema 10 nur Maße; ältere Datensätze werden nach dem Einspielen umgewandelt, `core/scoringSplit.js`) | Scheiben |

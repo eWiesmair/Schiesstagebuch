@@ -13,18 +13,23 @@ export const MAX_TABLE_ROWS = 60;
 
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 
+// Absehen mit Maßen: eigenes aus den Stammdaten (optic.reticle, core/ownReticles.js withReticle) oder eingebautes; sonst null
+export const knownReticle = (optic) => (optic ? optic.reticle || findReticle(optic.reticleId) : null);
+
 /**
- * Absehen einer Optik: Katalog-Absehen oder eigenes (nur Name). holdMarks: true/false aus dem Katalog,
- * null = unbekannt (eigenes oder kein Absehen) – dann darf der Haltepunkt trotzdem als Zahl gezeigt werden.
+ * Absehen einer Optik: eingebautes, eigenes oder nur der Name. holdMarks: true/false aus den Maßen,
+ * null = unbekannt (nur Name, ohne Maße oder kein Absehen) – dann darf der Haltepunkt trotzdem als Zahl gezeigt werden.
  */
 export function opticReticle(optic) {
-  const r = optic ? findReticle(optic.reticleId) : null;
+  const r = knownReticle(optic);
   return {
     name: r ? r.name : (optic && optic.reticleName) || '',
     unit: r ? r.unit : (optic && optic.unit) || 'mrad',
     focalPlane: (optic && optic.focalPlane) || 'sfp',
     calibrationMag: (optic && finite(optic.calibrationMag) ? optic.calibrationMag : null) || (r && r.calibrationMag) || null,
-    holdMarks: r ? r.holdMarks === true : null,
+    holdMarks: r ? (r.holdMarks === null ? null : r.holdMarks === true) : null,
+    // eigenes Absehen, das noch nicht mit der Herstellerzeichnung verglichen ist
+    unverified: Boolean(r && r.own && !r.own.verified),
     // nur halten (z. B. Prisma mit VEP-CDR): keine Klicks im Gebrauch
     holdOnly: Boolean(r && r.holdOnly === true),
     // ohne Haltemarken, aber frei halten (4A-I): Turm oder Absehen, Haltewert in echten Winkeln
@@ -147,7 +152,7 @@ function reticlePart(mrad, optic, factor, range, withBdc) {
     unit: ret.unit,
     value: reading,
     cm: (Math.abs(mrad) * range) / 10,
-    bdc: withBdc && ret.unit === 'mrad' ? nearestBdc(ret.bdc, reading) : null
+    bdc: withBdc ? nearestBdc(ret.bdc, reading) : null
   };
 }
 
@@ -199,16 +204,18 @@ const unitToMrad = (v, unit) => (unit === 'moa' ? v / MOA_PER_MRAD : v);
 
 /**
  * Striche des Absehens für die Höhe (Ablesung im Glas, Absehen-Einheit, aufsteigend): below = unter der Mitte (Treffer
- * tief, Turm hoch), above = über der Mitte. Teilung (VPA-2: alle 0,5) bzw. Fallpunkte (VCO-1); null = Striche
- * unbekannt (eigenes Absehen) – dann wird nicht auf einen Strich gerundet.
+ * tief, Turm hoch), above = über der Mitte. Teilung (VPA-2: alle 0,5) und Fallpunkte (VCO-1); null = Striche
+ * unbekannt (Absehen nur mit Namen) – dann wird nicht auf einen Strich gerundet.
  */
 export function elevationMarks(optic) {
-  const r = optic ? findReticle(optic.reticleId) : null;
+  const r = knownReticle(optic);
   if (!r || r.holdOnly || r.freeHold || r.holdMarks !== true) return null;
   const steps = (to, step) => Array.from({ length: Math.floor(to / step + 1e-9) }, (_, i) => r4((i + 1) * step));
-  if (r.scale && r.scale.step > 0) return { below: steps(r.scale.down, r.scale.step), above: steps(r.scale.up, r.scale.step) };
-  if (Array.isArray(r.bdc) && r.bdc.length) return { below: r.bdc.map(b => b.mrad).sort((a, b) => a - b), above: [] };
-  return null;
+  const scale = r.scale && r.scale.step > 0 ? r.scale : null;
+  const drops = Array.isArray(r.bdc) ? r.bdc.map(b => b.mrad) : [];
+  if (!scale && !drops.length) return null;
+  const below = [...new Set([...(scale ? steps(scale.down, scale.step) : []), ...drops])].sort((a, b) => a - b);
+  return { below, above: scale ? steps(scale.up, scale.step) : [] };
 }
 
 /**

@@ -21,7 +21,7 @@ const KINDS = new Map();
 // unsaved (Formular ist von außen vorausgefüllt, z. B. Munitions-Link: gilt bis zum Speichern als geändert) }
 let current = null;
 // Arten mit „Verwendet in“ (Regeln: core/masterRemoval.js) – Kombination, Verein, Behördenkontakt haben keine
-const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'range']);
+const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'reticle', 'target', 'profile', 'range']);
 
 /**
  * Art anmelden. def: {
@@ -30,7 +30,7 @@ const USAGE_KINDS = new Set(['weapon', 'ammo', 'optic', 'target', 'profile', 'ra
  *   (leere Werte entfallen; Wert Text oder Element), extra?(rec) → Element | null (Vorschau, Links),
  *   card?(rec, host) zeichnet eine eigene Karte unter den Angaben (Wartung der Waffe),
  *   open(id | null) füllt und zeigt das Formular, close() blendet es aus, remove?(id) Löschen mit Rückfrage,
- *   canRemove?(rec), save() speichert das Formular (auch per Enter), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
+ *   canRemove?(rec), editAs?(rec) → { label, run } | null (anderer Knopf statt „Bearbeiten“, z. B. „Als Kopie bearbeiten“), save() speichert das Formular (auch per Enter), section? (Abschnitt der Liste, der beim Bearbeiten im Hintergrund aufklappt – beim Zurückkommen
  *   ist er offen; Nutzer E1 A, 2026-12-20)
  * }
  */
@@ -95,10 +95,15 @@ export function openRecordEditor(kind, id, { unsaved = false } = {}) {
 }
 
 function editRecord() {
-  if (!currentDef()) return;
+  const def = currentDef();
+  if (!def) return;
+  const other = editAs(def, def.find(current.id));
+  if (other) { other.run(); return; }
   current.editing = false;
   switchView('item:edit');
 }
+
+const editAs = (def, rec) => (def.editAs && rec ? def.editAs(rec) : null);
 
 // Eine Seite zurück (Formular → Details, Details → Liste bzw. woher man kam)
 function goBack(def) {
@@ -197,7 +202,7 @@ function renderUsage(kind, id) {
   const body = byId('itemUsageBody');
   body.innerHTML = '';
   const parts = [];
-  plan.blockers.forEach(b => {
+  [...plan.blockers, ...(plan.uses || [])].forEach(b => {
     parts.push(`${b.names.length} ${b.label}`);
     const block = document.createElement('div');
     const head = document.createElement('div');
@@ -240,6 +245,7 @@ function renderDetail(def, rec) {
   card.classList.toggle('hidden', !card.childElementCount);
   renderUsage(def.kind, current.id);
   byId('btnItemDelete').classList.toggle('hidden', !def.remove || !def.canRemove(rec));
+  byId('btnItemEdit').textContent = (editAs(def, rec) || { label: 'Bearbeiten' }).label;
   byId('btnItemEdit').classList.toggle('col-span-2', !def.remove || !def.canRemove(rec));
 }
 

@@ -5,8 +5,10 @@ import {
 import { toNumberOrNull } from '../../core/util.js';
 import { drawableReticle, reticlePreviewSvg } from '../../core/ballistics/reticleDraw.js';
 import { findReticle, RETICLES } from '../../core/reticles.js';
+import { opticReticleLabel, ownReticleOf } from '../../core/ownReticles.js';
 import { store } from '../../store.js';
 import { byId, fillSelect, setFieldOff } from '../dom.js';
+import { resolvedOptic } from '../comboStore.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord, openRecordEditor } from '../itemPage.js';
@@ -44,7 +46,8 @@ function writeOpticForm(o) {
   byId('opticFormCaps').checked = v.turretCaps === true;
   byId('opticFormZeroStop').checked = v.zeroStop === true;
   byId('opticFormAboveZero').value = formatPlain(v.travelAboveZero);
-  byId('opticFormReticle').value = v.reticleId || '';
+  const known = findReticle(v.reticleId) || ownReticleOf(v, store.customReticles);
+  byId('opticFormReticle').value = known ? known.id : '';
   byId('opticFormReticleName').value = v.reticleName || '';
   byId('opticFormRemark').value = v.remark || '';
   updateOpticFormVisibility();
@@ -54,13 +57,14 @@ function writeOpticForm(o) {
 // Absehen-Name nur ohne Katalog; Winkelfelder zeigen die gewählte Einheit
 function updateOpticFormVisibility() {
   const sfp = byId('opticFormPlane').value === 'sfp';
-  const reticle = findReticle(byId('opticFormReticle').value);
+  const reticleId = byId('opticFormReticle').value;
+  const reticle = findReticle(reticleId);
+  const own = store.customReticles.find(r => r.id === reticleId) || null;
   setFieldOff(byId('opticFormCalMagWrap'), !sfp);
   setFieldOff(byId('opticFormAboveZeroWrap'), !byId('opticFormZeroStop').checked);
-  setFieldOff(byId('opticFormReticleNameWrap'), Boolean(reticle));
+  setFieldOff(byId('opticFormReticleNameWrap'), Boolean(reticle || own));
   document.querySelectorAll('.optic-unit-suffix').forEach(el => { el.textContent = unitShort(byId('opticFormUnit').value); });
-  // Vorschau nur für gezeichnete Katalog-Absehen (eigene Absehen: im Rechner als Hilfsraster)
-  const drawable = reticle ? drawableReticle({ reticleId: reticle.id }) : null;
+  const drawable = previewDrawable({ reticleId });
   const preview = byId('opticFormReticlePreview');
   preview.classList.toggle('hidden', !drawable);
   preview.innerHTML = drawable ? reticlePreviewSvg(drawable, 'opticRetPrev') : '';
@@ -70,10 +74,18 @@ function updateOpticFormVisibility() {
     hints.push(`Absehen ${reticle.name}: ${reticle.focalPlane.toUpperCase()}, ${reticle.note}.`);
     if (reticle.focalPlane !== byId('opticFormPlane').value) hints.push(`Achtung: Das Absehen sitzt laut Katalog in der ${reticle.focalPlane === 'ffp' ? '1.' : '2.'} Bildebene.`);
   }
-  if (sfp && reticle && reticle.holdMarks && !byId('opticFormCalMag').value.trim()) {
+  if (own) hints.push(`Absehen ${own.name}: aus deinen Stammdaten${own.verified ? '' : ', noch nicht mit der Herstellerzeichnung verglichen'}.`);
+  if (sfp && ((reticle && reticle.holdMarks) || own) && !byId('opticFormCalMag').value.trim()) {
     hints.push('Bitte gib für Haltepunkte im SFP-Absehen die Kalibrier-Vergrößerung an.');
   }
   byId('opticFormHint').textContent = hints.join(' ');
+}
+
+// Vorschau für eingebaute und eigene Absehen mit Maßen (nur ein Name: im Rechner als Hilfsraster)
+function previewDrawable(optic) {
+  if (!optic.reticleId) return null;
+  const drawable = drawableReticle(resolvedOptic(optic));
+  return drawable && drawable.kind !== 'grid' ? drawable : null;
 }
 
 // Formular lesen: { rec } oder { error }
@@ -88,7 +100,8 @@ function readOpticForm(id) {
     zeroStop: byId('opticFormZeroStop').checked,
     turretCaps: byId('opticFormCaps').checked,
     reticleId: byId('opticFormReticle').value,
-    reticleName: byId('opticFormReticleName').value,
+    // eigenes Absehen: Der Name steht auch bei der Optik (bleibt, wenn das Absehen gelöscht wird)
+    reticleName: store.customReticles.find(r => r.id === byId('opticFormReticle').value)?.name || byId('opticFormReticleName').value,
     remark: byId('opticFormRemark').value
   };
   if (!raw.name.trim()) return { error: 'Bitte gib einen Namen an.' };
@@ -149,7 +162,7 @@ function openOpticForm(id = null) {
   prefill = null;
   const o = fromLink ? fromLink.rec : saved;
   fillSelect(byId('opticFormCatalog'), OPTIC_CATALOG.map(c => [c.catalogId, c.name]), { keepFirst: true });
-  fillSelect(byId('opticFormReticle'), RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]), { keepFirst: true });
+  fillSelect(byId('opticFormReticle'), [...store.customReticles, ...RETICLES].map(r => [r.id, opticReticleLabel({ reticleId: r.id }, store.customReticles)]), { keepFirst: true });
   byId('opticFormCatalog').value = o ? o.catalogId : '';
   writeOpticForm(o);
   markOpticKi(fromLink);
@@ -183,7 +196,6 @@ async function saveOpticForm() {
 function opticFacts(o) {
   const unit = unitShort(o.unit);
   const angle = (v) => (v === null || v === undefined ? '' : `${formatPlain(v)} ${unit}`);
-  const reticle = findReticle(o.reticleId);
   const mag = o.magMin !== null && o.magMax !== null
     ? (o.magMin === o.magMax ? `${formatPlain(o.magMin)}×` : `${formatPlain(o.magMin)}–${formatPlain(o.magMax)}×`) : '';
   return [
@@ -194,14 +206,14 @@ function opticFacts(o) {
     ['Verstellweg Höhe', angle(o.travelElevation)], ['Verstellweg Seite', angle(o.travelWindage)],
     ['Türme', o.turretCaps ? 'mit Schutzkappen' : ''],
     ['Zero-Stop', o.zeroStop ? (o.travelAboveZero !== null ? `ja, ${angle(o.travelAboveZero)} über Null` : 'ja') : ''],
-    ['Absehen', reticle ? `${reticle.name} (${reticle.maker})` : o.reticleName],
+    ['Absehen', opticReticleLabel(o, store.customReticles)],
     ['Bemerkung', o.remark]
   ];
 }
 
-// Vorschau des Absehens (wie im Formular), nur für gezeichnete Katalog-Absehen
+// Vorschau des Absehens (wie im Formular)
 function opticPreview(o) {
-  const drawable = o.reticleId ? drawableReticle({ reticleId: o.reticleId }) : null;
+  const drawable = previewDrawable(o);
   if (!drawable) return null;
   const box = document.createElement('div');
   box.className = 'w-32 h-32 mx-auto rounded-full';

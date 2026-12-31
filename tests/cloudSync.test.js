@@ -6,6 +6,7 @@ import {
   planPendingUpload, planRemoteApply, sanitizeRemoteRecord, summarizeLocalJournal, SYNC_SCHEMA_VERSION, waitingKeys, withUploaded
 } from '../src/js/core/cloudSync.js';
 import { collectSyncRecords, createJournal, hashRecord, listPendingChanges, markSynced, reconcileJournal } from '../src/js/core/journal.js';
+import { sanitizeReticleList } from '../src/js/core/ownReticles.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
 const T1 = '2026-12-02T10:00:00.000Z';
@@ -179,6 +180,14 @@ describe('planRemoteApply', () => {
     expect(plan.meta.customWeapons).toEqual([w1]);
     expect(plan.meta.ballisticsEnabled).toBe(true);
     expect(plan.journal.entries['optic:opt_1'].h).toBe(hashRecord(optic));
+  });
+
+  it('Ballistik: eigenes Absehen kommt samt Bausteinen an (Art reticle, Meta customReticles)', () => {
+    const [reticle] = sanitizeReticleList([{ id: 'ret_1', name: 'Muster MR-2', unit: 'mrad', step: 1, down: 10, drops: [{ label: '4', value: 1.6 }], windRows: [{ drop: 2, dots: [1, 2] }], verified: true }]);
+    const plan = planRemoteApply(baseState(), [{ kind: 'reticle', id: 'ret_1', updatedAt: T1, deletedAt: null, record: reticle }], NOW);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.meta.customReticles).toEqual([reticle]);
+    expect(plan.journal.entries['reticle:ret_1'].h).toBe(hashRecord(reticle));
   });
 
   it('Wartung der Waffe kommt vollständig an (Art weapon)', () => {

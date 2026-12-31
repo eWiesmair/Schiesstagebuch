@@ -1158,7 +1158,7 @@ function readMeta(page, key) {
   }), key);
 }
 
-test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen vollständig auf dem zweiten Gerät an', async ({ page, browser }) => {
+test('Kombination mit Messpunkten und Abgleich, Absehen, Kürzel und Scheibenkarte kommen vollständig auf dem zweiten Gerät an', async ({ page, browser }) => {
   const email = `messpunkte-${Date.now()}@example.com`;
   await createUser(email);
   const combo = {
@@ -1178,6 +1178,10 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   // Gerät A: Datensätze anlegen (direkt in der Datenbank), Cloud einrichten → hochladen
   await openApp(page);
   await writeMeta(page, 'customCombos', [combo]);
+  // Eigenes Absehen und die Optik, die darauf verweist (Datenformat 20)
+  const reticle = { id: 'ret_1', name: 'Muster MR-2', unit: 'mrad', step: 1, down: 10, windRows: [{ drop: 2, dots: [1, 2] }], drops: [{ label: '4', value: 1.6 }], verified: true };
+  await writeMeta(page, 'customReticles', [reticle]);
+  await writeMeta(page, 'customOptics', [{ id: 'opt_r', name: 'Testoptik MR', focalPlane: 'ffp', unit: 'mrad', clickValue: 0.1, reticleId: 'ret_1', reticleName: 'Muster MR-2' }]);
   await writeMeta(page, 'shortCodes', shortCodes);
   const calendarSource = { url: 'https://kalender.invalid/calendar.ics' };
   await writeMeta(page, 'appointmentsEnabled', true);
@@ -1197,6 +1201,8 @@ test('Kombination mit Messpunkten und Abgleich, Kürzel und Scheibenkarte kommen
   expect(combos).toHaveLength(1);
   expect(combos[0].dope).toEqual(combo.dope);
   expect(combos[0].truing).toEqual(combo.truing);
+  expect((await readMeta(page2, 'customReticles'))[0]).toMatchObject(reticle);
+  expect((await readMeta(page2, 'customOptics')).find(o => o.id === 'opt_r')).toMatchObject({ reticleId: 'ret_1', reticleName: 'Muster MR-2' });
   expect(await readMeta(page2, 'shortCodes')).toEqual(shortCodes);
   expect(await readMeta(page2, 'appointmentsEnabled')).toBe(true);
   expect(await readMeta(page2, 'calendarSource')).toEqual(calendarSource);

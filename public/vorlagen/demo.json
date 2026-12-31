@@ -18,6 +18,9 @@
 "customOptics": [
 {"id":"demo_o_1","name":"Demo-Zielfernrohr 3-15x50","catalogId":"vo-paragon-3-15x50","focalPlane":"sfp","calibrationMag":10,"magMin":3,"magMax":15,"unit":"mrad","clickValue":0.1,"travelElevation":26,"travelWindage":26,"zeroStop":false,"travelAboveZero":null,"turretCaps":false,"reticleId":"vpa2","reticleName":"","remark":""}
 ],
+"customReticles": [
+{"id":"ret_demo_1","name":"Demo-Absehen D-1","maker":"Demo","unit":"mrad","step":0.5,"down":8,"up":4,"sideStep":1,"sideFrom":null,"side":6,"sideFine":0.5,"sideFineFrom":null,"labelStep":2,"windDot":0.12,"windDotEven":null,"dot":0.12,"gap":0.3,"ring":null,"ringWidth":null,"postSide":7,"postDown":9,"postUp":5,"postWidth":0.4,"drops":[],"windRows":[{"drop":2,"dots":[1,2]},{"drop":4,"dots":[1,2,3]},{"drop":6,"dots":[1,2,3,4]}],"ringShape":"full","postLine":false,"source":"","remark":"Beispiel, kein echtes Absehen","verified":true}
+],
 "customCombos": [
 {"id":"demo_k_1","weaponId":"demo_w_308","caliber":".308 Win","opticId":"demo_o_1","ammoId":"demo_a_168","sightHeightMm":50,"zeroDistanceM":100,"zeroTempC":15,"zeroPressureHpa":980,"dope":[{"id":"demo_dp_1","date":"@-21","distanceM":200,"upMrad":0.7,"clicks":7,"offsetCm":0,"tempC":12,"pressureHpa":985,"humidity":60,"use":true},{"id":"demo_dp_2","date":"@-21","distanceM":300,"upMrad":1.7,"clicks":17,"offsetCm":0,"tempC":12,"pressureHpa":985,"humidity":60,"use":true}]}
 ],

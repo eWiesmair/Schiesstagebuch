@@ -10,6 +10,7 @@ import { sanitizeAmmoRecord } from '../src/js/core/ammo.js';
 import { getLaserTarget, laserTargetSize } from '../src/js/core/laser.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { findCatalogOptic, sanitizeOptic } from '../src/js/core/optics.js';
+import { parseWindRows, sanitizeReticle } from '../src/js/core/ownReticles.js';
 import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
@@ -53,6 +54,12 @@ const ammo = [
   }
 ].map(sanitizeAmmoRecord);
 const optics = [sanitizeOptic({ ...findCatalogOptic('vo-paragon-3-15x50'), id: 'demo_o_1', name: 'Demo-Zielfernrohr 3-15x50' })];
+// Eigenes Absehen aus Bausteinen (erfunden), zum Ansehen unter Stammdaten → Absehen
+const reticles = [sanitizeReticle({
+  id: 'ret_demo_1', name: 'Demo-Absehen D-1', maker: 'Demo', unit: 'mrad', step: 0.5, down: 8, up: 4, labelStep: 2, sideStep: 1, side: 6, sideFine: 0.5,
+  windRows: parseWindRows('2: 1–2; 4: 1–3; 6: 1–4').rows, windDot: 0.12, dot: 0.12, gap: 0.3, postSide: 7, postDown: 9, postUp: 5, postWidth: 0.4,
+  remark: 'Beispiel, kein echtes Absehen', verified: true
+})];
 const ranges = [
   {
     id: 'demo_r_1', name: 'Demo-Schießstand', city: 'Musterdorf', country: 'Österreich', distances: ['10m', '25m', '50m', '100m', 'IPSC'],
@@ -233,7 +240,8 @@ const demo = {
   app: 'SchiessTagebuch', kind: 'demo', schemaVersion: 2,
   settings: { mantisEnabled: true, laserEnabled: true, ballisticsEnabled: true, appointmentsEnabled: true, shortCodes },
   shooterProfile: { name: 'Demo-Schütze', city: 'Musterdorf', country: 'Österreich' },
-  customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customCombos: [buildCombo()], customRanges: ranges,
+  customWeapons: weapons.map(w => ({ ...w, ...WEAR[w.id] })), customAmmo: ammo, customOptics: optics, customReticles: reticles,
+  customCombos: [buildCombo()], customRanges: ranges,
   clubs: [{ id: 'demo_c_1', name: 'Demo-Schützenverein', memberNo: '0815', city: 'Musterdorf', country: 'Österreich' }],
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'

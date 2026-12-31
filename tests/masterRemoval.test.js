@@ -16,7 +16,7 @@ const data = {
 
 describe('Stammdaten löschen', () => {
   it('kennt alle Arten', () => {
-    expect(MASTER_REMOVAL_KINDS).toEqual(['weapon', 'ammo', 'optic', 'range', 'profile', 'target', 'card', 'combo', 'club', 'authority']);
+    expect(MASTER_REMOVAL_KINDS).toEqual(['weapon', 'ammo', 'optic', 'reticle', 'range', 'profile', 'target', 'card', 'combo', 'club', 'authority']);
   });
 
   it('sperrt, wenn eine Kombination bzw. ein Ring-Wertungsmodus davon abhängt', () => {
@@ -37,6 +37,17 @@ describe('Stammdaten löschen', () => {
     expect(planMasterRemoval('weapon', 'w2', cards).blockers).toEqual(blockers);
     expect(planMasterRemoval('profile', 'p2', cards).blockers).toEqual(blockers);
     expect(planMasterRemoval('ammo', 'a2', cards).blockers).toEqual([]);
+  });
+
+  it('Absehen: sperrt nicht, die Rückfrage nennt die Optiken; nach dem Löschen bleibt dort der Name', () => {
+    const own = { ...data, customReticles: [{ id: 'ret_1', name: 'MR-2', unit: 'mrad' }], customOptics: [
+      { id: 'o1', name: 'Optik A', reticleId: 'ret_1', reticleName: 'MR-2', unit: 'mrad' }, { id: 'o2', name: 'Optik B', reticleId: 'ret_alt', reticleName: 'mr 2', unit: 'mrad' },
+      { id: 'o3', name: 'Optik C', reticleId: 'vpa2' }
+    ] };
+    const plan = planMasterRemoval('reticle', 'ret_1', own);
+    expect(plan).toEqual({ blockers: [], sessions: 0, uses: [{ label: 'Optiken', names: ['Optik A', 'Optik B'] }] });
+    expect(describeRemovalQuestion('MR-2', plan)).toContain('Verwendet in Optiken „Optik A“, „Optik B“. Dort bleibt nur der Name stehen.');
+    expect(planMasterRemoval('reticle', 'ret_2', own).uses).toEqual([]);
   });
 
   it('gespeicherte Einträge sperren nicht, werden aber gezählt', () => {

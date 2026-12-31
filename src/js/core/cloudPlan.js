@@ -59,7 +59,7 @@ function buildRefs(state, records) {
     return [...mine, ...cloud];
   };
   return {
-    weapons: list('customWeapons', 'weapon'), optics: list('customOptics', 'optic'),
+    weapons: list('customWeapons', 'weapon'), optics: list('customOptics', 'optic'), reticles: list('customReticles', 'reticle'),
     ammo: list('customAmmo', 'ammo'), targets: list('targets', 'target'), profiles: list('scoringProfiles', 'profile'),
     ranges: list('customRanges', 'range')
   };

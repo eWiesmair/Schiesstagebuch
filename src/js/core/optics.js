@@ -1,6 +1,6 @@
 // Stammdaten Optik (Ballistik): Zielfernrohr mit Bildebene, Einheit, Klickwert, Verstellweg und Absehen.
 // Zahlen werden als Zahl gespeichert (null = keine Angabe); Winkel in der Einheit der Optik (mrad oder MOA).
-import { findReticle } from './reticles.js';
+import { findReticle, isOwnReticleId } from './reticles.js';
 import { MOA_PER_MRAD } from './shotPlot.js';
 import { cleanText, formatPlain, sortByName } from './format.js';
 import { createId, parseDecimal, sanitizeList, toNumberOrNull } from './util.js';
@@ -61,8 +61,9 @@ export function sanitizeOptic(raw) {
     zeroStop,
     travelAboveZero: zeroStop ? toNumberOrNull(raw.travelAboveZero, 0, 500) : null,
     turretCaps: raw.turretCaps === true,
-    reticleId: reticle ? reticle.id : '',
-    // eigenes Absehen ohne Katalog-Eintrag: nur der Name (Haltepunkt als Zahl)
+    // eingebautes Absehen oder eigenes aus den Stammdaten (core/ownReticles.js); fehlt das eigene (gelöscht, noch nicht
+    // abgeglichen), bleibt der Verweis stehen und es gilt der Name (Haltepunkt als Zahl)
+    reticleId: reticle ? reticle.id : (isOwnReticleId(raw.reticleId) ? cleanText(raw.reticleId, 80) : ''),
     reticleName: reticle ? '' : cleanText(raw.reticleName, 60),
     remark: cleanText(raw.remark, 160)
   };

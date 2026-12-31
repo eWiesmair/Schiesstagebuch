@@ -1,12 +1,13 @@
 // Optik per Link anlegen (KI-Optikdaten, Nutzer 2026-12-31): Die KI sucht die Herstellerdaten und antwortet mit
 //   …/Schiesstagebuch.html#optik?v=1&name=Hersteller%20Modell%203-15x50&ebene=sfp&kalib=10&vmin=3&vmax=15&einheit=mrad&klick=0.1&absehen=NAME
 // Aufbau wie der Munitions-Link (core/ammoLink.js): Der Link füllt nur das Formular „Neue Optik“, gespeichert wird erst mit „Speichern“.
-// Winkel ohne Einheit werden nie geraten, sondern weggelassen. Das Absehen kommt als Name; kennt die App es (core/reticles.js),
-// wird es ausgewählt.
+// Winkel ohne Einheit werden nie geraten, sondern weggelassen. Das Absehen kommt als Name; kennt die App es (eingebaut in
+// core/reticles.js oder eigenes in den Stammdaten), wird es ausgewählt.
 import { cleanText } from './format.js';
 import { appendRemark, extractHashLink, isHashLink, linkRemark, looseKey, normalizeSource, readHashLink, valueChecker } from './kiLink.js';
 import { mradToUnit, parseAngleText, unitMrad } from './optics.js';
-import { RETICLES } from './reticles.js';
+import { findReticleByName } from './ownReticles.js';
+import { isOwnReticleId, RETICLES } from './reticles.js';
 import { toNumberOrNull } from './util.js';
 
 const OPTIC_LINK_NAME = 'optik';
@@ -131,10 +132,10 @@ const round4 = (v) => Math.round(v * 10000) / 10000;
 /**
  * Formularstand aus dem Link: neu (base = null) oder vorhandene Optik mit den Werten der KI. Die KI-Werte gehen vor, leere
  * lassen den vorhandenen Wert; Name und ein bekanntes Absehen der vorhandenen Optik bleiben. Wechselt die Einheit, werden
- * die übrigen Winkel umgerechnet. Liefert { rec, changed, missing }: changed = Felder mit Werten der KI (neu) bzw. geänderte
+ * die übrigen Winkel umgerechnet. reticles: eigene Absehen (Stammdaten). Liefert { rec, changed, missing }: changed = Felder mit Werten der KI (neu) bzw. geänderte
  * Felder, 'reticle' für das Absehen; missing = Pflichtauswahl, zu der eine neue Optik nur die Vorgabe hat ('focalPlane', 'unit').
  */
-export function mergeOpticValues(base, values) {
+export function mergeOpticValues(base, values, reticles = []) {
   const old = { ...EMPTY_OPTIC, ...base };
   const rec = { ...old, name: base ? old.name : values.name };
   for (const key of ['focalPlane', 'calibrationMag', 'magMin', 'magMax', 'unit', 'turretCaps', 'zeroStop', ...Object.keys(ANGLES)]) {
@@ -148,8 +149,12 @@ export function mergeOpticValues(base, values) {
   rec.remark = appendRemark(old.remark, values.remark);
   if (values.reticleName) {
     const reticle = matchReticle({ ...rec, name: `${values.name} ${old.name}`, reticleName: values.reticleName });
+    const own = reticle ? null : findReticleByName(reticles, values.reticleName, rec.unit);
+    // Verweis auf ein gelöschtes eigenes Absehen zählt nicht als bekannt
+    const known = old.reticleId && (!isOwnReticleId(old.reticleId) || reticles.some(r => r.id === old.reticleId));
     if (reticle) Object.assign(rec, { reticleId: reticle.id, reticleName: '' });
-    else if (!old.reticleId) rec.reticleName = values.reticleName;
+    else if (own) Object.assign(rec, { reticleId: own.id, reticleName: own.name });
+    else if (!known) Object.assign(rec, { reticleId: '', reticleName: values.reticleName });
   }
   const changed = ['name', 'focalPlane', 'calibrationMag', 'magMin', 'magMax', 'unit', ...Object.keys(ANGLES), 'turretCaps', 'zeroStop', 'remark']
     .filter(key => (base ? rec[key] !== old[key] : filled(values[key])));

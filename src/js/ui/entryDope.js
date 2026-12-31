@@ -21,7 +21,7 @@ function context() {
   const sessionId = store.viewEntryId;
   const combo = store.customCombos.find(c => c.id === ed.comboId) || null;
   if (!state || !combo) return null;
-  const optic = store.customOptics.find(o => o.id === combo.opticId) || null;
+  const optic = comboRefs().optics.find(o => o.id === combo.opticId) || null;
   const unit = opticUnit(optic);
   const click = usableClick(optic);
   return {

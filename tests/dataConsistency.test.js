@@ -191,6 +191,7 @@ describe('Datenkonsistenz: lokale DB ↔ Cloud-Abgleich ↔ JSON-Backup', () => 
       customWeapons: { id: 'w-1', name: 'Testpistole' },
       customAmmo: { id: 'a-1', manufacturer: 'Testhersteller', product: 'Test', caliber: '9 mm' },
       customOptics: { id: 'o-1', name: 'Testoptik' },
+      customReticles: { id: 'ret_1', name: 'Testabsehen' },
       customCombos: { id: 'c-1', weaponId: 'w-1', opticId: 'o-1', ammoId: 'a-1' },
       customRanges: { id: 'r-1', name: 'Teststand' },
       clubs: { id: 'cl-1', name: 'Testverein' },
@@ -247,6 +248,7 @@ const LOCAL_STORAGE_CLASSIFICATION = {
 const NOT_SHARED_META_KEYS = {
   customWeapons: 'persönlich (Waffenbestand)',
   customOptics: 'persönlich (Ausrüstung der eigenen Waffen, Ballistik)',
+  customReticles: 'gehört zu den Optiken, die auch nicht geteilt werden (Ballistik)',
   customCombos: 'persönlich (eigene Waffe + Optik + Munition, Ballistik)',
   targetCards: 'persönlich (eigene Waffe und eigener Stand)',
   shooterProfile: 'persönliche Schützendaten',

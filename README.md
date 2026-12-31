@@ -285,7 +285,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Paragon 1x18 Prism (SCPS-M10) mit VEP-CDR MOA,
   Steiner Ranger 6 3-18x56 4A-I –, per KI (KI-Optikdaten) oder eigene Eingabe: Bildebene FFP/SFP mit
   Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
-  Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
+  Weg über Null, Absehen aus der Liste oder nur sein Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
+  **Absehen** (eigene Liste, ein Absehen für mehrere Optiken: Strichskala Höhe und Seite, Fallpunkte, Windpunkte, Kreis, Punkt und Balken als Maße
+  aus der Herstellerzeichnung, mit Vorschau beim Ausfüllen; bis zum Häkchen „Mit der Herstellerzeichnung verglichen“ zeigt der Rechner „Absehen ungeprüft“;
+  die 4 eingebauten sind fest, „Als Kopie bearbeiten“ legt ein eigenes an; Optiken mit nur diesem Namen werden beim Speichern verknüpft),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
   bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
   **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
@@ -325,7 +328,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   30 Tage; seitdem bearbeitete Datensätze bleiben, neue Einträge gehen in den Papierkorb – bei MantisX/Laser werden sie
   entfernt, damit die CSV erneut importierbar bleibt). Meta `importUndo`, gerätebezogen (nicht abgeglichen, nicht im Backup).
   **Backup wiederherstellen – Abgleich-Dialog** (`core/backupPlan.js`): vor dem Übernehmen je Bereich (Einträge, Waffen, Munition,
-  Optiken, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
+  Optiken, Absehen, Kombinationen, Schießstände, Scheiben, Wertungsmodi, Scheibenkarten, Vereine, Behördenkontakte, Schütze, Einstellungen) alle
   Datensätze mit Status und kurzem Unterschied (Einträge: Datum, Disziplin); Häkchen je Datensatz und „Alle/Keine“.
   Keine automatische Entscheidung: neu angehakt, geändert mit „Backup neuer“ (angehakt) / „Gerät neuer“ / „Unterschied“
   (ältere Backups ohne Zeiten; nicht angehakt), „Nur hier“ bleibt, gelöscht wird nichts. Ist hier etwas neuer, stehen oben
@@ -359,7 +362,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   bis zur Grenze **Absehen bis** – Start Strich 6, bei MOA 20, Schritt 0,5, gemerkt je Kombination, gezählt in Strichen im Glas –,
   immer auf dem Strich darunter bzw. dem Fallpunkt darunter, den Rest ▲ am Turm; über der Grenze auf dem Grenz-Strich halten, Rest drehen;
   die **Seite ganz am Turm**, dazu immer sichtbar „Wind je 1 m/s ≈ 4,6 Kl.“ für Böen; mit Zero-Stop höchstens bis zum Anschlag, darüber
-  bzw. unter dem Fleck ohne Runden halten; bei eigenem Absehen ohne bekannte Striche ohne Runden); voreingestellt nach der Optik:
+  bzw. unter dem Fleck ohne Runden halten; bei Absehen ohne bekannte Striche ohne Runden); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm; Jagdabsehen ohne Haltemarken (4A-I) Turm oder Absehen (frei halten), nie Kombiniert.
   Bei Turm zwei Kästen (Höhe/Seite, „▲ 30 Klicks“), bei Absehen und Kombiniert eine große Zeile („Marke 3,1 · 0,6 links“ bzw.
   „▲ 2 Kl. + Marke 5,0 · R 14 Kl.“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
@@ -375,7 +378,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Fallpunkten 4–8 und Wind-Punkten, Seitenskala 3–10 mil, Entfernungsmesser für 45 cm Schulterbreite und 1×-Ring; 4A-I
   nach den Abdeckmaßen der Anleitung mit feinem Kreuz, drei Balken und Leuchtpunkt – SFP ohne Marken: die Schnellwahl
   3×–18× (Start 18×) verschiebt nur die Balkenspitzen („Balkenspitzen bei 4,0 mrad“), die Haltewerte bleiben gleich; eigenes
-  Absehen als beschriftetes Hilfsraster in mrad/MOA) mit einem **X** und Schildern im Bild: Absehen = „Marke …“ am X
+  Absehen nach seinen Maßen, ist nur der Name bekannt, als beschriftetes Hilfsraster in mrad/MOA) mit einem **X** und Schildern im Bild: Absehen = „Marke …“ am X
   (Fall → unter der Mitte, Wind von rechts → links); Kombiniert = grüner Kreis „Turm ▲ 2 · R 14“ in der Mitte, X auf dem
   Strich (ohne „ohne Korrektur“, es läge dicht am X); Turm = X in der Mitte mit den Klicks und grau „ohne Korrektur“. VPA-2 schreibt
   an die Striche wahlweise die **echten mrad** bei der eingestellten Vergrößerung oder den **Aufdruck** (2, 4 … 10);
@@ -580,7 +583,8 @@ src/
       maintenance.js  Waffen-Wartung: Datensatz prüfen, Schüsse seit der letzten Reinigung je Kaliber, Fälligkeit, Texte
       profiles.js     Stammdaten Wertungsmodi: Wertung, Zielscheiben-Icon, Scheibe und Punkte, Standard-Wertungsmodi, Übernahme in den Eintrag
       optics.js       Stammdaten Optik (Ballistik): Datensatz, Winkel lesen (mrad/MOA/cm auf 100 m), Optik-Katalog
-      reticles.js     Absehen-Katalog (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
+      reticles.js     Eingebaute Absehen (Ballistik): Einheit, Bildebene, Kalibrierung, Haltemarken, Maße zum Zeichnen
+      ownReticles.js  Stammdaten Absehen (Ballistik): Datensatz aus Bausteinen, Textformen für Fall- und Windpunkte, Zuordnung zur Optik, Kopie eines eingebauten
       combos.js       Stammdaten Kombination (Ballistik): Waffe + Kaliber + Optik + Munition, Visierhöhe, Fleck, V0,
                       Messpunkte (`dope`) und Abgleich (`truing`)
       ballistics/     Rechenkern: dragTables (G1/G7-Normtabellen), atmosphere (Luftdichte, Schall), trajectory
@@ -689,7 +693,7 @@ src/
                       woher man kam („Zurück“)
       master.js       Stammdaten-Ansicht (Einstieg)
       itemPage.js     Datensatz-Seite: Details, Bearbeiten, Zurück/Rückfrage, „Verwendet in“ (Arten melden sich mit registerRecordKind an)
-      master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
+      master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), reticles (Absehen: Liste, Formular mit Vorschau), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download; print.js = Druckdialog und Blatt-Vorschau;
                       shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und KI-Auftrag;

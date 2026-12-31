@@ -254,9 +254,14 @@ welche Datei was macht in der [README](../README.md#struktur).
   - Ein eingebautes Absehen wird nur ausgewählt, wenn Hersteller, Einheit und Bildebene passen, bei Abdeckmaßen (4A-I) auch der Vergrößerungsbereich (`matchReticle`). Sonst bleibt der Name.
   - Vorhandene Optik: gleicher Name oder alle Wörter des kürzeren im längeren Namen; mehrere Treffer = keine. Beim Ergänzen bleiben Name und bekanntes Absehen.
   - Ballistik ausgeschaltet: Der Link fragt, ob sie eingeschaltet werden soll; die Zeile unter Funktionen ist dann ausgeblendet (wie Garmin → Ballistik).
-- **Absehen als Stammdaten** (Nutzer 2026-12-31, E1–E5 A, noch nicht gebaut): eigene Liste, mehrfach verwendbar (E1); Zeichnung aus Bausteinen Skala, Fallpunkte, Windpunkte,
+- **Absehen als Stammdaten** (Nutzer 2026-12-31, E1–E5 A): eigene Liste `customReticles`, mehrfach verwendbar (E1), Datenformat 20; Zeichnung aus Bausteinen Skala, Fallpunkte, Windpunkte,
   Kreis, Balken, Punkt, sonst Hilfsraster (E2); eigener KI-Link neben dem für Optiken (E3); Häkchen „Mit der Herstellerzeichnung verglichen“, bis dahin zeigt der Rechner
   „Absehen ungeprüft“ (E4); die 4 eingebauten bleiben fest in der App und stehen in der Liste, „Als Kopie bearbeiten“ (E5).
+  - Alle Maße ab der Mitte in der Einheit des Absehens; Höhe und Seite haben eigene Teilungen (Herstellerzeichnungen unterscheiden sich dort), damit „Kombiniert“ nur auf
+    Striche rundet, die es gibt. Bildebene und Kalibrier-Vergrößerung stehen bei der Optik. Ohne Baustein: Entfernungsmesser, 1×-Ring; auch in Kopien eingebauter Absehen.
+  - Optik → Absehen: `reticleId` (`ret_…`) und zusätzlich der Name. Löschen sperrt nicht (die Rückfrage nennt die Optiken), der Name bleibt; der Verweis bleibt stehen, damit
+    „Rückgängig“ und ein späterer Abgleich ihn wieder auflösen. Beim Speichern werden Optiken, die nur diesen Namen haben (gleiche Einheit), verknüpft (`linkOptics`).
+  - Der Rechner bekommt das Absehen über `resolvedOptic` (`ui/comboStore.js`, Feld `optic.reticle`, nie speichern); eingebaute weiter über `findReticle`. Fallpunkte gehen nur in mrad an die Uhr.
 - IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,
   Füllen und Prüfen der Felder bleibt je Formular.
 - Ein-/Ausblenden nur für ganze Abschnitte, einzelne abhängige Felder ausgrauen. Einheit im Feld statt in der Beschriftung (brach zweizeilig um).

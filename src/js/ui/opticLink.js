@@ -23,12 +23,12 @@ const labels = (keys) => [...new Set(keys.map(k => FIELD_LABELS[k]))].join(', ')
 
 // Bildebene und Einheit haben im Formular immer eine Vorgabe: Fehlen sie im Link, muss der Nutzer sie prüfen
 function openNew(values, note) {
-  const { rec, changed, missing } = mergeOpticValues(null, { ...values, name: freeOpticName(store.customOptics, values.name) });
+  const { rec, changed, missing } = mergeOpticValues(null, { ...values, name: freeOpticName(store.customOptics, values.name) }, store.customReticles);
   openOpticPrefilled({ rec, changed, note: missing.length ? `${note} Nicht angegeben, bitte selbst wählen: ${labels(missing)}.` : note });
 }
 
 function askExisting(existing, values, note) {
-  const { rec, changed } = mergeOpticValues(existing, values);
+  const { rec, changed } = mergeOpticValues(existing, values, store.customReticles);
   if (!changed.length) {
     showToast(`„${existing.name}“ ist bereits mit diesen Werten vorhanden.`, { ms: 5000 });
     openRecord('optic', existing.id);

@@ -6,6 +6,7 @@ import { stableStringify } from './journal.js';
 import { getOpeningRows } from './ranges.js';
 import { formatMaintenanceValue } from './maintenance.js';
 import { sanitizeTruing } from './combos.js';
+import { formatDrops, formatWindRows, opticReticleLabel, RETICLE_NUMBERS, RING_SHAPES } from './ownReticles.js';
 
 export const same = (a, b) => stableStringify(a) === stableStringify(b);
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -46,6 +47,10 @@ export const FIELD_LABELS = {
   magMax: 'Vergrößerung bis', unit: 'Einheit', clickValue: 'Klickwert', travelElevation: 'Verstellweg Höhe',
   travelWindage: 'Verstellweg Seite', zeroStop: 'Zero-Stop', travelAboveZero: 'Verstellweg über Null',
   turretCaps: 'Turmkappen', reticleId: 'Absehen', reticleName: 'Absehen',
+  // Absehen (core/ownReticles.js)
+  maker: 'Hersteller', drops: 'Fallpunkte', windRows: 'Windpunkte', ringShape: 'Kreis: Form', postLine: 'Feine Linie bis zum Balken',
+  source: 'Quelle', verified: 'Mit der Herstellerzeichnung verglichen',
+  ...Object.fromEntries(Object.entries(RETICLE_NUMBERS).map(([key, [, , label]]) => [key, label])),
   weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
   zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
   rangeId: 'Schießstand', distance: 'Distanz', printedAs: 'Gedruckt als',
@@ -59,7 +64,7 @@ export const FIELD_LABELS = {
 export const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[field] || field;
 
 // Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe, Wertungsmodus, Schießstand) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
-// refs: { weapons, optics, ammo, targets, profiles, ranges } (Listen zum Nachschlagen der Namen)
+// refs: { weapons, optics, reticles, ammo, targets, profiles, ranges } (Listen zum Nachschlagen der Namen)
 export function formatValue(field, value, refs = {}) {
   if (field === 'truing') {
     const t = sanitizeTruing(value);
@@ -68,6 +73,9 @@ export function formatValue(field, value, refs = {}) {
     return t.at ? `${v} (${formatShortDate(t.at)})` : v;
   }
   if (field === 'maintenance' || field === 'shotsBefore') return formatMaintenanceValue(field, value);
+  if (field === 'drops') return formatDrops(value) || '—';
+  if (field === 'windRows') return formatWindRows(value) || '—';
+  if (field === 'ringShape') return RING_SHAPES.find(s => s.id === value)?.label || '—';
   const refList = { weaponId: refs.weapons, opticId: refs.optics, ammoId: refs.ammo, targetId: refs.targets, profileId: refs.profiles, rangeId: refs.ranges }[field];
   if (field === 'targetId' && !value) return 'ohne Scheibe';
   if (field === 'innerScoring') return { x: 'Innenzone als X', plus: 'Innenzone als eigene Zahl' }[value] || '—';
@@ -87,9 +95,12 @@ export function describeChanges(local, next, { skip = [], refs = {} } = {}) {
   const ignore = new Set(['id', 'updatedAt', ...skip]);
   return [...new Set([...Object.keys(local || {}), ...Object.keys(next || {})])]
     .filter(k => !ignore.has(k) && !same(local[k], next[k]))
+    // Absehen einer Optik: Verweis und Name in einer Zeile
+    .filter((k, _, all) => k !== 'reticleName' || !all.includes('reticleId'))
     .map(k => {
-      let from = formatValue(k, local[k], refs);
-      let to = formatValue(k, next[k], refs);
+      const value = (rec) => (k === 'reticleId' ? opticReticleLabel(rec, refs.reticles) || '—' : formatValue(k, rec[k], refs));
+      let from = value(local);
+      let to = value(next);
       if (from === to) { from = 'bisher'; to = 'geändert'; }
       return { field: k, label: fieldLabel(k), from, to };
     });
