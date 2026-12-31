@@ -159,17 +159,16 @@ test('Schießhand je Stage: Auswahl, Liste, „Letzte wiederholen“, Ansicht; �
   await expect(page.locator('#stageRows button')).toHaveCount(1);
 
   await saveSession(page);
+  await page.click('#btnHeaderNewSession');
+  await expect(page.locator('#toast')).toContainText('Neuer Eintrag');
+  await row(page, 0).click();
+  await expect(hand).toHaveValue('');
+
   await page.reload(); // aus der Datenbank gelesen
   await page.click('#homeRecentAll');
   await page.locator('#logbookList > button').first().click();
   await visible(page, 'viewEntry');
   await expect(page.locator('#entryRounds')).toContainText('Weak Hand');
-
-  await page.click('#btnHeaderNewSession');
-  await visible(page, 'viewEditor');
-  await page.click('#tabBtnHits');
-  await row(page, 0).click();
-  await expect(hand).toHaveValue('');
 });
 
 test('Eintrag im alten Format: Werte bleiben als eine Stage, auch nach dem Speichern', async ({ page }) => {
