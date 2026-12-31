@@ -9,6 +9,7 @@ const FEATURES = [
   ['featureAppointments', 'Termine', ['Anleitung: Kalender verbinden', 'Anleitung: Termine eintragen', 'Termin-Schlüssel']],
   ['featureKi', 'KI-Trefferauswertung', ['Anleitung: KI-Trefferauswertung', 'Treffer-Link']],
   ['featureAmmoKi', 'KI-Munitionsdaten', ['Anleitung: KI-Munitionsdaten', 'Munitions-Link']],
+  ['featureOpticKi', 'KI-Optikdaten', ['Anleitung: KI-Optikdaten', 'Optik-Link']],
   ['featureMantis', 'MantisX', ['Anleitung: MantisX', 'CSV-Dateien']],
   ['featureLaser', 'Laser Academy', ['Anleitung: Laser Academy', 'CSV-Dateien']],
   ['garminIpsc', 'Garmin: IPSC', ['Anleitung: Garmin IPSC', 'Uhr-Link']],
@@ -18,7 +19,7 @@ const FEATURES = [
 test('Jede Funktion führt zu ihrer Hilfe und zurück', async ({ page }) => {
   await openSettingsPage(page, 'features');
   await openFeature(page, 'featureBallistics');
-  await page.locator('#toggleBallistics').check({ force: true }); // sonst fehlt Garmin → Ballistik
+  await page.locator('#toggleBallistics').check({ force: true }); // sonst fehlen KI-Optikdaten und Garmin → Ballistik
   for (const [id, name, pages] of FEATURES) {
     await openFeature(page, id);
     const rows = page.locator(`#${id} [data-settings-page^="info-"], #${id} [data-settings-page^="api-"]`);
@@ -101,7 +102,7 @@ test('Schnittstellen unter „Über die App“: Übersicht, Beispiel kopieren, Z
   await openSettingsPage(page, 'about');
   await page.click('#aboutCard [data-settings-page="api"]');
   await expect(title(page)).toHaveText('Schnittstellen');
-  for (const [key, heading] of [['shot', 'Treffer-Link'], ['ammo', 'Munitions-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['share', 'Stammdaten-Datei'], ['csv', 'CSV-Dateien']]) {
+  for (const [key, heading] of [['shot', 'Treffer-Link'], ['ammo', 'Munitions-Link'], ['optic', 'Optik-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['share', 'Stammdaten-Datei'], ['csv', 'CSV-Dateien']]) {
     await page.click(`#apiOverview [data-settings-page="api-${key}"]`);
     await expect(title(page)).toHaveText(heading);
     expect(await fits(page), heading).toBe(true);

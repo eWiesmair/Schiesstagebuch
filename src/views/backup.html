@@ -504,6 +504,11 @@
                 <span class="min-w-0 flex-1"><span class="set-title">KI-Munitionsdaten</span><span class="set-sub">Daten suchen lassen, Munition anlegen</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
+              <button type="button" id="settingsRow-feature-optic-ki" data-settings-page="feature-optic-ki" class="set-row hidden">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">KI-Optikdaten</span><span class="set-sub">Daten suchen lassen, Optik anlegen</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
             </div>
           </div>
           <div>
@@ -733,6 +738,44 @@
               <button type="button" data-settings-page="api-ammo" class="set-row">
                 <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
                 <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Munitions-Links</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- KI-Optikdaten (Nutzer 2026-12-31): Antwort der KI enthält einen Optik-Link (#optik?…), ui/opticLink.js; Zeile nur mit der Funktion Ballistik -->
+        <section id="featureOpticKi" class="space-y-4">
+          <div>
+            <h3 class="set-group">KI-Auftrag</h3>
+            <div class="set-card">
+              <p class="set-text">Enthält das Format der Antwort und die Absehen, die die App kennt. Füge ihn einmal in deiner KI-App als feste Anweisung ein, danach genügt je Optik das Modell oder das Datenblatt.</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnCopyOpticInstructions" type="button" class="btn-gold"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg><span>Auftrag kopieren</span></button>
+                <button id="btnShowOpticInstructions" type="button" class="btn-grey">Anzeigen</button>
+              </div>
+              <textarea id="opticInstructionsText" readonly rows="10" aria-label="KI-Auftrag" class="hidden w-full px-2.5 py-2 rounded-lg bg-tactical-950 border border-white/10 text-[11px] text-slate-300 font-mono"></textarea>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Antwort einfügen</h3>
+            <div class="set-card">
+              <label for="inputOpticLink" class="set-text block">Falls der Link die App nicht öffnet, füge hier die vollständige Antwort der KI ein.</label>
+              <input id="inputOpticLink" type="text" inputmode="url" autocomplete="off" placeholder="Antwort oder Link" class="field-input bg-tactical-950">
+              <div class="flex flex-wrap gap-2"><button id="btnOpenOpticLink" type="button" class="btn-grey">Übernehmen</button></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="set-group">Hilfe</h3>
+            <div class="set-list">
+              <button type="button" data-settings-page="info-optic-ki" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Anleitung</span><span class="set-sub">Einrichten und Optik anlegen</span></span>
+                <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button type="button" data-settings-page="api-optic" class="set-row">
+                <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+                <span class="min-w-0 flex-1"><span class="set-title">Schnittstelle</span><span class="set-sub">Aufbau des Optik-Links</span></span>
                 <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
               </button>
             </div>

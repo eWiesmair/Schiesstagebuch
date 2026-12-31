@@ -42,6 +42,7 @@ import { requestGithubBackup } from './ui/githubBackup.js';
 import { bindGithubEvents } from './ui/githubPage.js';
 import { loadGithubStore } from './ui/githubStore.js';
 import { bindAmmoLinkEvents } from './ui/ammoLink.js';
+import { bindOpticLinkEvents } from './ui/opticLink.js';
 import { bindShotLinkEvents, importShotLink, takeShotLinkFromAddress } from './ui/shotLink.js';
 import { bindShotPlotEvents } from './ui/shotPlot.js';
 import { bindWatchLinkEvents } from './ui/watchLink.js';
@@ -72,7 +73,7 @@ async function removeLegacyData() {
 const BIND_EVENTS = [
   bindNavigationEvents, bindDialogEvents, bindEditorEvents, bindExportEvents, bindLogbookEvents, bindStatsEvents,
   bindBackupEvents, bindDataPageEvents, bindRestorePageEvents, bindSettingsNav, bindHelpEvents, bindStorageEvents, bindAboutEvents, bindMasterEvents, bindEntryEvents, bindRecordEvents, bindProofEvents,
-  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindAmmoLinkEvents, bindCardLinkEvents, bindWatchLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
+  bindCloudEvents, bindShotPlotEvents, bindShotLinkEvents, bindAmmoLinkEvents, bindOpticLinkEvents, bindCardLinkEvents, bindWatchLinkEvents, bindMantisImportEvents, bindMoveRunEvents, bindSharedImportEvents, bindDeviceLinkEvents,
   bindSuggestEvents, bindItemPageEvents, bindBallisticsEvents, bindDemoEvents, bindWelcomeEvents, bindAppointmentEvents, bindGithubEvents
 ];
 

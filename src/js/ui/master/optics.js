@@ -1,4 +1,4 @@
-// Stammdaten: Optiken (Funktion „Ballistik“) – Katalog oder eigene Eingabe.
+// Stammdaten: Optiken (Funktion „Ballistik“) – Katalog, eigene Eingabe oder Optik-Link der KI (ui/opticLink.js).
 import {
   describeOptic, findCatalogOptic, OPTIC_CATALOG, parseAngleText, sanitizeOptic, sanitizeOpticList, unitShort
 } from '../../core/optics.js';
@@ -9,7 +9,8 @@ import { store } from '../../store.js';
 import { byId, fillSelect, setFieldOff } from '../dom.js';
 import { createMasterRow, emptyHint, registerMasterKind, saveMasterRecord, setError, setMasterSummary } from './common.js';
 import { formatPlain } from '../../core/format.js';
-import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord, openRecordEditor } from '../itemPage.js';
+import { clearKiMark, markKiFields } from '../kiLink.js';
 
 /* --------------------------------- Liste --------------------------------- */
 function renderOpticList() {
@@ -117,18 +118,48 @@ function readOpticForm(id) {
   return { rec: sanitizeOptic(raw) };
 }
 
+// Vorausgefüllt aus dem Optik-Link der KI (ui/opticLink.js): { rec, changed, note } bis zum nächsten Öffnen des Formulars
+let prefill = null;
+
+// Feld des Datensatzes → Eingabefeld ('reticle': Auswahl bzw. Name des Absehens)
+const OPTIC_FORM_FIELDS = {
+  name: 'opticFormName', focalPlane: 'opticFormPlane', calibrationMag: 'opticFormCalMag', magMin: 'opticFormMagMin', magMax: 'opticFormMagMax',
+  unit: 'opticFormUnit', clickValue: 'opticFormClick', travelElevation: 'opticFormTravelElev', travelWindage: 'opticFormTravelWind',
+  turretCaps: 'opticFormCaps', zeroStop: 'opticFormZeroStop', travelAboveZero: 'opticFormAboveZero', remark: 'opticFormRemark'
+};
+
+function markOpticKi(fromLink) {
+  const reticleField = fromLink && fromLink.rec.reticleId ? 'opticFormReticle' : 'opticFormReticleName';
+  markKiFields('opticForm', 'opticFormKiNote', fromLink ? fromLink.changed.map(k => (k === 'reticle' ? reticleField : OPTIC_FORM_FIELDS[k])) : [], fromLink ? fromLink.note : '');
+}
+
+/**
+ * Formular mit den Werten aus dem Optik-Link öffnen: neu (id = null) oder die vorhandene Optik.
+ * Gespeichert wird erst mit „Speichern“; Verlassen ohne Speichern fragt nach.
+ */
+export function openOpticPrefilled({ id = null, rec, changed, note }) {
+  prefill = { rec, changed, note };
+  if (id) openRecordEditor('optic', id, { unsaved: true });
+  else newRecord('optic', { unsaved: true });
+}
+
 function openOpticForm(id = null) {
-  const o = id ? store.customOptics.find(x => x.id === id) : null;
+  const saved = id ? store.customOptics.find(x => x.id === id) : null;
+  const fromLink = prefill;
+  prefill = null;
+  const o = fromLink ? fromLink.rec : saved;
   fillSelect(byId('opticFormCatalog'), OPTIC_CATALOG.map(c => [c.catalogId, c.name]), { keepFirst: true });
   fillSelect(byId('opticFormReticle'), RETICLES.map(r => [r.id, `${r.name} (${r.maker})`]), { keepFirst: true });
   byId('opticFormCatalog').value = o ? o.catalogId : '';
   writeOpticForm(o);
+  markOpticKi(fromLink);
   setError('opticFormError', '');
   byId('opticForm').classList.remove('hidden');
   byId(o ? 'opticFormName' : 'opticFormCatalog').focus({ preventScroll: true });
 }
 
 export function closeOpticForm() {
+  markOpticKi(null);
   byId('opticForm').classList.add('hidden');
 }
 
@@ -139,6 +170,7 @@ function applyCatalogChoice() {
   const name = byId('opticFormName').value.trim();
   const keepName = name && !OPTIC_CATALOG.some(x => x.name === name);
   writeOpticForm({ ...c, name: keepName ? name : c.name, remark: byId('opticFormRemark').value });
+  markOpticKi(null); // jetzt gelten die Werte des Katalogs
 }
 
 async function saveOpticForm() {
@@ -190,7 +222,7 @@ export function bindOpticEvents() {
   byId('btnOpticFormSave').addEventListener('click', saveOpticForm);
   byId('opticFormCatalog').addEventListener('change', applyCatalogChoice);
   document.querySelectorAll('.optic-form-input').forEach(el => {
-    el.addEventListener('input', () => setError('opticFormError', ''));
+    el.addEventListener('input', () => { setError('opticFormError', ''); clearKiMark(el); });
     el.addEventListener('change', updateOpticFormVisibility);
   });
 }

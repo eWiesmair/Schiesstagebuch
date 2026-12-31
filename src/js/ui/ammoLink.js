@@ -7,6 +7,7 @@ import { showToast } from './dialogs.js';
 import { byId } from './dom.js';
 import { confirmLeaveRecord, openRecord } from './itemPage.js';
 import { bindInstructionsCard } from './kiInstructions.js';
+import { bindPastedLink, kiNote } from './kiLink.js';
 import { openAmmoPrefilled } from './master/ammo.js';
 import { hideModal, showModal } from './modal.js';
 import { openSettings } from './settingsLink.js';
@@ -21,12 +22,6 @@ const FIELD_LABELS = {
 };
 
 const spellings = () => knownSpellings({ ammo: store.customAmmo, weapons: store.customWeapons });
-
-function kiNote(link) {
-  const from = link.source ? ` (Quelle: ${link.source})` : '';
-  const dropped = link.dropped.length ? ` Nicht übernommen, weil ungültig: ${link.dropped.join(', ')}.` : '';
-  return `Von der KI vorgeschlagen${from}. Bitte prüfe die markierten Werte und speichere.${dropped}`;
-}
 
 const closeMatchModal = () => hideModal('ammoMatchModal');
 
@@ -62,15 +57,7 @@ export function openAmmoLink(hash) {
 export function bindAmmoLinkEvents() {
   bindInstructionsCard({ copy: 'btnCopyAmmoInstructions', show: 'btnShowAmmoInstructions', text: 'ammoInstructionsText' },
     () => buildAmmoInstructions(getAppUrl(), spellings()));
-  const input = byId('inputAmmoLink');
-  const openPasted = () => {
-    const hash = extractAmmoLink(input.value);
-    if (!hash) return showToast('Kein Munitions-Link gefunden. Kopiere die vollständige Antwort der KI und füge sie erneut ein.');
-    input.value = '';
-    openAmmoLink(hash);
-  };
-  byId('btnOpenAmmoLink').addEventListener('click', openPasted);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openPasted(); } });
+  bindPastedLink({ input: 'inputAmmoLink', button: 'btnOpenAmmoLink', label: 'Munitions-Link', extract: extractAmmoLink, open: openAmmoLink });
   byId('btnAmmoKi').addEventListener('click', () => openSettings('feature-ammo-ki'));
   byId('btnAmmoMatchClose').addEventListener('click', closeMatchModal);
   byId('btnAmmoMatchCancel').addEventListener('click', closeMatchModal);

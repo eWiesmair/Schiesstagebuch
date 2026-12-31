@@ -248,6 +248,15 @@ welche Datei was macht in der [README](../README.md#struktur).
   Herstellerangaben, nichts Geschätztes; die Quelle kommt als „Daten: … (KI)“ in die Bemerkung. Der Auftrag nennt die eigenen Kaliber und Hersteller
   (keine Waffen); die App übernimmt bekannte Schreibweisen zusätzlich selbst (`adoptSpelling`), damit ein älterer Auftrag weiter passt. Keine neue
   Datenstruktur: alle Felder gab es schon.
+- **KI-Optikdaten** (Nutzer 2026-12-31): Link `#optik?…`, Ablauf wie KI-Munitionsdaten, Gemeinsames in `core/kiLink.js` und `ui/kiLink.js`. Verworfen: Optik-Katalog
+  als JSON im Repository (jeder Nutzer soll seine Optik selbst anlegen können); die 4 Optiken im Code bleiben. Regeln, weil falsche Werte falsche Treffer ergeben:
+  - Winkel ohne Einheit werden nicht übernommen; fehlen Bildebene oder Einheit, nennt sie der Hinweis (das Formular hat dort immer eine Vorgabe).
+  - Ein eingebautes Absehen wird nur ausgewählt, wenn Hersteller, Einheit und Bildebene passen, bei Abdeckmaßen (4A-I) auch der Vergrößerungsbereich (`matchReticle`). Sonst bleibt der Name.
+  - Vorhandene Optik: gleicher Name oder alle Wörter des kürzeren im längeren Namen; mehrere Treffer = keine. Beim Ergänzen bleiben Name und bekanntes Absehen.
+  - Ballistik ausgeschaltet: Der Link fragt, ob sie eingeschaltet werden soll; die Zeile unter Funktionen ist dann ausgeblendet (wie Garmin → Ballistik).
+- **Absehen als Stammdaten** (Nutzer 2026-12-31, E1–E5 A, noch nicht gebaut): eigene Liste, mehrfach verwendbar (E1); Zeichnung aus Bausteinen Skala, Fallpunkte, Windpunkte,
+  Kreis, Balken, Punkt, sonst Hilfsraster (E2); eigener KI-Link neben dem für Optiken (E3); Häkchen „Mit der Herstellerzeichnung verglichen“, bis dahin zeigt der Rechner
+  „Absehen ungeprüft“ (E4); die 4 eingebauten bleiben fest in der App und stehen in der Liste, „Als Kopie bearbeiten“ (E5).
 - IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,
   Füllen und Prüfen der Felder bleibt je Formular.
 - Ein-/Ausblenden nur für ganze Abschnitte, einzelne abhängige Felder ausgrauen. Einheit im Feld statt in der Beschriftung (brach zweizeilig um).

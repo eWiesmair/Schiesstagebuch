@@ -1,8 +1,9 @@
 // KI-Munitionsdaten: Munitions-Link lesen, Schreibweisen der Stammdaten, vorhandene Munition, KI-Auftrag (core/ammoLink.js)
 import { describe, expect, it } from 'vitest';
 import {
-  adoptSpelling, buildAmmoInstructions, extractAmmoLink, findMatchingAmmo, isAmmoLink, knownSpellings, mergeAmmoValues, normalizeSource, parseAmmoLink
+  adoptSpelling, buildAmmoInstructions, extractAmmoLink, findMatchingAmmo, isAmmoLink, knownSpellings, mergeAmmoValues, parseAmmoLink
 } from '../src/js/core/ammoLink.js';
+import { normalizeSource } from '../src/js/core/kiLink.js';
 import { sanitizeAmmoRecord } from '../src/js/core/ammo.js';
 
 const LINK = '#munition?v=1&hersteller=Sellier%20%26%20Bellot&kaliber=9mm%20Luger&typ=FMJ&gr=124&v0=360&einheit=ms&testlauf=150&modell=g1&bc=0.145'

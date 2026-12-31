@@ -90,7 +90,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     (z. B. „Bewerb · 01.06. · SV Musterstadt“, „Ringwertung · 25m · 4 × 5“, „Platz 3 / 20“), offen den
     „Stammdaten“-Knopf. Beim Öffnen oder Neuanlegen eines Eintrags sind alle Karten offen; beim Wechsel Treffer ↔ Angaben
     bleiben zugeklappte Karten zu. Ablauf-Kurzform im Kopf von „Ablauf festlegen“: „4 × 5 = 20 Schuss“
-  - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Trefferauswertung, KI-Munitionsdaten), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
+  - **Einstellungen → Funktionen**: Liste mit den Gruppen Allgemein (Ballistik, Termine, KI-Trefferauswertung, KI-Munitionsdaten, mit Ballistik auch KI-Optikdaten), Mantis DryFire (MantisX, Laser Academy) und Garmin (IPSC,
     Ballistik), rechts „An“/„Aus“; jede Funktion hat eine eigene Seite mit gleichem Aufbau: Schalter, Verwenden, Ausweichweg, Anleitung
   - **MantisX** (Training und DryFire, Häkchen „MantisX-Daten“) erst nach Freischalten unter **Einstellungen →
     Funktionen → Mantis DryFire → MantisX** (Standard: aus; mit Cloud-Abgleich auf allen Geräten gleich); Einträge mit MantisX-Daten zeigen die Karte immer
@@ -227,6 +227,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     „Im Schießtagebuch anlegen“ (`…/Schiesstagebuch.html#munition?…`). Er öffnet das Formular „Neue Munition“ vorausgefüllt, die Werte der KI
     gold umrandet, gespeichert wird erst mit „Speichern“; bei gleicher Bezeichnung zuerst „Vorhandene ergänzen“ oder „Als neue Munition
     anlegen“. Eigene Schreibweisen von Kaliber, Hersteller und Geschosstyp übernimmt die App selbst, die Quelle steht in der Bemerkung
+  - **KI-Optikdaten** (nur mit der Funktion Ballistik): dasselbe für Zielfernrohre, Auftrag unter **Einstellungen → Funktionen → KI-Optikdaten** oder über
+    **Stammdaten → Optiken → „Mit KI anlegen“**, Link `…/Schiesstagebuch.html#optik?…`. Er öffnet das Formular „Neue Optik“ mit Bildebene, Kalibrierung,
+    Vergrößerung, Klickwert, Verstellwegen und Absehen; ein Absehen, das die App kennt, wird ausgewählt, sonst bleibt sein Name. Fehlen Bildebene oder
+    Einheit, weist das Formular darauf hin; Winkel ohne Einheit werden nicht übernommen. Bei gleicher Optik zuerst „Vorhandene ergänzen“ oder „Als neue Optik anlegen“
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
@@ -279,7 +283,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   **Ballistik** (Funktion unter Einstellungen → Funktionen, Standard: aus; Freigabe `ballisticsEnabled` mit Cloud-Abgleich
   und Backup; ausgeschaltet bleiben alle Angaben erhalten): **Optiken** (Katalog mit Herstellerangaben – Vector Optics Paragon
   3-15x50 SFP Gen II (SCOM-25) mit VPA-2 MIL, Constantine 1-8x24 VCO-1 MIL, Paragon 1x18 Prism (SCPS-M10) mit VEP-CDR MOA,
-  Steiner Ranger 6 3-18x56 4A-I – oder eigene Eingabe: Bildebene FFP/SFP mit
+  Steiner Ranger 6 3-18x56 4A-I –, per KI (KI-Optikdaten) oder eigene Eingabe: Bildebene FFP/SFP mit
   Kalibrier-Vergrößerung, Vergrößerung, Einheit mrad/MOA, Klickwert, Verstellweg Höhe/Seite, Türme mit Kappen, Zero-Stop mit
   Weg über Null, Absehen aus dem Absehen-Katalog oder eigener Name; Winkel auch als „1 cm/100 m“, „1/10 MIL“ oder „170 cm“),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
@@ -655,6 +659,8 @@ src/
       plotView.js     Trefferbild-Dialog: Zoom und Ausschnitt der Scheibe
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, KI-Auftrag
       ammoLink.js     Munitions-Link (#munition?…) lesen/aus Text holen, Schreibweisen der Stammdaten, vorhandene Munition, KI-Auftrag
+      opticLink.js    Optik-Link (#optik?…) lesen/aus Text holen, Absehen zuordnen, vorhandene Optik, KI-Auftrag
+      kiLink.js       Gemeinsames beider Links: aus Text holen, Version und Werte prüfen, Quelle in der Bemerkung
       watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
@@ -690,6 +696,8 @@ src/
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte bzw. Eintrag wählen;
                       watchLink.js = Fenster „Schüsse von der Uhr“;
                       ammoLink.js = Munitions-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Munition, Seite KI-Munitionsdaten;
+                      opticLink.js = Optik-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Optik, Seite KI-Optikdaten;
+                      kiLink.js = Gemeinsames der KI-Links: Hinweis und goldener Rand im Formular, „Antwort einfügen“;
                       kiInstructions.js = Karte „KI-Auftrag“ (kopieren, anzeigen);
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);

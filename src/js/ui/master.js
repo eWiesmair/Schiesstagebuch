@@ -28,6 +28,7 @@ function renderBallisticsSwitch() {
   byId('masterOptics').classList.toggle('hidden', !on);
   byId('masterCombos').classList.toggle('hidden', !on);
   byId('ammoFormBallistics').classList.toggle('hidden', !on);
+  byId('settingsRow-feature-optic-ki').classList.toggle('hidden', !on);
   if (!on) { closeOpticForm(); closeComboForm(); }
   renderWatchCopy();
 }

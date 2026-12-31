@@ -133,7 +133,7 @@ test('Einstellungen → Funktionen: Liste mit „An“/„Aus“, jede Funktion 
   await expect(page.locator('#backupFeatures [data-hub-summary]')).toHaveText(['Aus', 'Aus', 'Aus', 'Aus']);
   await expect(featureStatus(page, 'featureKi')).toHaveCount(0); // ohne Schalter kein Status
   await expect(featureStatus(page, 'featureAmmoKi')).toHaveCount(0);
-  await expect(featureRow(page, 'garminBallistics')).toBeHidden(); // nur mit der Funktion Ballistik
+  for (const id of ['featureOpticKi', 'garminBallistics']) await expect(featureRow(page, id)).toBeHidden(); // nur mit der Funktion Ballistik
 
   await openSection(page, 'featureMantis');
   await expect(page.locator('#settingsPageTitle')).toHaveText('MantisX');
