@@ -1,5 +1,5 @@
 # HANDOFF
-- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/gallant-bohr-n27ppu` (Basis main nach #311) | **Status:** `stabil`, Stand inkl. #314
+- **Datum:** 2026-12-31 | **Branch/Tag:** `claude/gallant-bohr-n27ppu` (Basis main nach #314) | **Status:** `stabil`, Stand inkl. #314 und #315 (nur Test `e2e/githubBackup.spec.js`)
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
@@ -22,7 +22,7 @@ Nur zu den Themen oben; alles andere: README, Abschnitt „Struktur“.
 - Dauerhaftes je Bereich in `docs/Entscheidungen.md`; vor Arbeiten an einem Bereich dessen Abschnitt lesen.
 
 ## Offene Punkte & bekannte Bugs
-- In manchen Claude-Umgebungen scheitern lokal `e2e/githubBackup.spec.js:103` (zuletzt #308) und der Laufzeit-Test an `#panelHits`; bei #310, #311 und #313 lief die E2E-Suite lokal vollständig durch.
+- In manchen Claude-Umgebungen scheitert lokal der Laufzeit-Test an `#panelHits`.
 - Kein konkreter Fehler der App bekannt. Am echten Gerät zu prüfen, Ideen, Einschränkungen: `docs/Offene-Themen.md`.
 
 ## Nächster Schritt
