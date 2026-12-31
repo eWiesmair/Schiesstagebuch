@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 17; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js) · 16: Anschlag bei Langwaffen (position, core/position.js) · 17: Verknüpfung mit dem Termin (appointment, core/appointmentLink.js)
+export const SESSION_SCHEMA_VERSION = 18; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js) · 16: Anschlag bei Langwaffen (position, core/position.js) · 17: Verknüpfung mit dem Termin (appointment, core/appointmentLink.js) · 18: Auflage vorne/hinten und bewegtes Ziel bei Langwaffen, zwei weitere Körperhaltungen (core/position.js)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -66,7 +66,7 @@ export const MAX_RING_MAX = 20;
  *   beim Training (scharf) zusätzlich zu den Treffern; im Setup nur, wenn MantisX in den Einstellungen
  *   freigeschaltet ist (oder der Eintrag schon Daten hat)
  * - feeling: Gefühl beim Schießen (1–5, core/feeling.js)
- * - position: Anschlag bei Langwaffen (core/position.js)
+ * - position: Körperhaltung, Auflage und bewegtes Ziel bei Langwaffen (core/position.js)
  */
 // distance: Feld „Distanz“ (Training, Bewerb, Siegerehrung; nicht bei IPSC)
 export const SESSION_TYPES = {

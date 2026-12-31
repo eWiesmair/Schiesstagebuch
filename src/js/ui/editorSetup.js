@@ -4,7 +4,7 @@ import { plural, sortByName } from '../core/format.js';
 import { applyProfileToState, findProfileForState, ringMaxForProfile } from '../core/profiles.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber, groupWeaponsByType } from '../core/weapons.js';
 import { countHits } from '../core/model.js';
-import { getPosition, offersPosition, POSITIONS } from '../core/position.js';
+import { FRONT_SUPPORT_GROUPS, getStance, offersPosition, offersRearSupport, POSITIONS, REAR_SUPPORTS } from '../core/position.js';
 import { findRangeForState, getRangeMeterDistances } from '../core/ranges.js';
 import { countFilledStages, stageWords } from '../core/stages.js';
 import { store } from '../store.js';
@@ -101,21 +101,35 @@ function renderWeaponSelect() {
   }
 }
 
-// Anschlag wählen; nochmal tippen: keine Angabe
-export function selectPosition(id) {
-  if (getPosition(store.state) === id) delete store.state.position;
-  else store.state.position = id;
+// Karte „Anschlag & Auflage“: Feld setzen; leer bzw. false = keine Angabe (das Feld fehlt dann)
+export function setStanceField(field, value) {
+  if (value) store.state[field] = value;
+  else delete store.state[field];
   commitEditorChange();
 }
 
-function renderPositionButtons() {
-  byId('positionWrap').classList.toggle('hidden', !offersPosition(store.state));
-  const wrap = byId('positionButtons');
-  if (!wrap.childElementCount) {
-    wrap.innerHTML = POSITIONS.map(p => `<button type="button" data-position="${p.id}" class="chip min-w-0 px-1 py-2 text-xs">${p.label}</button>`).join('');
-  }
-  const current = getPosition(store.state);
-  wrap.querySelectorAll('button').forEach(b => setChipOn(b, b.dataset.position === current));
+const NO_STANCE = ['', '— Keine Angabe —'];
+
+function renderStanceCard() {
+  const st = store.state;
+  byId('stanceCard').classList.toggle('hidden', !offersPosition(st));
+  const stance = getStance(st);
+  const options = (list) => list.map(x => [x.id, x.label]);
+  fillSelect(byId('selectPosition'), options(POSITIONS), { first: NO_STANCE });
+  byId('selectPosition').value = stance.position || '';
+  const front = byId('selectSupportFront');
+  fillSelect(front, [], { first: NO_STANCE });
+  FRONT_SUPPORT_GROUPS.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    options(g.items).forEach(([id, label]) => addOption(og, id, label));
+    front.appendChild(og);
+  });
+  front.value = stance.supportFront || '';
+  byId('supportRearWrap').classList.toggle('hidden', !offersRearSupport(st));
+  fillSelect(byId('selectSupportRear'), options(REAR_SUPPORTS), { first: NO_STANCE });
+  byId('selectSupportRear').value = stance.supportRear || '';
+  byId('inputMovingTarget').checked = Boolean(stance.movingTarget);
 }
 
 export function selectRangeById(id) {
@@ -174,7 +188,7 @@ export function renderSetupUI() {
   renderRangeSelect();
   renderWeaponSelect();
   renderAmmoPresetsUI();
-  renderPositionButtons();
+  renderStanceCard();
   renderProfileSelect();
   renderDisciplineUI();
   renderSetupCardSummaries();

@@ -1,10 +1,10 @@
-// Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz, Scheibe und gleichem Anschlag gehören zusammen und
+// Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz, Scheibe und gleichem Anschlag (Körperhaltung, Auflage vorne, bewegtes Ziel) gehören zusammen und
 // werden nie mit anderen gemischt (Nutzer 2026-12-25). Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
 // Fallscheiben: Waffe + Kaliber + Distanz + Anschlag · Anschlag nur bei Langwaffen, ohne Angabe eine eigene Disziplin (Nutzer 2026-12-30) · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
 import { normalizeCaliber } from './ammo.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
-import { getPosition, positionLabel } from './position.js';
+import { describeStance, getStance, rearSupportLabel } from './position.js';
 import { normalizeScoringMode } from './scoring.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from './session.js';
 import { getSessionType, isShootingSession } from './sessionType.js';
@@ -62,9 +62,10 @@ function identify(session, weapons) {
     return { ...base, key: `${weaponKey}|ipsc|${factor}`, title: 'IPSC', subtitle: factor };
   }
   const dist = distanceOf(session);
-  const position = getPosition(session);
-  const title = [dist.label, positionLabel(position)].filter(Boolean).join(' · ');
-  const end = position ? `|${position}` : ''; // ohne Angabe bleibt der Schlüssel wie früher
+  const { position, supportFront, movingTarget } = getStance(session);
+  const title = [dist.label, describeStance(session), movingTarget ? 'bewegt' : ''].filter(Boolean).join(' · ');
+  // ohne Angabe bleibt der Schlüssel wie früher
+  const end = [position, supportFront && `auf:${supportFront}`, movingTarget && 'bewegt'].filter(Boolean).map(k => `|${k}`).join('');
   if (mode === 'plates') return { ...base, key: `${weaponKey}|plates|${dist.key}${end}`, title, subtitle: 'Fallscheiben' };
   const scoring = resolveSessionScoring(session);
   const { target, innerScoring, ringMax } = scoring;
@@ -84,7 +85,7 @@ function toItem(discipline, session) {
 
 /**
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
- * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
+ * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend · Zweibein“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
  *    items: [{ session, shots, value, weight }] (älteste zuerst) }] – Beschriftung und Maße vom neuesten Eintrag.
  */
 export function groupByDiscipline(sessions, weapons = []) {
@@ -234,25 +235,33 @@ export function seriesAverages(discipline, items) {
     .map(({ index, value }) => ({ index, value }));
 }
 
-/** Munition im Vergleich: [{ name, shots, value, meanRadius (mm oder null) }], meiste Schuss zuerst */
-export function compareAmmo(discipline) {
+// Einträge mit Wert nach einem Merkmal zusammenfassen: [{ name, shots, value, meanRadius (mm oder null) }], meiste Schuss zuerst
+function compareGroups(discipline, keyOf, nameOf) {
   const map = new Map();
   measuredItems(discipline).forEach(item => {
-    const name = String(item.session.ammo || '').trim();
-    const key = item.session.ammoId || name.toLowerCase();
+    const key = keyOf(item.session);
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(item);
   });
   return [...map.values()].map(items => {
     const plot = collectPlot(discipline, items);
     return {
-      name: String(items[items.length - 1].session.ammo || '').trim() || 'ohne Angabe',
+      name: nameOf(items[items.length - 1].session) || 'ohne Angabe',
       shots: items.reduce((a, i) => a + i.shots, 0),
       value: averageValue(items),
       meanRadius: enough(plot) ? plot.center.meanRadius : null
     };
   }).sort((a, b) => b.shots - a.shots);
 }
+
+/** Munition im Vergleich (Zeilen wie compareGroups) */
+export function compareAmmo(discipline) {
+  const name = (s) => String(s.ammo || '').trim();
+  return compareGroups(discipline, (s) => s.ammoId || name(s).toLowerCase(), name);
+}
+
+/** Auflage hinten im Vergleich (Langwaffen, Nutzer 2026-12-31: trennt die Disziplinen nicht) */
+export const compareRearSupport = (discipline) => compareGroups(discipline, (s) => getStance(s).supportRear || '', (s) => rearSupportLabel(getStance(s).supportRear));
 
 /* ------------------------------ Gefühl ------------------------------ */
 

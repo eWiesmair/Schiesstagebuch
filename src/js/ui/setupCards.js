@@ -1,11 +1,11 @@
-// Setup-Karten im Editor (Allgemein, Waffe & Munition, Wertung, Ergebnis, MantisX/Laser Academy, Notiz/Bericht):
+// Setup-Karten im Editor (Allgemein, Waffe & Munition, Anschlag & Auflage, Wertung, Ergebnis, MantisX/Laser Academy, Notiz/Bericht):
 // per Kopf auf- und zuklappbar. Standard: alle offen – beim Öffnen/Neuanlegen eines Eintrags wieder alle offen;
 // zugeklappte Karten bleiben zu, solange man zwischen Treffer und Setup wechselt.
 // Zugeklappt zeigt der Kopf eine Kurzinfo (Pille wie in den Einstellungen), offen die Knöpfe (z. B. „Stammdaten“).
 import { awardResultUnit, formatMatchPercent } from '../core/competition.js';
 import { findProfileForState } from '../core/profiles.js';
 import { getWeaponLabel } from '../core/model.js';
-import { getPosition, positionLabel } from '../core/position.js';
+import { describeStance, getStance } from '../core/position.js';
 import { findRangeForState } from '../core/ranges.js';
 import { describeFormat, describeScoring } from '../core/scoring.js';
 import { filledRuns } from '../core/sensor.js';
@@ -15,7 +15,7 @@ import { isSectionOpen, setSectionOpen, setSectionSummary } from './collapsible.
 import { byId } from './dom.js';
 import { formatDayMonth, formatPlain, plural } from '../core/format.js';
 
-const SETUP_CARD_IDS = ['generalCard', 'weaponCard', 'scoringCard', 'resultCard', 'sensorBlock', 'notesCard'];
+const SETUP_CARD_IDS = ['generalCard', 'weaponCard', 'stanceCard', 'scoringCard', 'resultCard', 'sensorBlock', 'notesCard'];
 
 function setSetupCardOpen(cardId, open) {
   if (!open) renderSetupCardSummaries();
@@ -53,7 +53,9 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
 
   const weaponLabel = getWeaponLabel(st);
   const ammo = cfg.live ? String(st.ammo || '').trim() : '';
-  const weapon = [weaponLabel || 'Keine Waffe', ammo, positionLabel(getPosition(st))].filter(Boolean).join(' · ');
+  const weapon = [weaponLabel || 'Keine Waffe', ammo].filter(Boolean).join(' · ');
+
+  const stance = [describeStance(st), getStance(st).movingTarget ? 'bewegt' : ''].filter(Boolean).join(' · ') || 'Keine Angabe';
 
   const withProfile = cfg.live || cfg.result;
   const profile = findProfileForState(profiles, st);
@@ -81,7 +83,7 @@ export function getSetupCardSummaries(st, { ranges = [], profiles = [] } = {}) {
   const len = String(st.competitionReport || '').length;
   const notes = len ? `${len} Zeichen` : 'Leer';
 
-  return { generalCard: general, weaponCard: weapon, scoringCard: scoring, resultCard: result, sensorBlock: sensor, notesCard: notes };
+  return { generalCard: general, weaponCard: weapon, stanceCard: stance, scoringCard: scoring, resultCard: result, sensorBlock: sensor, notesCard: notes };
 }
 
 export function renderSetupCardSummaries() {

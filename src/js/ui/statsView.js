@@ -4,7 +4,7 @@ import { formatCount, formatShortDate, escapeHtml, plural } from '../core/format
 import { getCompetitionName } from '../core/competition.js';
 import { aggregateByWeapon } from '../core/analysis.js';
 import {
-  averageValue, collectPlot, compareAmmo, compareFeelings, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
+  averageValue, collectPlot, compareAmmo, compareFeelings, compareRearSupport, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
   measuredItems, seriesAverages, shortVerdict
 } from '../core/disciplines.js';
 import { feelingLabel, getFeeling } from '../core/feeling.js';
@@ -214,12 +214,12 @@ function renderSeries(discipline, items) {
   })), `${metric.label} je Serie`);
 }
 
-function renderAmmo(discipline) {
+// Vergleichstabelle (Munition, Auflage hinten): ab zwei Zeilen sichtbar; id: Karte, dazu …Metric und …Body
+function renderComparison(id, discipline, rows) {
   const metric = getMetric(discipline);
-  const rows = compareAmmo(discipline);
-  byId('statsAmmo').classList.toggle('hidden', rows.length < 2);
-  byId('statsAmmoMetric').textContent = metric.label;
-  byId('statsAmmoBody').innerHTML = rows.map(r => `
+  byId(id).classList.toggle('hidden', rows.length < 2);
+  byId(`${id}Metric`).textContent = metric.label;
+  byId(`${id}Body`).innerHTML = rows.map(r => `
     <tr>
       <td class="py-2.5 pr-2 font-semibold text-white break-words">${escapeHtml(r.name)}</td>
       <td class="${CELL} text-slate-300">${formatCount(r.shots)}</td>
@@ -254,7 +254,8 @@ function renderDetail(whole) {
   renderTrendChart(discipline);
   renderSeries(discipline, items);
   renderFeelings(discipline);
-  renderAmmo(discipline);
+  renderComparison('statsRear', discipline, compareRearSupport(discipline));
+  renderComparison('statsAmmo', discipline, compareAmmo(discipline));
 }
 
 /* ------------------------------ Ansicht ------------------------------ */

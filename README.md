@@ -187,9 +187,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     DryFire und Weiterbildung zählen als Termin, die **Siegerehrung nicht** (die Cup-Runden sind schon als Bewerbe
     erfasst); ihre Schusszahl (Gesamtzahl des Cups) ist nur Info in Eintrag und Grafik und zählt **nicht** zu den
     Schüssen (Nachweis, Startseite) – sonst doppelt mit den Runden. Schuss je Cup-Runde im Bewerb pflegen. Die Analyse wertet nur Training und Bewerb aus.
-  - **Anschlag** (Training, Bewerb, DryFire mit AR- oder Präzisionsgewehr, nicht bei IPSC; freiwillig): Liegend, Sitzend, Kniend oder Stehend
-    unter der Munition; nochmal tippen löscht die Angabe. Ein Anschlag je Eintrag, bei einem Wechsel ein neuer Eintrag. Steht im Eintrag, im Ergebnisbild
-    neben der Distanz und trennt in der Analyse die Disziplinen; „Neuer Eintrag“ und „Als Vorlage“ übernehmen ihn. Nicht im Nachweis
+  - **Anschlag & Auflage** (eigene Karte bei Training, Bewerb, DryFire mit AR- oder Präzisionsgewehr, nicht bei IPSC; alles freiwillig): Körperhaltung
+    (Liegend, Sitzend, Kniend, Hockend, Stehend, Rückenlage), Auflage vorne (Frei, Riemen, Zweibein, Stativ, Zielstock, Benchrest …), Auflage hinten (nur mit
+    Auflage vorne) und „Bewegtes Ziel“ (ohne Häkchen: statisch). Ein Anschlag je Eintrag, bei einem Wechsel ein neuer Eintrag. Alles steht im Eintrag; Körperhaltung und
+    Auflage vorne auch in der Tagebuch-Liste und im Ergebnisbild neben der Distanz. „Neuer Eintrag“ und „Als Vorlage“ übernehmen alles. Nicht im Nachweis
   - **Gefühl** (Training, Bewerb, DryFire; freiwillig): „Wie hast du dich gefühlt?“ mit fünf Gesichtern von „Sehr schwach“ bis
     „Sehr stark“, unter dem Tastenfeld (IPSC: unter der Liste der Stages) bzw. ohne Treffer am Ende der Angaben; nochmal tippen löscht die Angabe. Steht im Eintrag und in der
     Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
@@ -404,7 +405,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   = Punkt verwenden) und Schusstafel vorher/nachher, Warnung bei mehr als 10 % (V0) bzw. 20 % (BC) Abweichung,
   **Übernehmen** / **Rückgängig** (eine Stufe zurück). Rechner, Tafel, Bild und Druck rechnen dann damit („abgeglichen
   am … aus n Messpunkten“); die Kontrolltabelle der Kombination zeigt weiter die Ausgangswerte. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
-- **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Anschlag (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
+- **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne und bewegtes Ziel (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
   - **Übersicht:** Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt auf kleiner Scheibe, Ø und
@@ -412,7 +413,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Disziplin öffnen:** Einschätzung in Worten (letzte 5 Einträge gegen die 5 davor, ab 6 Einträgen): Ø, Streuung,
     ob der Treffpunkt gewandert ist, wie viele Ringe ein mittiger Treffpunkt brächte, bei Langwaffen die Visierkorrektur.
     Dazu alle Treffer auf einer Scheibe (letzte / davor / alle, Training / Bewerb), Verlauf je Eintrag (Punkt antippen
-    öffnet ihn; ab 60 Einträgen Jahresmittel), Ø je Serie innerhalb des Trainings und Munition im Vergleich.
+    öffnet ihn; ab 60 Einträgen Jahresmittel), Ø je Serie innerhalb des Trainings, Munition und Auflage hinten im Vergleich.
   - **Gefühl** (wenn angegeben): Gesicht unter jedem Punkt im Verlauf, Ø je Gefühl als Tabelle (ab zwei verschiedenen Angaben), Vergleich
     starker mit schwachen Tagen in Worten ab je 3 Einträgen und in der Einschätzung, ob du dich zuletzt besser gefühlt hast als davor.
   - Aussagen zur Trefferlage brauchen Einträge mit Trefferbild (ab 15 Treffern). „Gewandert“ steht nur dort, wo der
@@ -598,7 +599,7 @@ src/
       analysis.js     Tagebuch-Filter, Waffen-Tabelle der Analyse
       disciplines.js  Analyse je Disziplin: Einträge gruppieren, Entwicklung, Trefferlage über mehrere Einträge, Serien, Munition, Gefühl, Texte
       feeling.js      Gefühl eines Eintrags (1–5): Prüfung, Bezeichnungen
-      position.js     Anschlag eines Eintrags mit Langwaffe (liegend, sitzend, kniend, stehend): Prüfung, Bezeichnungen
+      position.js     Anschlag eines Eintrags mit Langwaffe (Körperhaltung, Auflage vorne/hinten, bewegtes Ziel): Listen, Prüfung, Bezeichnungen
       appointmentLink.js Verknüpfung eines Eintrags mit seinem Termin (Feld appointment)
       trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)

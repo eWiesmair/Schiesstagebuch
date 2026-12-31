@@ -131,9 +131,9 @@ list(12, i => rings(3 + i * 15, {
 const WOBBLE = [1, 0.88, 1.1, 0.94, 1.08, 0.9, 1.04];
 const STEADY = list(20, () => Math.hypot(gauss(), gauss()) * 46);
 list(7, i => rings(8 + i * 21, { ...gun(P9), ...shells(A124), distance: '25m', mode: 'demo_sp_duel', bullet: 9, radii: STEADY.map(r => r * WOBBLE[i]) }));
-// Büchse 100 m: Streuung gleich, Treffpunkt nach rechts oben gewandert (Visierkorrektur), alle liegend
+// Büchse 100 m: Streuung gleich, Treffpunkt nach rechts oben gewandert (Visierkorrektur), alle liegend mit Zweibein
 list(10, i => rings(5 + i * 17, {
-  ...gun(B308), ...shells(A168), distance: '100m', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2, feeling: 3 + (i % 2), position: 'prone',
+  ...gun(B308), ...shells(A168), distance: '100m', bullet: 7.8, series: 3, sd: 15, x: i < 5 ? 38 : 3, y: i < 5 ? 33 : 2, feeling: 3 + (i % 2), position: 'prone', supportFront: 'bipod', supportRear: i % 2 ? 'none' : 'bag',
   ...(i === 7 ? cup('Demo-Cup Langwaffe', 3, 18) : {})
 }));
 // KK-Pistole: zu wenige Einträge für eine Einschätzung

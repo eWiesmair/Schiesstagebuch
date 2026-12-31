@@ -92,6 +92,12 @@ welche Datei was macht in der [README](../README.md#struktur).
     Trainings mit derselben Waffe am selben Tag weiter als einen Termin.
   - E4 A: im Ergebnisbild neben der Distanz. Nicht bei IPSC, nicht auf Scheibenkarten und nicht im Nachweis.
   - Das Feld `position` fehlt ohne Angabe ganz (wie `feeling`, siehe Analyse). Datenformat 16, weil ältere App-Versionen es beim Speichern verwerfen.
+- **Auflage und bewegtes Ziel** (Nutzer 2026-12-31, E1–E4 je A): eigene Karte „Anschlag & Auflage“ mit Dropdowns statt Knöpfen (Listen des Nutzers in `core/position.js`).
+  Datenformat 18. Neue Werte dort nur ergänzen, IDs nie ändern.
+  - E1 A: Tagebuch-Liste mit eigener Zeile „Sitzend · Aufgelegt“, nur mit Angabe. Verworfen: Zeile 1 neben der Art (bei 360 px in 71 von 84 Fällen abgeschnitten),
+    im Titel (ebenso bei langen Namen). Startseite unverändert.
+  - Auflage hinten nur mit Auflage vorne (nicht bei Frei und Riemen). Kurzformen („Dreibeinstock“) für Liste, Bild und Analyse.
+  - E3 A: ein Häkchen „Bewegtes Ziel“, ohne gilt statisch (verworfen: Auswahl „Statisch / Bewegt“). E4 A: „Zweipunkt-Stütze (Tripod)“ heißt „Dreibein / Stativ (Heckauflage)“.
 - **Schüsse von der Uhr** (`core/watchLink.js`, Nutzer 2026-12-29): Link `#uhr?…`, nur IPSC. Statisches Training kommt nur über die KI-Bilderkennung
   (Treffer-Link); verworfen: ein Kennzeichen „Dynamisch/Statisch“ im Link.
   - E9 B: Steht im Eintrag schon eine Schusszahl, überschreibt die Uhr sie, mit „Rückgängig“ (verworfen: nur leere Stages füllen). Das Fenster sagt vorher,
@@ -108,6 +114,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Disziplin = Waffe + Kaliber + Distanz + Scheibe + Punkte (1–10 + X und 1–11 getrennt), beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
 - Bei Langwaffen trennt auch der Anschlag die Disziplinen (Nutzer 2026-12-30, E3 A), sonst drückt stehend den Schnitt von liegend. Einträge ohne Angabe bleiben
   eine eigene Disziplin mit dem bisherigen Schlüssel. Verworfen: gemeinsame Disziplin mit Tabelle „Anschlag im Vergleich“.
+- Dazu trennen Auflage vorne und bewegtes Ziel; die Auflage hinten nicht, sie steht als Vergleichstabelle (Nutzer 2026-12-31, E2 A). Verworfen: alle vier Angaben
+  trennen (jede Kombination bräuchte wieder 6 Einträge).
 - Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
 - Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
