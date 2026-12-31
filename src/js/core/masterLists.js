@@ -10,6 +10,7 @@ import { sanitizeCardList } from './cards.js';
 import { resolveStartupMasterData, sanitizeScoringProfileList } from './profiles.js';
 import { sanitizeWeaponList } from './weapons.js';
 import { sanitizeOpticList } from './optics.js';
+import { sanitizeReticleList } from './ownReticles.js';
 import { sanitizeClubList, sanitizeShooter } from './people.js';
 import { sanitizeRangeList } from './ranges.js';
 import { sanitizeTargetList } from './targets.js';
@@ -19,6 +20,7 @@ export const MASTER_LISTS = [
   { key: 'customWeapons', sanitize: sanitizeWeaponList },
   { key: 'customAmmo', sanitize: sanitizeAmmoList },
   { key: 'customOptics', sanitize: sanitizeOpticList },
+  { key: 'customReticles', sanitize: sanitizeReticleList },
   { key: 'customCombos', sanitize: sanitizeComboList },
   { key: 'customRanges', sanitize: sanitizeRangeList },
   { key: 'clubs', sanitize: sanitizeClubList },

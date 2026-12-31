@@ -1,11 +1,13 @@
-// Stammdaten löschen: eine Regel für alle Arten (Waffe, Munition, Optik, Kombination, Schießstand, Scheibe,
+// Stammdaten löschen: eine Regel für alle Arten (Waffe, Munition, Optik, Absehen, Kombination, Schießstand, Scheibe,
 // Wertungsmodus, Scheibenkarte, Verein, Behördenkontakt).
 // - Gesperrt, solange ein anderer Stammdatensatz davon abhängt und sonst unbrauchbar würde
 //   (Waffe/Optik/Munition in einer Kombination, Scheibe in einem Wertungsmodus mit Ringwertung,
 //   Waffe/Schießstand/Wertungsmodus in einer Scheibenkarte).
 // - Gespeicherte Einträge sperren nicht: sie behalten ihre Angaben (ID und Name); die Rückfrage nennt die Anzahl.
+// - Absehen in einer Optik sperrt nicht: Der Name bleibt bei der Optik stehen; die Rückfrage nennt die Optiken (Nutzer 2026-12-31).
 // Rückfrage und Rückgängig: ui/master/common.js (confirmRemoveMaster) über ui/dialogs.js (deleteWithUndo).
 import { comboLabel } from './combos.js';
+import { ownReticleOf } from './ownReticles.js';
 import { countSessionsWithProfile } from './profiles.js';
 import { countSessionsUsing } from './refs.js';
 import { plural } from './format.js';
@@ -16,6 +18,7 @@ const REMOVAL_RULES = {
   weapon: { sessionKey: 'weaponId', comboKey: 'weaponId', cardKey: 'weaponId' },
   ammo: { sessionKey: 'ammoId', comboKey: 'ammoId' },
   optic: { comboKey: 'opticId' },
+  reticle: { opticKey: 'reticleId' },
   range: { sessionKey: 'rangeId', cardKey: 'rangeId' },
   profile: { sessionProfile: true, cardKey: 'profileId' },
   target: { profileTarget: true },
@@ -32,7 +35,8 @@ const quoted = (names) => names.map(n => `„${n}“`).join(', ');
 /**
  * Was beim Löschen betroffen ist. data: { sessions, customCombos, customWeapons, customOptics, customAmmo,
  * scoringProfiles, targetCards } (Form des UI-Stores).
- * Liefert { blockers: [{ label, names }], sessions } – blockers leer = Löschen erlaubt.
+ * Liefert { blockers: [{ label, names }], sessions, uses? } – blockers leer = Löschen erlaubt; uses: [{ label, names }] =
+ * verwendet, ohne zu sperren (nur Absehen).
  */
 export function planMasterRemoval(kind, id, data = {}) {
   const rule = REMOVAL_RULES[kind] || {};
@@ -52,7 +56,9 @@ export function planMasterRemoval(kind, id, data = {}) {
   }
   const sessions = rule.sessionProfile ? countSessionsWithProfile(data.sessions, id, data.scoringProfiles)
     : rule.sessionKey ? countSessionsUsing(data.sessions, rule.sessionKey, id) : 0;
-  return { blockers, sessions };
+  if (!rule.opticKey) return { blockers, sessions };
+  const optics = (data.customOptics || []).filter(o => o && (o[rule.opticKey] === id || ownReticleOf(o, data.customReticles)?.id === id));
+  return { blockers, sessions, uses: optics.length ? [{ label: optics.length === 1 ? 'Optik' : 'Optiken', names: optics.map(o => o.name) }] : [] };
 }
 
 // Hinweis, wenn gesperrt: „X“ wird noch verwendet: Kombination „A“ (bitte zuerst dort ändern oder löschen).
@@ -66,7 +72,8 @@ export function describeRemovalQuestion(name, plan, note = '') {
   const used = plan.sessions
     ? ` In ${plural(plan.sessions, 'Eintrag', 'Einträgen')} verwendet. Gespeicherte Einträge behalten ihre Angaben.`
     : '';
-  return `„${name}“ löschen?${used}${note ? ` ${note}` : ''}`;
+  const uses = (plan.uses || []).map(u => ` Verwendet in ${u.label} ${quoted(u.names)}. Dort bleibt nur der Name stehen.`).join('');
+  return `„${name}“ löschen?${used}${uses}${note ? ` ${note}` : ''}`;
 }
 
 /** Gelöschten Datensatz an seiner alten Stelle wieder einfügen (unverändert, falls die ID inzwischen wieder da ist). */

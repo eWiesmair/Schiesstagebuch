@@ -26,6 +26,7 @@ export const SYNC_LIST_KINDS = {
   customWeapons: 'weapon',
   customAmmo: 'ammo',
   customOptics: 'optic',
+  customReticles: 'reticle',
   customCombos: 'combo',
   customRanges: 'range',
   scoringProfiles: 'profile',

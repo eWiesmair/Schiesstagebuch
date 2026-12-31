@@ -1,12 +1,12 @@
-// Absehen als Grafik (Phase 2): Katalog-Absehen mit Haltemarken (VPA-2, VCO-1, VEP-CDR), Jagdabsehen nach Abdeckmaßen
-// (4A-I) bzw. ein Hilfsraster für eigene Absehen, dazu das X = die Stelle des Absehens, die aufs Ziel gelegt wird.
+// Absehen als Grafik (Phase 2): eingebaute Absehen mit Haltemarken (VPA-2, VCO-1, VEP-CDR), Jagdabsehen nach Abdeckmaßen
+// (4A-I), eigene Absehen aus Bausteinen (core/ownReticles.js) bzw. ein Hilfsraster, wenn nur der Name bekannt ist, dazu das X = die Stelle des Absehens, die aufs Ziel gelegt wird.
 //
 // Koordinaten in Absehen-Einheiten (mrad bzw. MOA, wie im Glas abgelesen), x nach rechts, y nach unten.
 // Vorzeichen aus holdOutput: Höhe + = höher halten → X unter der Mitte (y > 0);
 // Seite + = nach rechts halten (Wind von rechts) → X links der Mitte (x < 0).
-import { findReticle } from '../reticles.js';
+import { hasReticleDrawing, toCatalogReticle } from '../ownReticles.js';
 import { MOA_PER_MRAD } from '../shotPlot.js';
-import { magRange, opticReticle } from './hold.js';
+import { knownReticle, magRange, opticReticle } from './hold.js';
 import { formatFixed } from '../format.js';
 import { unitShort } from '../optics.js';
 
@@ -20,13 +20,17 @@ const NIGHT = { ink: '#dfe6ee', muted: '#8b97a8', illum: '#ff4d4d', mark: '#f5b5
 let pal = DAY;
 
 /**
- * Was sich zeichnen lässt: { kind: 'vpa2' | 'vco1' | 'cdr' | 'hunt' | 'grid', unit, name, reticle } oder null
- * (Katalog-Absehen ohne Haltemarken und ohne Abdeckmaße → keine Grafik). Eigene Absehen → Hilfsraster in der Optik-Einheit.
+ * Was sich zeichnen lässt: { kind: 'vpa2' | 'vco1' | 'cdr' | 'hunt' | 'own' | 'grid', unit, name, reticle } oder null
+ * (Katalog-Absehen ohne Haltemarken und ohne Abdeckmaße → keine Grafik). own: eigenes Absehen mit Maßen (withReticle);
+ * nur ein Name bzw. ohne Maße → Hilfsraster in der Einheit des Absehens (sonst der Optik).
  * hunt (Jagdabsehen wie 4A-I, SFP ohne Marken): Abdeckmaße bei der Vergrößerung mag (fehlt = größte), dazu sub in mrad.
  */
 export function drawableReticle(optic, mag = null) {
   if (!optic) return null;
-  const r = findReticle(optic.reticleId);
+  const r = knownReticle(optic);
+  if (r && r.own) {
+    return hasReticleDrawing(r.own) ? { kind: 'own', unit: r.unit, name: r.name, reticle: r } : { kind: 'grid', unit: r.unit, name: r.name, reticle: null };
+  }
   if (r) {
     if (r.subtensions) return huntDrawable(r, optic, mag);
     if (r.holdMarks !== true) return null;
@@ -38,6 +42,9 @@ export function drawableReticle(optic, mag = null) {
   const unit = opticReticle(optic).unit === 'moa' ? 'moa' : 'mrad';
   return { kind: 'grid', unit, name: optic.reticleName || 'Hilfsraster', reticle: null };
 }
+
+/** Eigenes Absehen (Datensatz aus core/ownReticles.js) ohne Optik zeichnen: Liste, Formular, Detailseite; null ohne Maße */
+export const ownDrawable = (rec) => (hasReticleDrawing(rec) ? { kind: 'own', unit: rec.unit, name: rec.name, reticle: toCatalogReticle(rec) } : null);
 
 /**
  * Abdeckmaße eines SFP-Jagdabsehens bei Vergrößerung mag in mrad (Strich, Balken, Abstand der Balkenspitzen, Punkt):
@@ -70,7 +77,29 @@ export function reticleExtent(drawable) {
   const r = drawable.reticle;
   if (drawable.kind === 'vpa2') return { up: r.scale.up, down: r.scale.down, side: r.scale.left };
   if (drawable.kind === 'vco1') return { up: null, down: r.bdc[r.bdc.length - 1].mrad, side: r.sideScale.to };
+  if (drawable.kind === 'own') return ownExtent(r.own);
   return null;
+}
+
+// Eigenes Absehen: so weit reichen Skala, Fallpunkte und Windpunkte (null = dort keine Marken)
+const largest = (values) => { const v = Math.max(0, ...values.filter(finite)); return v > 0 ? v : null; };
+function ownExtent(r) {
+  return {
+    up: r.step !== null ? r.up : null,
+    down: largest([r.step !== null ? r.down : null, ...r.drops.map(d => d.value), ...r.windRows.map(w => w.drop)]),
+    side: largest([r.sideStep !== null ? r.side : null, ...r.windRows.flatMap(w => w.dots)])
+  };
+}
+
+// … und so weit das ganze Absehen samt Balkenspitzen und Kreis (halbe Kantenlänge für „Gesamt“ und die Vorschau)
+function ownHalf(r) {
+  const k = unitScale(r.unit);
+  const ext = ownExtent(r);
+  const marks = largest([ext.up, ext.down, ext.side, r.postSide, r.postDown, r.postUp]);
+  // ein großer Kreis (1×-Ring) soll eine feine Skala nicht verkleinern
+  const ring = r.ring !== null ? r.ring / 2 : null;
+  const far = marks !== null && ring !== null && ring > marks * 2.5 ? marks : largest([marks, ring]);
+  return r3(Math.max(k, (far || 3 * k) * 1.12));
 }
 
 // Haltepunkt jenseits der Teilung (mit etwas Spielraum)?
@@ -124,8 +153,10 @@ export function markCaption(mark, unit, { turret = null, outside = false, scale 
 
 // Ansicht-Knöpfe (Entscheidung 4A) für Absehen mit fester Zeichnung; FFP mit Sehfeld hat eigene Knöpfe (1×–8×)
 const VPA2_VIEWS = [['auto', 'Haltebereich'], ['ret', 'Strichplatte'], ['all', 'Gesamt'], ['mid', 'Mitte']];
+const OWN_VIEWS = [['auto', 'Haltebereich'], ['all', 'Gesamt']];
 export function reticleViews(drawable) {
-  return drawable && drawable.kind === 'vpa2' ? VPA2_VIEWS.map(([key, label]) => ({ key, label })) : null;
+  const views = drawable ? { vpa2: VPA2_VIEWS, own: OWN_VIEWS }[drawable.kind] : null;
+  return views ? views.map(([key, label]) => ({ key, label })) : null;
 }
 
 /**
@@ -145,6 +176,7 @@ export function viewFrame(drawable, view = 'auto', focus = null) {
     const tips = drawable.sub.gap / 2;
     return { cx: 0, cy: 0, half: r3(Math.max(autoHalf(focus, unit), Math.min(tips + Math.max(1.2, tips * 0.25), 40))), glass: null };
   }
+  if (drawable && drawable.kind === 'own' && view === 'all') return { cx: 0, cy: 0, half: ownHalf(drawable.reticle.own), glass: null };
   if (!drawable || drawable.kind !== 'vpa2') return { cx: 0, cy: 0, half: autoHalf(focus, unit), glass: null };
   const glass = 12.4;
   if (view === 'ret') return { cx: 0, cy: 0, half: 8, glass };
@@ -186,9 +218,9 @@ export function outsideAdvice(drawable, o, optic) {
     const click = (optic.unit || 'mrad') === ret.unit ? optic.clickValue
       : ret.unit === 'moa' ? optic.clickValue * MOA_PER_MRAD : optic.clickValue / MOA_PER_MRAD;
     const n = Math.ceil((o.full.up - ext.down) / f / click - 1e-9);
-    parts.push(o.mode === 'combined' ? '„Absehen bis“ kleiner stellen' : `oder „Kombiniert“ ab ${n} Klicks am Turm`);
+    parts.push(o.mode === 'combined' ? '„Absehen bis“ kleiner stellen' : `${parts.length ? 'oder ' : ''}„Kombiniert“ ab ${n} Klicks am Turm`);
   }
-  if (sideOut && !parts.length) parts.push('Seite am Turm drehen');
+  if (!parts.length) parts.push(sideOut ? 'Seite am Turm drehen' : 'Höhe am Turm drehen');
   return `Haltepunkt außerhalb der Teilung – ${parts.join(' · ')}`;
 }
 
@@ -368,6 +400,91 @@ function drawHunt(d, half) {
   ];
 }
 
+// Eigenes Absehen aus Bausteinen. Strichlängen und Schrift sind Vorgaben der Zeichnung (nicht gemessen); Lage und Durchmesser
+// kommen aus dem Datensatz. Ohne Skala läuft die feine Linie („postLine“) wie beim Jagdabsehen durch das ganze Bild.
+function drawOwn(r, half) {
+  const out = [];
+  const k = unitScale(r.unit);
+  const minDot = half / 150;
+  const fs = Math.min(half / 17, 0.55 * k);
+  const ink = (...w) => out.push(line(...w, 1.3));
+  const far = Math.max(half * 3, 60 * k);
+  const gap = r.gap || 0;
+  const near = (a, b) => Math.abs(a / b - Math.round(a / b)) < 1e-6;
+  const ext = ownExtent(r);
+  // Balken und feine Linie dorthin
+  const w = Math.max(r.postWidth || 0.5 * k, half / 60);
+  if (r.postSide !== null) out.push(rect(r.postSide, -w / 2, far, w), rect(-r.postSide - far, -w / 2, far, w));
+  if (r.postDown !== null) out.push(rect(-w / 2, r.postDown, w, far));
+  if (r.postUp !== null) out.push(rect(-w / 2, -r.postUp - far, w, far));
+  const scaleless = ext.down === null && ext.side === null;
+  const reach = (marks, post) => largest([marks, r.postLine ? (post !== null ? post : scaleless ? far : null) : null]);
+  const down = reach(largest([r.step !== null ? r.down : null, ...r.drops.map(d => d.value)]), r.postDown);
+  const side = reach(r.sideStep !== null ? r.side : null, r.postSide);
+  const up = reach(ext.up, r.postUp);
+  if (down) ink(0, gap, 0, down);
+  if (up) ink(0, -up, 0, -gap);
+  if (side) { const from = Math.max(gap, r.sideFrom || 0); ink(from, 0, side, 0); ink(-side, 0, -from, 0); }
+  // Teilstriche: beschriftete und jeder zweite lang (halber Abstand je Seite), die übrigen halb so lang
+  const long = (v, step) => near(v, 2 * step) || (r.labelStep !== null && near(v, r.labelStep));
+  const strokes = (from, to, step, draw) => { for (let i = 1; i * step <= to + 1e-9; i += 1) if (i * step >= from - 1e-9) draw(i * step); };
+  const labelled = (v) => r.labelStep !== null && near(v, r.labelStep);
+  const num = (x, y, v, anchor = 'middle') => out.push(text(x, y, realText(v), fs, pal.ink, anchor));
+  const rowAt = (v) => r.windRows.find(row => Math.abs(row.drop - v) < 1e-6);
+  if (r.step !== null) {
+    const t = (v) => (long(v, r.step) ? 0.5 : 0.25) * r.step;
+    if (r.down !== null) strokes(gap, r.down, r.step, v => {
+      ink(-t(v), v, t(v), v);
+      if (!labelled(v)) return;
+      // neben der Windpunkt-Reihe außen, sonst rechts neben der Achse
+      const row = rowAt(v);
+      const x = row ? row.dots[row.dots.length - 1] + Math.max(fs * 1.3, 0.5 * k) : t(v) + fs * 0.7;
+      num(x, v, v);
+      if (row) num(-x, v, v);
+    });
+    if (r.up !== null) strokes(gap, r.up, r.step, v => {
+      ink(-t(v), -v, t(v), -v);
+      if (labelled(v)) num(t(v) + fs * 0.7, -v, v);
+    });
+  }
+  if (r.sideStep !== null && r.side !== null) {
+    const from = Math.max(gap, r.sideFrom || 0);
+    const both = (v, up1, down1) => [-1, 1].forEach(s => ink(v * s, -up1, v * s, down1));
+    strokes(from, r.side, r.sideStep, v => {
+      const t = (long(v, r.sideStep) ? 0.5 : 0.25) * r.sideStep;
+      both(v, t, t);
+      if (labelled(v)) [-1, 1].forEach(s => num(v * s, -t - fs * 0.75, v));
+    });
+    if (r.sideFine !== null) strokes(Math.max(from, r.sideFineFrom || 0), r.side, r.sideFine, v => { if (!near(v, r.sideStep)) both(v, 0.25 * r.sideStep, 0); });
+  }
+  r.windRows.forEach(({ drop, dots }) => dots.forEach(d => {
+    const size = r.windDotEven !== null && near(d, 2) ? r.windDotEven : r.windDot || 0.1 * k;
+    const rad = Math.max(size / 2, minDot * (r.windDotEven !== null && near(d, 2) ? 1.5 : 1));
+    out.push(dot(d, drop, rad), dot(-d, drop, rad));
+  }));
+  // Fallpunkte: Querstrich, Zahl außerhalb der Windpunkte
+  r.drops.forEach(({ label, value }) => {
+    const t = 0.35 * k;
+    ink(-t, value, t, value);
+    if (!label) return;
+    const row = rowAt(value);
+    const x = (row ? row.dots[row.dots.length - 1] : t) + Math.max(fs * 1.3, 0.45 * k);
+    [-x, x].forEach(at => out.push(text(at, value, escapeText(label), fs, pal.ink, 'middle')));
+  });
+  if (r.ring !== null) {
+    const width = Math.max(r.ringWidth || 0.1 * k, half / 120);
+    const rad = r.ring / 2 - (r.ringWidth || 0) / 2; // Ø = Außenmaß
+    if (r.ringShape === 'full') out.push(`<circle cx="0" cy="0" r="${r3(rad)}" fill="none" stroke="${pal.illum}" stroke-width="${r3(width)}"/>`);
+    else if (r.ringShape === 'open') out.push(arc(rad, 150, 30, pal.illum, width));
+    else [0, 90, 180, 270].forEach(a => out.push(arc(rad, a + 12, a + 78, pal.illum, width)));
+  }
+  if (r.dot !== null) out.push(dot(0, 0, Math.max(r.dot / 2, minDot * 1.2), pal.illum));
+  return out;
+}
+
+// Namen und Fallpunkt-Zahlen kommen vom Nutzer (auch aus Backup und Link) → im SVG maskieren
+const escapeText = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
 function drawGrid(unit, view) {
   const out = [];
   const k = unitScale(unit);
@@ -475,7 +592,8 @@ function drawMark(mark, view, size, o = {}) {
 // Kleine Vorschau eines Katalog-Absehens (Optik-Formular, Detailseite): Ausschnitt in mrad je Absehen-Art
 const PREVIEW_HALF = { vpa2: 11, cdr: 48, hunt: 7 };
 export function reticlePreviewSvg(drawable, id) {
-  return reticleSvg(drawable, { half: PREVIEW_HALF[drawable.kind] ?? 7, id });
+  const half = drawable.kind === 'own' ? ownHalf(drawable.reticle.own) : PREVIEW_HALF[drawable.kind] ?? 7;
+  return reticleSvg(drawable, { half, id });
 }
 
 export function reticleSvg(drawable, {
@@ -491,9 +609,10 @@ export function reticleSvg(drawable, {
   else if (drawable.kind === 'vco1') body = drawVco1(drawable.reticle, h);
   else if (drawable.kind === 'cdr') body = drawCdr(drawable.reticle, h);
   else if (drawable.kind === 'hunt') body = drawHunt(drawable, h);
+  else if (drawable.kind === 'own') body = drawOwn(drawable.reticle.own, h);
   else body = drawGrid(drawable.unit, view);
   const clip = `${id}-clip`;
-  const aria = drawable.kind === 'grid' ? 'Hilfsraster' : `Absehen ${drawable.name}`;
+  const aria = drawable.kind === 'grid' ? 'Hilfsraster' : `Absehen ${escapeText(drawable.name)}`;
   const [gx, gy, gr] = finite(glass) && glass > 0 ? [0, 0, glass] : [cx, cy, h * 0.985];
   const m = mark ? drawMark(mark, view, smallMark ? (h > 60 ? 40 : 26) : 13, marks) : { clip: [], over: [] };
   const parts = [

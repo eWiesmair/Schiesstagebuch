@@ -13,7 +13,7 @@ import { comboLabel } from '../../core/combos.js';
 import { dbGetMeta } from '../../core/db.js';
 import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
-import { comboRefs } from '../comboStore.js';
+import { comboRefs, resolvedOptic } from '../comboStore.js';
 import { persist } from '../persist.js';
 import { refreshView } from '../router.js';
 
@@ -45,7 +45,7 @@ export function currentCombo() {
   return list.find(c => c.id === state.comboId) || combos()[0]?.c || null;
 }
 
-export const opticOf = (combo) => store.customOptics.find(o => o.id === combo.opticId) || null;
+export const opticOf = (combo) => resolvedOptic(store.customOptics.find(o => o.id === combo.opticId) || null);
 export const gridOf = (combo) => (state.grids[combo.id] ? sanitizeGrid(state.grids[combo.id], combo.zeroDistanceM) : defaultGrid(combo.zeroDistanceM));
 export const distanceOf = (combo) => state.distanceM ?? (combo.zeroDistanceM !== null && combo.zeroDistanceM <= 75 ? 100 : 300);
 

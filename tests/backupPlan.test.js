@@ -9,6 +9,7 @@ import { sanitizeComboList } from '../src/js/core/combos.js';
 import { sanitizeWeaponList } from '../src/js/core/weapons.js';
 import { cloneSessionToEditor, createNewEditorState } from '../src/js/core/model.js';
 import { sanitizeOpticList } from '../src/js/core/optics.js';
+import { sanitizeReticleList } from '../src/js/core/ownReticles.js';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { toStoredSession } from '../src/js/core/session.js';
 import { defaultShareSelection, isSelectableShareItem, shareItemKey } from '../src/js/core/share.js';
@@ -21,7 +22,7 @@ function stored(id, updatedAt, overrides = {}) {
 }
 
 const empty = (extra = {}) => ({
-  sessions: [], customWeapons: [], customAmmo: [], customOptics: [], customCombos: [], customRanges: [], clubs: [],
+  sessions: [], customWeapons: [], customAmmo: [], customOptics: [], customReticles: [], customCombos: [], customRanges: [], clubs: [],
   authorityLog: [], targets: [], scoringProfiles: [], shooter: null, settings: {}, mantisDeletedIds: [], ...extra
 });
 const backup = (data) => JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], ...data })));
@@ -188,6 +189,22 @@ describe('Backup wiederherstellen: Stammdaten', () => {
     const oldPlan = planBackupRestore(empty({ customOptics }), old, { nowIso: NOW });
     expect(cat(oldPlan, 'customOptics')).toBeUndefined();
     expect(restore(empty({ customOptics }), old).meta.customOptics).toBeUndefined();
+  });
+
+  it('Eigenes Absehen übersteht Export und Einspielen; der Dialog nennt Unterschiede lesbar; ältere Backups ohne Feld', () => {
+    const reticle = { id: 'ret_1', name: 'Muster MR-2', unit: 'mrad', step: 1, down: 10, windRows: [{ drop: 2, dots: [1, 2] }] };
+    const customReticles = sanitizeReticleList([reticle]);
+    const customOptics = sanitizeOpticList([{ id: 'opt_1', name: 'Testoptik', reticleId: 'ret_1', reticleName: 'Muster MR-2' }]);
+    const file = backup({ customReticles, customOptics });
+    expect(restore(empty(), file).meta).toEqual({ customReticles, customOptics });
+    const mine = { customReticles: sanitizeReticleList([{ ...reticle, down: 8, windRows: [] }]), customOptics: sanitizeOpticList([{ id: 'opt_1', name: 'Testoptik', reticleId: 'vpa2' }]) };
+    const plan = planBackupRestore(empty(mine), file, { nowIso: NOW });
+    const changes = (key) => cat(plan, key).items[0].changes.map(({ label, from, to }) => [label, from, to]);
+    expect(changes('customReticles')).toEqual([['Höhe: unten bis', '8', '10'], ['Windpunkte', '—', '2: 1–2']]);
+    expect(changes('customOptics')).toEqual([['Absehen', 'VPA-2 MIL (Vector Optics)', 'Muster MR-2']]);
+    const old = backup({});
+    delete old.customReticles;
+    expect(cat(planBackupRestore(empty({ customReticles }), old, { nowIso: NOW }), 'customReticles')).toBeUndefined();
   });
 
   it('Wartung der Waffe übersteht Export und Einspielen; der Abgleich-Dialog nennt den Unterschied', () => {

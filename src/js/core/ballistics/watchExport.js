@@ -63,7 +63,8 @@ function comboRecord(combo, refs, setup, optic, calc) {
     [n(range.min, 1), n(range.max, 1)].join(','),
     MODE_LETTERS[mode],
     modes.map(m => MODE_LETTERS[m]).join(''),
-    (ret.bdc || []).map(b => `${cleanName(b.label || b.name, 12)}:${n(b.mrad, 2)}`).join(','),
+    // die Uhr liest Fallpunkte in mrad
+    ((ret.unit === 'mrad' && ret.bdc) || []).map(b => `${cleanName(b.label || b.name, 12)}:${n(b.mrad, 2)}`).join(','),
     optic.zeroStop && finite(optic.travelAboveZero) ? n(optic.travelAboveZero, 2) : '',
     [dist.step, dist.min, dist.max].join(',')
   ].join(';');

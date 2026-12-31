@@ -31,6 +31,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Texte im Ballistik-Rechner (#280) | Rückmeldung des Nutzers angekündigt |
 | KI-Munitionsdaten (#303) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen |
 | KI-Optikdaten (#318) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Optiken (Name und Datenblatt), Werte gegen das Datenblatt prüfen, auch eine bereits angelegte |
+| Absehen als Stammdaten | eigenes Absehen anlegen, mit der Herstellerzeichnung vergleichen und Häkchen setzen; Zeichnung und „Kombiniert“ im Rechner |
 | Ballistik „Kombiniert“ neu | am Stand mit der Paragon: Marke auf dem Strich + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“ bei Böen, Grenze „Absehen bis“ bei 6× und 15× |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
@@ -43,9 +44,9 @@ Angaben, die fehlen:
 
 ## 2. Mögliche nächste Themen
 
-### Absehen als Stammdaten, KI-Absehen
-- Konzept freigegeben (Nutzer 2026-12-31, E1–E5 A): `docs/Entscheidungen.md`, „Stammdaten und Wartung“. Teil 1 (KI-Optikdaten) ist gebaut.
-- Teil 2: Absehen als eigene Liste (neues Datenformat; alle Stellen unter „Neue Stammdaten-Liste“ ebenda). Teil 3: KI-Absehen mit eigenem Link. Vor dem Start beim Nutzer nachfragen.
+### KI-Absehen
+- Konzept freigegeben (Nutzer 2026-12-31, E1–E5 A): `docs/Entscheidungen.md`, „Stammdaten und Wartung“. Teil 1 (KI-Optikdaten) und Teil 2 (Absehen als Stammdaten) sind gebaut.
+- Teil 3 (beauftragt 2026-12-31): KI-Absehen mit eigenem Link; die KI liefert Optik und Absehen in einer Antwort, die App verbindet sie über den Namen.
 
 ### GitHub-Ablage
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,

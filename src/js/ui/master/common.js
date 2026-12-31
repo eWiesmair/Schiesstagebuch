@@ -28,12 +28,13 @@ export function setError(id, message) {
 }
 
 // Listenzeile (Nutzer G1 A): ganze Zeile öffnet die Detailseite (ui/itemPage.js), rechts nur „›“.
-// label: Name für die Ansage „… öffnen“ (Standard: Titel); action: Wort statt nur „›“ („Starten ›“)
-export function createMasterRow({ icon, title, subtitle, label, action = '', onOpen }) {
+// badge: { text, tone: 'ok' | 'warn' } rechts; label: Name für die Ansage „… öffnen“ (Standard: Titel); action: Wort statt nur „›“ („Starten ›“)
+export function createMasterRow({ icon, title, subtitle, badge, label, action = '', onOpen }) {
   const row = document.createElement('button');
   row.type = 'button';
   row.className = 'w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl bg-tactical-950 hover:bg-tactical-800 border border-white/10 text-left transition active:scale-[0.99]';
   row.setAttribute('aria-label', action ? `${title}: ${action}` : `${label || title} öffnen`);
+  if (badge) row.setAttribute('aria-description', badge.text);
   if (icon) row.appendChild(icon);
   const text = document.createElement('span');
   text.className = 'min-w-0 flex-1';
@@ -48,6 +49,12 @@ export function createMasterRow({ icon, title, subtitle, label, action = '', onO
     text.appendChild(st);
   }
   row.appendChild(text);
+  if (badge) {
+    const pill = document.createElement('span');
+    pill.className = `shrink-0 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badge.tone === 'ok' ? 'border-emerald-500/40 text-emerald-300' : 'border-amber-500/40 text-amber-300'}`;
+    pill.textContent = badge.text;
+    row.appendChild(pill);
+  }
   const chevron = document.createElement('span');
   chevron.className = action ? 'shrink-0 text-xs font-semibold text-gold-300' : 'shrink-0 text-lg leading-none text-slate-500';
   chevron.setAttribute('aria-hidden', 'true');
@@ -113,7 +120,8 @@ const RENDERERS = new Map();
 const DEPENDENTS = {
   customWeapons: ['customCombos', 'targetCards', 'shortCodes', 'editor'],
   customAmmo: ['customCombos', 'shortCodes', 'editor'],
-  customOptics: ['customCombos'],
+  customOptics: ['customReticles', 'customCombos'], // Absehen: „in N Optiken“
+  customReticles: ['customOptics'],
   targets: ['scoringProfiles', 'targetCards', 'shortCodes', 'editor'],
   scoringProfiles: ['targetCards', 'shortCodes', 'editor'],
   customRanges: ['targetCards', 'shortCodes', 'editor'],

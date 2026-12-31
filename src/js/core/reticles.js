@@ -1,4 +1,4 @@
-// Absehen-Katalog (Ballistik): eingebaute Absehen mit Herstellerangaben. Die Optik verweist über reticleId darauf.
+// Absehen-Katalog (Ballistik): fest eingebaute Absehen mit Herstellerangaben; eigene Absehen: core/ownReticles.js. Die Optik verweist über reticleId darauf.
 // Phase 1 nutzt Einheit, Bildebene, Kalibrier-Vergrößerung und ob es Haltemarken gibt; Phase 2 zeichnet Absehen mit
 // Haltemarken daraus (core/ballistics/reticleDraw.js).
 
@@ -104,6 +104,10 @@ export const RETICLES = [
     note: 'Jagdabsehen ohne Haltemarken, Leuchtpunkt'
   }
 ];
+
+// Eigene Absehen (Stammdaten, core/ownReticles.js): IDs mit diesem Anfang, damit eine Optik sie von eingebauten unterscheidet
+export const OWN_RETICLE_PREFIX = 'ret_';
+export const isOwnReticleId = (id) => typeof id === 'string' && id.startsWith(OWN_RETICLE_PREFIX);
 
 export function findReticle(id) {
   return RETICLES.find(r => r.id === id) || null;

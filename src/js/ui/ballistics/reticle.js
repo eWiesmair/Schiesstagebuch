@@ -1,6 +1,6 @@
 // Ballistik-Ansicht: Absehen-Grafik mit X, Vollbild mit Ansichten, Zoom und Gesten. Im Rechner immer der Haltebereich in
 // Nacht ohne Knöpfe; Ansicht, Zahlen und Nacht/Tag wählt man im Vollbild „Groß“ (Nutzer 2026-12-29, E3 A).
-import { fieldOfView, magRange, viewMags } from '../../core/ballistics/hold.js';
+import { fieldOfView, magRange, opticReticle, viewMags } from '../../core/ballistics/hold.js';
 import {
   drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
@@ -8,6 +8,7 @@ import { combinedTurretTag, holdTag, magText, markTag, turretTag } from '../../c
 import { formatFixed } from '../../core/format.js';
 import { findCatalogOptic, unitShort } from '../../core/optics.js';
 import { byId, setChipOn } from '../dom.js';
+import { openRecord } from '../itemPage.js';
 import { hideModal, showModal } from '../modal.js';
 import { refreshView } from '../router.js';
 import { currentCombo, magOf, opticOf, scaleOf, sfpOf, state, update } from './calcState.js';
@@ -169,7 +170,7 @@ export function renderReticle(combo, optic, o) {
     frame: frameOf(drawable, ffp, view, focus),
     label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
     caption,
-    title: `${name}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}`,
+    title: `${name}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}${opticReticle(optic).unverified ? ' · ungeprüft' : ''}`,
     sfp,
     magBox: (sfp && o.mode !== 'turret') || hunt,
     ffp,
@@ -177,6 +178,7 @@ export function renderReticle(combo, optic, o) {
   };
   byId('balRetBox').classList.remove('hidden');
   byId('balRetName').textContent = name;
+  byId('btnBalRetUnverified').classList.toggle('hidden', !opticReticle(optic).unverified);
   // Rechner: Haltebereich in Nacht, unabhängig von der Wahl im Vollbild
   byId('balRetMini').innerHTML = reticleSvg(drawable, svgOpts({
     half: miniFrame.half, cx: miniFrame.cx, cy: miniFrame.cy, glass: miniFrame.glass, id: 'balRetMiniSvg', label: retView.label,
@@ -353,6 +355,7 @@ export function bindReticleEvents() {
     if (b) setReticleView(b.dataset.view);
   });
   byId('btnBalRetBig').addEventListener('click', openReticleModal);
+  byId('btnBalRetUnverified').addEventListener('click', () => { const optic = opticOf(currentCombo()); if (optic) openRecord('reticle', optic.reticleId); });
   byId('balRetMini').addEventListener('click', openReticleModal);
   byId('btnBalRetClose').addEventListener('click', closeReticleModal);
   byId('btnBalRetZoomIn').addEventListener('click', () => stepReticleZoom(1.5));

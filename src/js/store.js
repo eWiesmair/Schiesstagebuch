@@ -11,6 +11,7 @@ export const store = {
   sessions: [],             // Alle aus IndexedDB geladenen Einträge
   customWeapons: [],        // In IndexedDB Meta gespeichert
   customOptics: [],         // Optiken (Ballistik), in IndexedDB Meta gespeichert
+  customReticles: [],       // Eigene Absehen (Ballistik, core/ownReticles.js), in IndexedDB Meta gespeichert
   customCombos: [],         // Kombinationen (Ballistik: Waffe + Optik + Munition), in IndexedDB Meta gespeichert
   customAmmo: [],           // Munitions-Datensätze, in IndexedDB Meta gespeichert
   scoringProfiles: [],      // Wertungsmodi (Stammdaten)
