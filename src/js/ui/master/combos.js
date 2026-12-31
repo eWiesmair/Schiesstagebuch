@@ -2,6 +2,9 @@
 // dazu eine Kontrolltabelle aus dem Rechenkern (Standardwetter, kein Wind).
 import { normalizeCaliber } from '../../core/ammo.js';
 import { buildSetup, checkRanges, computeShots, resultNotes } from '../../core/ballistics/shots.js';
+import { comboGee, geeCheckDefault, geeInfo, geeMakerOff } from '../../core/ballistics/zeroCompare.js';
+import { geeCheckText, geeMakerText, geePeakText, geeStaleText } from '../../core/ballistics/text.js';
+import { usableClick } from '../../core/ballistics/hold.js';
 import { comboLabel, comboRowText, describeCombo, parseVelocityText, resolveCombo, sanitizeCombo, sanitizeComboList } from '../../core/combos.js';
 import { unitShort } from '../../core/optics.js';
 import { toNumberOrNull } from '../../core/util.js';
@@ -75,6 +78,8 @@ function writeComboForm(c) {
   byId('comboFormZeroTemp').value = formatPlain(v.zeroTempC);
   byId('comboFormZeroPressure').value = formatPlain(v.zeroPressureHpa);
   byId('comboFormV0').value = formatPlain(v.measuredV0);
+  byId('comboFormGee').checked = Boolean(v.zeroGee);
+  byId('comboFormGeeCheck').value = formatPlain(v.geeCheckM);
   byId('comboFormName').value = v.name || '';
   byId('comboFormRemark').value = v.remark || '';
 }
@@ -83,7 +88,8 @@ const NUMBER_FIELDS = [
   ['comboFormSightHeight', 'sightHeightMm', 5, 200, 'Bitte gib die Visierhöhe in mm an (z. B. 55).'],
   ['comboFormZero', 'zeroDistanceM', 5, 2000, 'Bitte gib den Fleck als Entfernung in m an (z. B. 50).'],
   ['comboFormZeroTemp', 'zeroTempC', -40, 60, 'Bitte gib die Fleck-Temperatur in °C an (−40 bis 60).'],
-  ['comboFormZeroPressure', 'zeroPressureHpa', 500, 1100, 'Bitte gib den Fleck-Luftdruck in hPa an (z. B. 1013).']
+  ['comboFormZeroPressure', 'zeroPressureHpa', 500, 1100, 'Bitte gib den Fleck-Luftdruck in hPa an (z. B. 1013).'],
+  ['comboFormGeeCheck', 'geeCheckM', 5, 1000, 'Bitte gib an, auf welche Entfernung du einschießt (in m, z. B. 100).']
 ];
 
 // Formular lesen: { rec } oder { error }
@@ -98,7 +104,8 @@ function readComboForm(id, existing = null) {
     opticId: byId('comboFormOptic').value,
     ammoId: byId('comboFormAmmo').value,
     name: byId('comboFormName').value,
-    remark: byId('comboFormRemark').value
+    remark: byId('comboFormRemark').value,
+    zeroGee: byId('comboFormGee').checked
   };
   if (!raw.weaponId) return { error: 'Bitte wähle eine Waffe aus. Lege sie bei Bedarf unter „Waffen“ an.' };
   if (!raw.caliber) return { error: 'Für die Waffe ist kein Kaliber angelegt. Bitte ergänze es bei der Waffe.' };
@@ -116,8 +123,49 @@ function readComboForm(id, existing = null) {
   return { rec: sanitizeCombo(raw) };
 }
 
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// GEE (Nutzer 2026-12-31, F1 A): mit Häkchen trägt das Formular die gerechnete GEE als Fleck ein und sperrt das Feld;
+// darunter Einschießhilfe, Fleckschuss-Bereich, Herstellerangabe und – bei geänderten Daten – der bisher eingetragene Fleck
+function renderComboGee() {
+  const on = byId('comboFormGee').checked;
+  const zero = byId('comboFormZero');
+  zero.readOnly = false;
+  zero.classList.remove('border-dashed');
+  byId('comboFormGeeBox').classList.toggle('hidden', !on);
+  if (!on) return;
+  const value = byId('comboFormGeeValue');
+  const lines = byId('comboFormGeeLines');
+  lines.innerHTML = '';
+  value.textContent = '–';
+  const { rec, error } = readComboForm(currentRecordId() || 'vorschau');
+  if (!rec) return addLine(lines, error || 'Waffe, Optik und Munition wählen.');
+  const refs = comboRefs();
+  const built = buildSetup({ ...rec, zeroDistanceM: rec.zeroDistanceM ?? 100 }, refs);
+  if (!built.ok) return addLine(lines, `Für die GEE fehlt: ${built.missing.filter(m => m !== 'Fleck-Entfernung').join(', ')}.`);
+  const info = geeInfo(built.setup, { checkM: rec.geeCheckM });
+  if (!info) return addLine(lines, 'Für diese Kombination gibt es keine GEE.');
+  zero.value = String(info.gee);
+  zero.readOnly = true;
+  zero.classList.add('border-dashed');
+  value.textContent = `${info.gee} m`;
+  byId('comboFormGeeCheck').placeholder = String(geeCheckDefault(info.gee));
+  const r = resolveCombo(rec, refs);
+  addLine(lines, `Einschießen: ${geeCheckText(info, usableClick(r.optic) ? info.checkClicks : null)}`);
+  addLine(lines, capital(geePeakText(info)));
+  const makerM = r.ammo && r.ammo.ballistics ? r.ammo.ballistics.geeM ?? null : null;
+  const maker = geeMakerText(info.gee, makerM, geeMakerOff(info.gee, makerM));
+  if (maker.text) addLine(lines, maker.text);
+  if (maker.hint) addLine(lines, maker.hint, 'text-amber-300');
+  const saved = store.customCombos.find(c => c.id === currentRecordId());
+  if (saved && saved.zeroGee && saved.zeroDistanceM !== info.gee) {
+    addLine(lines, `${geeStaleText(info.gee, saved.zeroDistanceM)} „Speichern“ übernimmt ${info.gee} m, danach neu einschießen.`, 'text-gold-300');
+  }
+}
+
 // Kontrolltabelle aus dem aktuellen Formularstand (ohne Speichern)
 function renderComboCheck() {
+  renderComboGee();
   const body = byId('comboCheckBody');
   body.innerHTML = '';
   const { rec } = readComboForm(currentRecordId() || 'vorschau');
@@ -187,6 +235,15 @@ async function saveComboForm() {
   });
 }
 
+// Detailseite: „auf GEE eingeschossen · auf 100 m 4,0 cm hoch treffen“, bei geänderten Daten der neue Wert
+function geeFact(c) {
+  const g = comboGee(c, comboRefs(), buildSetup);
+  if (!g) return '';
+  if (!g.ok) return g.missing.length ? `auf GEE eingeschossen, für die Rechnung fehlt: ${g.missing.join(', ')}` : 'auf GEE eingeschossen';
+  const text = `auf GEE eingeschossen · ${geeCheckText(g)}`;
+  return g.stale ? `${text} · ${geeStaleText(g.gee, c.zeroDistanceM)} Zum Übernehmen bearbeiten und speichern.` : text;
+}
+
 // Detailseite (ui/itemPage.js)
 function comboFacts(c) {
   const r = resolveCombo(c, comboRefs());
@@ -196,7 +253,7 @@ function comboFacts(c) {
     ['Munition', r.ammo ? r.ammo.name : 'fehlt'],
     ['Visierhöhe', num(c.sightHeightMm, 'mm')], ['Fleck', num(c.zeroDistanceM, 'm')],
     ['Fleck-Temperatur', num(c.zeroTempC, '°C')], ['Fleck-Luftdruck', num(c.zeroPressureHpa, 'hPa')],
-    ['V0 gemessen', num(c.measuredV0, 'm/s')], ['Bemerkung', c.remark],
+    ['V0 gemessen', num(c.measuredV0, 'm/s')], ['GEE', geeFact(c)], ['Bemerkung', c.remark],
     ['Hinweis', describeCombo(c, comboRefs()).includes('fehlt') ? describeCombo(c, comboRefs()) : '']
   ];
 }

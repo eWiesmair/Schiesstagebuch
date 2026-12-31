@@ -382,6 +382,14 @@ welche Datei was macht in der [README](../README.md#struktur).
   Tabelle; Ziel ±1…±15 cm, Start ±5. Nur ansehen, kein Knopf „Als Fleck übernehmen“. Nichts gemerkt (verworfen: je Kombination auf dem Gerät).
   Kombination und Entfernung starten wie im Rechner und sind auf der Seite eigens wählbar, ohne den Rechner zu ändern (E8, Nutzer). Gerechnet mit
   `computeShots` und dem Abgleich, Wetter vom Fleck, ohne Wind, Winkel und Erddrehung. Farben je Fleck fest (eigener orange), auf Farbschwäche geprüft.
+- **GEE (Jagd)** (Nutzer 2026-12-31, F1 A, F2 A, G1–G4 A, G5 B, E1 A, E3 A): nicht immer aktiv, sondern per Häkchen „Auf GEE eingeschossen“
+  an der Kombination (`zeroGee`); dann ist der Fleck die gerechnete GEE und gilt überall (Rechner, Tafel, Uhr, Messpunkte). Der Wert bleibt
+  fest, bis „Übernehmen“ (Rechner, Fleck vergleichen) oder Speichern im Formular ihn ersetzt (verworfen: nur Anzeige; Fleck folgt still den
+  Daten, weil die Waffe gleich eingeschossen bleibt). Hochschuss fest 4 cm (verworfen: wählbar 3–6), GEE auf ganze Meter abgerundet (verworfen:
+  auf 5 m), Einschieß-Entfernung `geeCheckM` wählbar, vorbelegt 100 m bzw. 50 m bei GEE unter 100 m; Klicks gegenüber einem Fleck dort.
+  Munition: optional „GEE laut Hersteller“ (`ballistics.geeM`) nur zum Vergleich, Hinweis ab 10 m Unterschied (verworfen: ersetzt die
+  Rechnung; kein Feld); KI-Munitionslink `gee`. Fleck vergleichen: GEE-Kasten nur mit Häkchen, folgt der Zielgröße, Start dann ±4 cm.
+  Datenformat 21 (ältere Versionen verwerfen die neuen Felder; der eingetragene Fleck bleibt richtig).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

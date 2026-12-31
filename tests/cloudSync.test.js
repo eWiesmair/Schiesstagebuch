@@ -207,7 +207,9 @@ describe('planRemoteApply', () => {
       zeroDistanceM: 50, zeroTempC: null, zeroPressureHpa: null, measuredV0: 320, remark: '',
       // Phase 3: Messpunkte und Abgleich reisen mit der Kombination
       dope: [{ id: 'dp_1', date: '2026-05-01', distanceM: 150, upMrad: 5.6, clicks: 56, offsetCm: null, tempC: 6, pressureHpa: 968, humidity: null, lookAngleDeg: 0, use: true, sessionId: '' }],
-      truing: { kind: 'v0', v0: 311.2, bcFactor: null, at: '2026-05-01', points: 1, prev: null }
+      truing: { kind: 'v0', v0: 311.2, bcFactor: null, at: '2026-05-01', points: 1, prev: null },
+      // Schema 21: auf GEE eingeschossen, Einschieß-Entfernung
+      zeroGee: true, geeCheckM: 50
     };
     const plan = planRemoteApply(baseState(), [{ kind: 'combo', id: 'cmb_1', updatedAt: T1, deletedAt: null, record: combo }], NOW);
     expect(plan.skipped).toEqual([]);

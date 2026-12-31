@@ -18,7 +18,8 @@ const FIELD_LABELS = {
   manufacturer: 'Hersteller', product: 'Produktlinie', caliber: 'Kaliber', bulletType: 'Geschosstyp', bulletWeight: 'Gewicht',
   velocityClass: 'Geschwindigkeit', velocity: 'V0', velocityUnit: 'V0', packSize: 'Stück / Packung', articleNo: 'Artikel-Nr.', lotNo: 'Los-Nr.',
   remark: 'Bemerkung', 'ballistics.dragModel': 'Luftwiderstand', 'ballistics.bc': 'BC', 'ballistics.bulletLengthMm': 'Geschosslänge',
-  'ballistics.bulletDiameterMm': 'Durchmesser', 'ballistics.testBarrelMm': 'Testlauf', 'ballistics.tempCoef': 'Temperatureinfluss'
+  'ballistics.bulletDiameterMm': 'Durchmesser', 'ballistics.testBarrelMm': 'Testlauf', 'ballistics.tempCoef': 'Temperatureinfluss',
+  'ballistics.geeM': 'GEE'
 };
 
 const spellings = () => knownSpellings({ ammo: store.customAmmo, weapons: store.customWeapons });

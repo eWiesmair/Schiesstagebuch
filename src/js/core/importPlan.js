@@ -53,6 +53,7 @@ export const FIELD_LABELS = {
   ...Object.fromEntries(Object.entries(RETICLE_NUMBERS).map(([key, [, , label]]) => [key, label])),
   weaponId: 'Waffe', opticId: 'Optik', ammoId: 'Munition', sightHeightMm: 'Visierhöhe (mm)', zeroDistanceM: 'Fleck (m)',
   zeroTempC: 'Temperatur Fleck (°C)', zeroPressureHpa: 'Luftdruck Fleck (hPa)', measuredV0: 'V0 gemessen (m/s)',
+  zeroGee: 'Auf GEE eingeschossen', geeCheckM: 'Einschießen auf (m)',
   rangeId: 'Schießstand', distance: 'Distanz', printedAs: 'Gedruckt als',
   maintenance: 'Wartung', shotsBefore: 'Schuss vor der App', cleanAfterShots: 'Reinigung nach (Schuss)', cleanAfterMonths: 'Reinigung nach (Monaten)',
   truing: 'Abgleich', dopeUse: 'Im Abgleich verwendet',

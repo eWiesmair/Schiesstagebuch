@@ -13,6 +13,7 @@ import { bindDirectionEvents } from './ballistics/direction.js';
 import { bindDopeEvents } from './ballistics/dope.js';
 import { bindCompareEvents, renderCompare, startCompare } from './ballistics/compare.js';
 import { bindDopeCardEvents } from './ballistics/dopeCardExport.js';
+import { adoptGee } from './ballistics/gee.js';
 import { bindReticleEvents } from './ballistics/reticle.js';
 import { bindTruingEvents } from './ballistics/truing.js';
 import { renderBallisticsView, toggleResultDetails } from './ballistics/view.js';
@@ -107,6 +108,10 @@ export function bindBallisticsEvents() {
   });
   byId('btnBalEditCombo').addEventListener('click', () => editCombo(state.comboId));
   byId('balCombo').addEventListener('change', (e) => update(() => { state.comboId = e.target.value; }));
+  byId('balGeeStale').querySelector('[data-gee-adopt]').addEventListener('click', () => {
+    const combo = currentCombo();
+    if (combo) adoptGee(combo, () => update(() => {}));
+  });
   byId('btnBalDistMinus').addEventListener('click', () => stepDistance(-1));
   byId('btnBalDistPlus').addEventListener('click', () => stepDistance(1));
   byId('btnBalWindMinus').addEventListener('click', () => update(() => { state.windSpeed = Math.max(0, Math.round((state.windSpeed - 0.5) * 2) / 2); }));

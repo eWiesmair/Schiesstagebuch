@@ -20,6 +20,15 @@ describe('Munitions-Link lesen', () => {
     });
   });
 
+  it('GEE laut Hersteller (gee) kommt in die Ballistik, ungültige fällt weg', () => {
+    expect(parseAmmoLink('#munition?v=1&hersteller=X&kaliber=.308%20Win&gee=175').values.ballistics).toMatchObject({ geeM: 175 });
+    const bad = parseAmmoLink('#munition?v=1&hersteller=X&kaliber=.308%20Win&gee=5');
+    expect(bad.dropped).toEqual(['GEE']);
+    expect(bad.values.ballistics).toBeUndefined();
+    expect(mergeAmmoValues({ ballistics: { bc: 0.4 } }, { ballistics: { geeM: 175 } }).changed).toContain('ballistics.geeM');
+    expect(buildAmmoInstructions('https://example.com/app.html')).toMatch(/&gee=GEE&/);
+  });
+
   it('V0 ohne Einheit gilt in fps; Klasse in üblichen Schreibweisen', () => {
     const link = parseAmmoLink('#munition?v=1&hersteller=SK&kaliber=.22lr&v0=1073&klasse=SV');
     expect(link.values).toMatchObject({ velocity: '1073', velocityUnit: 'fps', velocityClass: 'standard' });
@@ -135,7 +144,7 @@ describe('KI-Auftrag', () => {
     expect([...text.matchAll(/^# (.+)$/gm)].map(m => m[1])).toEqual(['Aufgabe', 'Was ich dir schicke', 'Quellen', 'Werte', 'Antwort', 'Link', 'Kontrolle']);
     const link = text.match(/^https:\/\/example\.org\/Schiesstagebuch\.html(#munition\?\S+)$/m)[1];
     const names = [...new URLSearchParams(link.slice('#munition?'.length)).keys()];
-    expect(names).toEqual(['v', 'hersteller', 'produkt', 'kaliber', 'typ', 'gr', 'klasse', 'v0', 'einheit', 'testlauf', 'modell', 'bc', 'laenge', 'd', 'tk',
+    expect(names).toEqual(['v', 'hersteller', 'produkt', 'kaliber', 'typ', 'gr', 'klasse', 'v0', 'einheit', 'testlauf', 'modell', 'bc', 'laenge', 'd', 'tk', 'gee',
       'stk', 'artnr', 'los', 'quelle']);
     expect(text).toContain('[Im Schießtagebuch anlegen](LINK)');
   });

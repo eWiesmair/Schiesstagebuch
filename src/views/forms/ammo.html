@@ -88,6 +88,11 @@
                 <label for="ammoFormTempCoef" class="field-label">Temp.-Einfluss<span class="sr-only"> (m/s je °C)</span></label>
                 <span class="field-affix"><input id="ammoFormTempCoef" type="text" maxlength="10" autocomplete="off" inputmode="decimal" placeholder="z. B. 0,8" aria-describedby="ammoFormTempCoefHint" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">m/s</span></span><span id="ammoFormTempCoefHint" class="field-hint">Änderung der V0 je °C</span>
               </div>
+              <!-- GEE laut Hersteller (Nutzer 2026-12-31, F2 A): nur zum Vergleich mit der gerechneten GEE an der Kombination -->
+              <div class="col-span-2 space-y-1 min-w-0">
+                <label for="ammoFormGee" class="field-label">GEE laut Hersteller<span class="sr-only"> (m)</span></label>
+                <span class="field-affix"><input id="ammoFormGee" type="text" maxlength="10" autocomplete="off" inputmode="numeric" placeholder="z. B. 175" aria-describedby="ammoFormGeeHint" class="ammo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">m</span></span><span id="ammoFormGeeHint" class="field-hint">optional, nur zum Vergleich mit der gerechneten GEE</span>
+              </div>
             </div>
             <p class="text-[11px] text-slate-500">BC und Modell von der Packung oder der Hersteller-Seite. G1 ist am häufigsten angegeben; G7 passt besser zu langen Bootsheck-Geschossen. V0 oben gilt für den Testlauf.</p>
           </fieldset>

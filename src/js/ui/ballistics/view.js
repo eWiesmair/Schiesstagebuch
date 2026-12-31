@@ -19,6 +19,7 @@ import { addLine, byId, setChipOn } from '../dom.js';
 import { combos, compute, currentCombo, directionLine, distanceOf, gridOf, holdLimitOf, magOf, modeOf, opticOf, scaleOf, sfpOf, shotConditions, state, weatherLine, weatherOf, weatherText } from './calcState.js';
 import { renderDirectionInputs } from './direction.js';
 import { renderDope } from './dope.js';
+import { geeLine, renderGeeStale } from './gee.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { renderTrueBox } from './truing.js';
 
@@ -51,6 +52,10 @@ function renderInputs(combo) {
   sel.innerHTML = '';
   combos().forEach(({ c, label }) => sel.append(new Option(label, c.id)));
   sel.value = combo.id;
+  const gee = geeLine(combo);
+  byId('balGee').textContent = gee;
+  byId('balGee').classList.toggle('hidden', !gee);
+  renderGeeStale(byId('balGeeStale'), combo);
 
   const grid = gridOf(combo);
   byId('balDistance').value = String(distanceOf(combo));
