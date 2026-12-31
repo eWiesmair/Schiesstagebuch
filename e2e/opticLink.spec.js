@@ -142,7 +142,7 @@ test('Funktionsseite: nur mit Ballistik, KI-Auftrag, Antwort einfügen; Einstieg
 
   await page.fill('#inputOpticLink', 'ohne Link');
   await page.click('#btnOpenOpticLink');
-  await expect(page.locator('#toast')).toContainText('Kein Optik-Link gefunden');
+  await expect(page.locator('#toast')).toContainText('Kein Optik- oder Absehen-Link gefunden');
   await page.fill('#inputOpticLink', `**${NAME}**\n[Im Schießtagebuch anlegen](https://example.org/Schiesstagebuch.html#optik?${LINK.replace(/&/g, '&amp;')})`);
   await page.press('#inputOpticLink', 'Enter');
   await visible(page, 'opticForm');

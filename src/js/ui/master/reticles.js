@@ -12,7 +12,8 @@ import { findReticle, RETICLES } from '../../core/reticles.js';
 import { toNumberOrNull } from '../../core/util.js';
 import { store } from '../../store.js';
 import { byId, fillSelect } from '../dom.js';
-import { cancelRecordEdit, currentRecordId, newRecord, openRecord } from '../itemPage.js';
+import { clearKiMark, markKiFields } from '../kiLink.js';
+import { cancelRecordEdit, currentRecordId, newRecord, openRecord, openRecordEditor } from '../itemPage.js';
 import { persist } from '../persist.js';
 import { createMasterRow, emptyHint, groupHeading, registerMasterKind, rerenderMaster, saveMasterRecord, setError, setMasterSummary } from './common.js';
 
@@ -105,20 +106,42 @@ function renderReticlePreview() {
   byId('reticleFormHint').textContent = hasReticleDrawing(rec) ? '' : 'Ohne Maße zeigt der Rechner ein Hilfsraster statt des Absehens.';
 }
 
-// Vorausgefüllt (Kopie eines eingebauten Absehens): bis zum nächsten Öffnen des Formulars
+// Vorausgefüllt (Kopie eines eingebauten Absehens oder Absehen-Link der KI): bis zum nächsten Öffnen des Formulars.
+// fromLink: { changed, note, afterSave } – Werte der KI gold umranden; afterSave nach dem Speichern (Optik-Link derselben Antwort)
 let prefill = null;
+let fromLink = null;
+let afterSave = null;
+
+// Feld-ID je Feld des Datensatzes (für die Markierung der KI-Werte)
+const fieldId = (key) => `reticleForm${key[0].toUpperCase()}${key.slice(1)}`;
+
+/**
+ * Formular mit den Werten aus dem Absehen-Link öffnen: neu (id = null) oder das vorhandene Absehen. Gespeichert wird erst mit
+ * „Speichern“; afterSave läuft danach (z. B. der Optik-Link derselben KI-Antwort).
+ */
+export function openReticlePrefilled({ id = null, rec, changed, note, afterSave: next = null }) {
+  prefill = rec;
+  fromLink = { changed, note, afterSave: next };
+  if (id) openRecordEditor('reticle', id, { unsaved: true });
+  else newRecord('reticle', { unsaved: true });
+}
 
 function openReticleForm(id = null) {
   const rec = prefill || (id ? store.customReticles.find(x => x.id === id) : null);
+  const link = fromLink;
   prefill = null;
+  fromLink = null;
+  afterSave = link ? link.afterSave : null;
   fillSelect(byId('reticleFormRingShape'), RING_SHAPES.map(s => [s.id, s.label]));
   writeReticleForm(rec);
+  markKiFields('reticleForm', 'reticleFormKiNote', link ? link.changed.map(fieldId) : [], link ? link.note : '');
   setError('reticleFormError', '');
   byId('reticleForm').classList.remove('hidden');
   byId('reticleFormName').focus({ preventScroll: true });
 }
 
 export function closeReticleForm() {
+  markKiFields('reticleForm', 'reticleFormKiNote');
   byId('reticleForm').classList.add('hidden');
 }
 
@@ -135,7 +158,11 @@ async function saveReticleForm() {
     beforeStore: () => { store.customOptics = optics; },
     persistList: async () => { await persist('customReticles', store.customReticles); await persist('customOptics', store.customOptics); }
   });
-  if (saved) rerenderMaster('customOptics');
+  if (!saved) return;
+  rerenderMaster('customOptics');
+  const next = afterSave;
+  afterSave = null;
+  if (next) next();
 }
 
 /* ------------------------------- Detailseite ------------------------------- */
@@ -187,5 +214,6 @@ export function bindReticleMasterEvents() {
   byId('btnNewReticle').addEventListener('click', () => newRecord('reticle'));
   byId('btnReticleFormCancel').addEventListener('click', cancelRecordEdit);
   byId('btnReticleFormSave').addEventListener('click', saveReticleForm);
-  byId('reticleForm').addEventListener('input', () => { setError('reticleFormError', ''); renderReticlePreview(); });
+  byId('reticleForm').addEventListener('input', (e) => { setError('reticleFormError', ''); if (e.target.classList.contains('reticle-form-input')) clearKiMark(e.target); renderReticlePreview(); });
+  byId('reticleForm').addEventListener('change', (e) => { if (e.target.matches('select, input[type="checkbox"]')) clearKiMark(e.target); });
 }

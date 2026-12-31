@@ -128,7 +128,7 @@ describe('KI-Auftrag', () => {
   const text = buildOpticInstructions('https://example.org/Schiesstagebuch.html');
 
   it('Aufbau wie die anderen Aufträge, Link mit allen Angaben', () => {
-    expect([...text.matchAll(/^# (.+)$/gm)].map(m => m[1])).toEqual(['Aufgabe', 'Was ich dir schicke', 'Quellen', 'Werte', 'Antwort', 'Link', 'Kontrolle']);
+    expect([...text.matchAll(/^# (.+)$/gm)].map(m => m[1])).toEqual(['Aufgabe', 'Was ich dir schicke', 'Quellen', 'Werte', 'Absehen', 'Antwort', 'Link', 'Absehen-Link', 'Kontrolle']);
     const link = text.match(/^https:\/\/example\.org\/Schiesstagebuch\.html(#optik\?\S+)$/m)[1];
     expect([...new URLSearchParams(link.slice('#optik?'.length)).keys()])
       .toEqual(['v', 'name', 'ebene', 'kalib', 'vmin', 'vmax', 'einheit', 'klick', 'hoehe', 'seite', 'kappen', 'zerostop', 'ueber', 'absehen', 'quelle']);

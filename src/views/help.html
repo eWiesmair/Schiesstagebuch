@@ -72,7 +72,7 @@
       <section id="settingsInfoOpticKi" class="help-page hidden">
         <div class="set-card">
           <h3>Zweck</h3>
-          <p>Du nennst ein Zielfernrohr oder schickst das Datenblatt. Eine KI sucht die Angaben des Herstellers und antwortet mit einem Link. Der Link öffnet das Formular „Neue Optik“ mit den gefundenen Werten. Voraussetzung ist eine KI-App deiner Wahl, die im Internet suchen kann, und die eingeschaltete Funktion Ballistik.</p>
+          <p>Du nennst ein Zielfernrohr oder schickst das Datenblatt. Eine KI sucht die Angaben des Herstellers und antwortet mit einem Link. Der Link öffnet das Formular „Neue Optik“ mit den gefundenen Werten. Gibt es eine Maßzeichnung des Absehens, kommt ein zweiter Link für das Absehen dazu. Voraussetzung ist eine KI-App deiner Wahl, die im Internet suchen kann, und die eingeschaltete Funktion Ballistik.</p>
         </div>
         <div class="set-card">
           <h3>Einrichten</h3>
@@ -85,7 +85,9 @@
         </div>
         <div class="set-card">
           <h3>Absehen</h3>
-          <p>Kennt die App das Absehen zu dieser Optik, wählt sie es aus und zeichnet es im Rechner. Sonst bleibt der Name stehen, und der Rechner zeigt den Haltepunkt in einem Hilfsraster. Legst du es später unter Stammdaten → Absehen mit demselben Namen an, verknüpft die App beides.</p>
+          <p>Kennt die App das Absehen zu dieser Optik, wählt sie es aus und zeichnet es im Rechner. Sonst liefert die KI mit der Maßzeichnung einen zweiten Link „Absehen im Schießtagebuch anlegen“. Ohne Zeichnung bleibt nur der Name stehen, und der Rechner zeigt den Haltepunkt in einem Hilfsraster.</p>
+          <ol><li>Tippe auf beide Links, die Reihenfolge ist egal. Die App verbindet Optik und Absehen über den Namen.</li><li>Fügst du die Antwort unter „Antwort einfügen“ ein, öffnet die App zuerst das Absehen und nach dem Speichern die Optik.</li><li>Vergleiche die Vorschau mit der Zeichnung des Herstellers und setze dann das Häkchen „Mit der Herstellerzeichnung verglichen“. Bis dahin zeigt der Rechner „Absehen ungeprüft“.</li></ol>
+          <p>Die KI übernimmt nur Maße, die in der Zeichnung stehen. Teile ohne Baustein, etwa ein Entfernungsmesser, nennt sie unter „Nicht übernommen“. Schickst du nur die Maßzeichnung, kommt nur der Absehen-Link.</p>
         </div>
         <div class="set-card">
           <h3>Optik bereits vorhanden</h3>
@@ -512,6 +514,11 @@
               <span class="min-w-0 flex-1"><span class="set-title">Optik-Link</span><span class="set-sub">Optik vorausgefüllt anlegen</span></span>
               <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button type="button" data-settings-page="api-reticle" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Absehen-Link</span><span class="set-sub">Absehen aus der Maßzeichnung anlegen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button type="button" data-settings-page="api-card" class="set-row">
               <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
               <span class="min-w-0 flex-1"><span class="set-title">Karten-Link</span><span class="set-sub">Eintrag mit fertiger Kombination öffnen</span></span>
@@ -612,6 +619,29 @@
         <div class="set-card">
           <h3>Bei Fehlern</h3>
           <ul><li>Ungültige Werte werden ausgelassen und im Formular genannt.</li><li>Fehlen Bildebene oder Einheit, weist das Formular darauf hin.</li><li>Ohne Namen erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Absehen-Link (core/reticleLink.js) -->
+      <section id="apiReticle" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Öffnet das Formular „Neues Absehen“ mit den Maßen aus der Herstellerzeichnung. Gibt es ein eigenes Absehen mit demselben Namen, fragt die App zuerst, ob es ergänzt werden soll. Für ein Absehen, das fest in der App ist, legt der Link nichts an. Gespeichert wird erst mit „Speichern“. Das Häkchen „Mit der Herstellerzeichnung verglichen“ setzt immer der Nutzer.</p>
+          <p>Mit dem Optik-Link verbindet die App das Absehen über den Namen: <code>absehen</code> im Optik-Link ist <code>name</code> hier. Die Reihenfolge der beiden Links ist egal.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#absehen?v=1&amp;name=Muster%20MR-2&amp;hersteller=Hersteller&amp;einheit=mrad&amp;strich=1&amp;unten=10&amp;zahlen=2&amp;seite=1&amp;seitebis=8&amp;fein=0.5&amp;feinab=4&amp;fall=4=1.6;5=2.8&amp;wind=1-2:1-2;3-4:1-3&amp;wpunkt=0.1&amp;punkt=0.15&amp;frei=0.5&amp;kreis=1.4&amp;kreisstrich=0.2&amp;kreisform=luecken&amp;balkenseite=12&amp;balkenunten=12&amp;balkenbreite=1&amp;linie=ja&amp;quelle=example.com">…/Schiesstagebuch.html#absehen?v=1&amp;name=Muster%20MR-2&amp;hersteller=Hersteller&amp;einheit=mrad&amp;strich=1&amp;unten=10&amp;zahlen=2&amp;seite=1&amp;seitebis=8&amp;fein=0.5&amp;feinab=4&amp;fall=4=1.6;5=2.8&amp;wind=1-2:1-2;3-4:1-3&amp;wpunkt=0.1&amp;punkt=0.15&amp;frei=0.5&amp;kreis=1.4&amp;kreisstrich=0.2&amp;kreisform=luecken&amp;balkenseite=12&amp;balkenunten=12&amp;balkenbreite=1&amp;linie=ja&amp;quelle=example.com</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <p>Pflicht ist nur der Name. Alle Maße stehen in der Einheit des Absehens, gemessen ab der Mitte, mit Punkt als Dezimalzeichen und ohne Einheit. Ohne <code>einheit</code> werden alle Maße ausgelassen. Texte sind URL-kodiert; <code>;</code>, <code>=</code>, <code>:</code> und <code>/</code> dürfen unkodiert bleiben.</p>
+          <dl><dt>v</dt><dd>Version des Formats, derzeit 1.</dd><dt>name</dt><dd><b>Pflicht.</b> Name des Absehens, bis 60 Zeichen.</dd><dt>hersteller</dt><dd>Hersteller, bis 60 Zeichen.</dd><dt>einheit</dt><dd>mrad (auch mil) oder moa.</dd><dt>strich</dt><dd>Strichskala Höhe: Abstand der Striche, 0.05 bis 50.</dd><dt>unten</dt><dd>Skala Höhe nach unten bis, bis 300.</dd><dt>oben</dt><dd>Skala Höhe nach oben bis, bis 300.</dd><dt>zahlen</dt><dd>Abstand der beschrifteten Striche, Höhe und Seite.</dd><dt>seite</dt><dd>Strichskala Seite: Abstand der Striche, 0.05 bis 50.</dd><dt>seitebis</dt><dd>Skala Seite bis, links und rechts gleich.</dd><dt>seiteab</dt><dd>Skala Seite beginnt bei (ohne Angabe: ab der Mitte).</dd><dt>fein</dt><dd>Zwischenstriche der Seite: Abstand.</dd><dt>feinab</dt><dd>Zwischenstriche ab.</dd><dt>fall</dt><dd>Fallpunkte: Zahl im Glas = Tiefe, mit Strichpunkt getrennt, z. B. 4=1.6;5=2.8. Ohne Zahl im Glas nur die Tiefe. Höchstens 20.</dd><dt>wind</dt><dd>Windpunkte je Reihe: Tiefe:Punkte je Seite, z. B. 1-2:1-2;3:0.65/1.33. Bereiche nur aus ganzen Zahlen, einzelne Punkte mit /.</dd><dt>wpunkt</dt><dd>Durchmesser der Windpunkte, 0.01 bis 5.</dd><dt>wpunkt2</dt><dd>Durchmesser der Windpunkte bei 2, 4, 6 …, nur wenn größer.</dd><dt>punkt</dt><dd>Durchmesser des Mittelpunkts.</dd><dt>frei</dt><dd>Linien in der Mitte frei bis.</dd><dt>kreis</dt><dd>Durchmesser des Kreises außen.</dd><dt>kreisstrich</dt><dd>Strichstärke des Kreises.</dd><dt>kreisform</dt><dd>voll, luecken (vier Lücken an den Achsen) oder hufeisen (unten offen).</dd><dt>balkenseite</dt><dd>Balken seitlich ab.</dd><dt>balkenunten</dt><dd>Balken unten ab.</dd><dt>balkenoben</dt><dd>Balken oben ab.</dd><dt>balkenbreite</dt><dd>Breite der Balken.</dd><dt>linie</dt><dd>Feine Linie bis zu den Balken: ja oder nein.</dd><dt>bem</dt><dd>Bemerkung, bis 160 Zeichen.</dd><dt>quelle</dt><dd>Website der Zeichnung, zum Beispiel example.com. Kommt als „example.com (KI)“ in die Quelle.</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ungültige Werte werden ausgelassen und im Formular genannt.</li><li>Ohne Namen erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
         </div>
       </section>
 

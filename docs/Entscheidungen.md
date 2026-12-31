@@ -262,6 +262,11 @@ welche Datei was macht in der [README](../README.md#struktur).
   - Optik → Absehen: `reticleId` (`ret_…`) und zusätzlich der Name. Löschen sperrt nicht (die Rückfrage nennt die Optiken), der Name bleibt; der Verweis bleibt stehen, damit
     „Rückgängig“ und ein späterer Abgleich ihn wieder auflösen. Beim Speichern werden Optiken, die nur diesen Namen haben (gleiche Einheit), verknüpft (`linkOptics`).
   - Der Rechner bekommt das Absehen über `resolvedOptic` (`ui/comboStore.js`, Feld `optic.reticle`, nie speichern); eingebaute weiter über `findReticle`. Fallpunkte gehen nur in mrad an die Uhr.
+- **KI-Absehen** (Nutzer 2026-12-31, Teil 3, E3 A): eigener Link `#absehen?…` (`core/reticleLink.js`), die KI liefert ihn mit dem Optik-Link in einer Antwort; verbunden wird über den Namen
+  (`absehen` im Optik-Link = `name` hier), die Reihenfolge ist egal. Kennt die App das Absehen schon (eingebaut oder eigenes, im Auftrag genannt), genügt der Optik-Link.
+  - Nur Maße aus einer Maßzeichnung, nie aus einem Bild abgemessen oder von einem ähnlichen Absehen übertragen; ohne Zeichnung kein Absehen-Link. Maße ohne `einheit` werden ausgelassen.
+  - Das Häkchen „verglichen“ setzt nie der Link; ergänzt der Link ein vorhandenes Absehen mit abweichenden Werten, ist es wieder ungeprüft. Eingebaute Namen legen nichts an.
+  - „Antwort einfügen“ mit beiden Links: erst das Absehen, nach dem Speichern die Optik (findet es dann über den Namen); „Abbrechen“ beim Absehen öffnet die Optik nicht.
 - IDs der Detailseite heißen `item*`, nicht `record*` (kollidiert mit dem Trainingsnachweis). Gemeinsam ist nur der Ablauf (`ui/itemPage.js`); Lesen,
   Füllen und Prüfen der Felder bleibt je Formular.
 - Ein-/Ausblenden nur für ganze Abschnitte, einzelne abhängige Felder ausgrauen. Einheit im Feld statt in der Beschriftung (brach zweizeilig um).

@@ -231,6 +231,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     **Stammdaten → Optiken → „Mit KI anlegen“**, Link `…/Schiesstagebuch.html#optik?…`. Er öffnet das Formular „Neue Optik“ mit Bildebene, Kalibrierung,
     Vergrößerung, Klickwert, Verstellwegen und Absehen; ein Absehen, das die App kennt, wird ausgewählt, sonst bleibt sein Name. Fehlen Bildebene oder
     Einheit, weist das Formular darauf hin; Winkel ohne Einheit werden nicht übernommen. Bei gleicher Optik zuerst „Vorhandene ergänzen“ oder „Als neue Optik anlegen“
+  - **KI-Absehen**: Mit einer Maßzeichnung liefert die KI in derselben Antwort den Absehen-Link `…/Schiesstagebuch.html#absehen?…` (auch über
+    **Stammdaten → Absehen → „Mit KI anlegen“**). Er öffnet „Neues Absehen“ mit Skalen, Fall- und Windpunkten, Kreis und Balken; verbunden wird über den Namen, die Reihenfolge
+    der Links ist egal. „Antwort einfügen“ mit beiden Links öffnet erst das Absehen, nach dem Speichern die Optik. Das Häkchen „verglichen“ setzt nur der Nutzer
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
@@ -663,8 +666,9 @@ src/
       plotView.js     Trefferbild-Dialog: Zoom und Ausschnitt der Scheibe
       shotLink.js     Treffer-Link (#treffer?…) lesen/bauen/aus Text holen, Eintrag dafür vorbereiten, KI-Auftrag
       ammoLink.js     Munitions-Link (#munition?…) lesen/aus Text holen, Schreibweisen der Stammdaten, vorhandene Munition, KI-Auftrag
-      opticLink.js    Optik-Link (#optik?…) lesen/aus Text holen, Absehen zuordnen, vorhandene Optik, KI-Auftrag
-      kiLink.js       Gemeinsames beider Links: aus Text holen, Version und Werte prüfen, Quelle in der Bemerkung
+      opticLink.js    Optik-Link (#optik?…) lesen/aus Text holen, Absehen zuordnen, vorhandene Optik, KI-Auftrag (mit Absehen-Link)
+      reticleLink.js  Absehen-Link (#absehen?…) lesen/aus Text holen, vorhandenes Absehen ergänzen, eingebaute erkennen
+      kiLink.js       Gemeinsames der KI-Links: aus Text holen, Version und Werte prüfen, Quelle in der Bemerkung
       watchLink.js    Link von der Uhr (#uhr?…, Schüsse je Stage) lesen/bauen/aus Text holen, in Einträge schreiben
       format.js       Datums-/Zahlenformat, Mehrzahl (plural), Text säubern (cleanText), Escaping, Dateinamen
       util.js         kleine Helfer: createId, Zahl mit Komma/CSV einlesen, toNumberOrNull (Zahl im Bereich), MS_PER_FPS, runden, Mittelwert, clampInt, sanitizeList (Stammdaten-Listen prüfen)
@@ -700,8 +704,9 @@ src/
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte bzw. Eintrag wählen;
                       watchLink.js = Fenster „Schüsse von der Uhr“;
                       ammoLink.js = Munitions-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Munition, Seite KI-Munitionsdaten;
-                      opticLink.js = Optik-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Optik, Seite KI-Optikdaten;
-                      kiLink.js = Gemeinsames der KI-Links: Hinweis und goldener Rand im Formular, „Antwort einfügen“;
+                      opticLink.js = Optik-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Optik, Seite KI-Optikdaten (Antwort mit beiden Links);
+                      reticleLink.js = Absehen-Link → vorausgefülltes Formular, Rückfrage bei vorhandenem Absehen, danach ggf. die Optik;
+                      kiLink.js = Gemeinsames der KI-Links: Hinweis und goldener Rand im Formular, „Antwort einfügen“, Ballistik einschalten;
                       kiInstructions.js = Karte „KI-Auftrag“ (kopieren, anzeigen);
                       router.js = Wechsel der Ansichten (switchView); jede Ansicht meldet ihr Zeichnen mit registerView an,
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);

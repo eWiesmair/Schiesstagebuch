@@ -9,7 +9,7 @@ const FEATURES = [
   ['featureAppointments', 'Termine', ['Anleitung: Kalender verbinden', 'Anleitung: Termine eintragen', 'Termin-Schlüssel']],
   ['featureKi', 'KI-Trefferauswertung', ['Anleitung: KI-Trefferauswertung', 'Treffer-Link']],
   ['featureAmmoKi', 'KI-Munitionsdaten', ['Anleitung: KI-Munitionsdaten', 'Munitions-Link']],
-  ['featureOpticKi', 'KI-Optikdaten', ['Anleitung: KI-Optikdaten', 'Optik-Link']],
+  ['featureOpticKi', 'KI-Optikdaten', ['Anleitung: KI-Optikdaten', 'Optik-Link', 'Absehen-Link']],
   ['featureMantis', 'MantisX', ['Anleitung: MantisX', 'CSV-Dateien']],
   ['featureLaser', 'Laser Academy', ['Anleitung: Laser Academy', 'CSV-Dateien']],
   ['garminIpsc', 'Garmin: IPSC', ['Anleitung: Garmin IPSC', 'Uhr-Link']],
@@ -102,7 +102,7 @@ test('Schnittstellen unter „Über die App“: Übersicht, Beispiel kopieren, Z
   await openSettingsPage(page, 'about');
   await page.click('#aboutCard [data-settings-page="api"]');
   await expect(title(page)).toHaveText('Schnittstellen');
-  for (const [key, heading] of [['shot', 'Treffer-Link'], ['ammo', 'Munitions-Link'], ['optic', 'Optik-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['share', 'Stammdaten-Datei'], ['csv', 'CSV-Dateien']]) {
+  for (const [key, heading] of [['shot', 'Treffer-Link'], ['ammo', 'Munitions-Link'], ['optic', 'Optik-Link'], ['reticle', 'Absehen-Link'], ['watch', 'Uhr-Link'], ['card', 'Karten-Link'], ['stb1', 'Ballistik-Text STB1'], ['key', 'Termin-Schlüssel'], ['share', 'Stammdaten-Datei'], ['csv', 'CSV-Dateien']]) {
     await page.click(`#apiOverview [data-settings-page="api-${key}"]`);
     await expect(title(page)).toHaveText(heading);
     expect(await fits(page), heading).toBe(true);

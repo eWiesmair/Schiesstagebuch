@@ -90,6 +90,7 @@ const SETTINGS_PAGES = {
   'api-watch': { section: 'apiWatch', title: 'Uhr-Link', parent: 'api', anywhere: true, render: [] },
   'api-ammo': { section: 'apiAmmo', title: 'Munitions-Link', parent: 'api', anywhere: true, render: [] },
   'api-optic': { section: 'apiOptic', title: 'Optik-Link', parent: 'api', anywhere: true, render: [] },
+  'api-reticle': { section: 'apiReticle', title: 'Absehen-Link', parent: 'api', anywhere: true, render: [] },
   'api-card': { section: 'apiCard', title: 'Karten-Link', parent: 'api', anywhere: true, render: [] },
   'api-stb1': { section: 'apiStb1', title: 'Ballistik-Text STB1', parent: 'api', anywhere: true, render: [] },
   'api-key': { section: 'apiKey', title: 'Termin-Schlüssel', parent: 'api', anywhere: true, render: [] },
