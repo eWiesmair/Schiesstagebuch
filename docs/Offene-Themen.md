@@ -3,7 +3,7 @@
 Sammelstelle für alles, was nach den beiden Code-Analysen offen ist, mit genug Einzelheiten zum Weiterarbeiten. Der aktuelle
 Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen.
 
-Stand: 2026-12-29. Ein kleiner Fehler ist bekannt: Im Ergebnisbild überlappen ab 17 IPSC-Stages (drei Spalten, `core/canvas/stageTable.js`) die Werte, z. B. Punkte und Hit Factor.
+Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 
 ## Vorgehen
 
