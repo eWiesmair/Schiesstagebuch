@@ -13,6 +13,7 @@ import { createMasterRow, emptyHint, groupHeading, registerMasterKind, saveMaste
 import { getSortedAmmo, groupAmmoByCaliber, persistCustomAmmo } from '../ammo.js';
 import { shortCodeFact } from './codes.js';
 import { cancelRecordEdit, currentRecordId, newRecord, openRecord, openRecordEditor } from '../itemPage.js';
+import { clearKiMark, markKiFields } from '../kiLink.js';
 import { formatPlain } from '../../core/format.js';
 
 export function renderAmmoFormDatalists() {
@@ -111,13 +112,8 @@ const fieldId = (key) => {
   return AMMO_FORM_FIELDS[key];
 };
 
-// Werte der KI gold umranden; die Markierung verschwindet mit der ersten Änderung des Felds oder beim Schließen
-function markKiFields(changed, note) {
-  document.querySelectorAll('#ammoForm .field-ki').forEach(el => el.classList.remove('field-ki'));
-  (changed || []).map(fieldId).filter(Boolean).forEach(id => byId(id).classList.add('field-ki'));
-  byId('ammoFormKiNote').textContent = note || '';
-  byId('ammoFormKiNote').classList.toggle('hidden', !note);
-}
+// Werte der KI gold umranden (ui/kiLink.js); die Markierung verschwindet mit der ersten Änderung des Felds oder beim Schließen
+const markAmmoKi = (fromLink) => markKiFields('ammoForm', 'ammoFormKiNote', fromLink ? fromLink.changed.map(fieldId).filter(Boolean) : [], fromLink ? fromLink.note : '');
 
 /**
  * Formular mit den Werten aus dem Munitions-Link öffnen: neu (id = null) oder die vorhandene Munition (E2 A).
@@ -140,7 +136,7 @@ function openAmmoForm(editId = null) {
 
   renderAmmoFormDatalists();
   writeAmmoForm(fromLink ? fromLink.rec : rec);
-  markKiFields(fromLink && fromLink.changed, fromLink && fromLink.note);
+  markAmmoKi(fromLink);
   setError('ammoFormError', '');
   updateAmmoFormPreview();
 
@@ -151,7 +147,7 @@ function openAmmoForm(editId = null) {
 
 function closeAmmoForm() {
   setError('ammoFormError', '');
-  markKiFields(null, '');
+  markAmmoKi(null);
   byId('ammoForm').classList.add('hidden');
 }
 
@@ -225,7 +221,7 @@ export function bindAmmoFormEvents() {
   byId('btnAmmoFormSave').addEventListener('click', () => saveAmmoForm());
   byId('btnAmmoFormSaveCopy').addEventListener('click', () => saveAmmoForm({ asNew: true }));
   document.querySelectorAll('.ammo-form-input').forEach(inp => {
-    inp.addEventListener('input', () => { setError('ammoFormError', ''); inp.classList.remove('field-ki'); updateAmmoFormPreview(); });
+    inp.addEventListener('input', () => { setError('ammoFormError', ''); clearKiMark(inp); updateAmmoFormPreview(); });
     inp.addEventListener('change', updateAmmoFormPreview);
   });
 }

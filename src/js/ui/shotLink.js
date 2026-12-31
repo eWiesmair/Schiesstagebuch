@@ -8,17 +8,19 @@ import {
   acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isShotLink, parseShotLink, planLinkFormat,
   prepareStateForLink
 } from '../core/shotLink.js';
+import { isOpticLink } from '../core/opticLink.js';
 import { isWatchLink } from '../core/watchLink.js';
 import { store } from '../store.js';
 import { openAmmoLink } from './ammoLink.js';
 import { openCardLink, openCardShots } from './cardLink.js';
 import { openConfirm, showToast } from './dialogs.js';
-import { byId } from './dom.js';
 import { saveDraftToLocal } from './draft.js';
 import { renderAllEditorUI } from './editor.js';
 import { confirmDiscard } from './editorChange.js';
 import { switchView } from './router.js';
 import { bindInstructionsCard } from './kiInstructions.js';
+import { bindPastedLink } from './kiLink.js';
+import { openOpticLink } from './opticLink.js';
 import { openShotPlot } from './shotPlot.js';
 import { openWatchLink } from './watchLink.js';
 
@@ -44,11 +46,12 @@ function openLinkShots(link, on) {
 }
 
 /**
- * Treffer-Link, Karten-Link (QR-Code), Link von der Uhr oder Munitions-Link übernehmen; bei ungespeichertem Eintrag, in den die
+ * Treffer-Link, Karten-Link (QR-Code), Link von der Uhr, Munitions- oder Optik-Link übernehmen; bei ungespeichertem Eintrag, in den die
  * Treffer nicht passen, erst nachfragen.
  */
 export function importShotLink(hash) {
   if (isAmmoLink(hash)) return openAmmoLink(hash);
+  if (isOpticLink(hash)) return openOpticLink(hash);
   if (isCardLink(hash)) return openCardLink(hash);
   if (isWatchLink(hash)) return openWatchLink(hash);
   const link = parseShotLink(hash);
@@ -72,9 +75,9 @@ function importWithoutCard(link, on) {
   });
 }
 
-/** Treffer-, Karten-, Uhr- oder Munitions-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
+/** Treffer-, Karten-, Uhr-, Munitions- oder Optik-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
 export function takeShotLinkFromAddress() {
-  if (![isShotLink, isCardLink, isWatchLink, isAmmoLink].some(is => is(location.hash))) return null;
+  if (![isShotLink, isCardLink, isWatchLink, isAmmoLink, isOpticLink].some(is => is(location.hash))) return null;
   const hash = location.hash;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* Verlauf nicht verfügbar */ }
   return hash;
@@ -91,13 +94,5 @@ export function bindShotLinkEvents() {
   bindInstructionsCard({ copy: 'btnCopyPhotoInstructions', show: 'btnShowPhotoInstructions', text: 'photoInstructionsText' },
     () => buildPhotoInstructions(getAppUrl(), store.targets, store.targetCards, store.scoringProfiles));
   // Rückfallweg: Link bzw. ganze KI-Antwort einfügen
-  const linkInput = byId('inputShotLink');
-  const openPasted = () => {
-    const hash = extractShotLink(linkInput.value);
-    if (!hash) return showToast('Kein Treffer-Link gefunden. Kopiere die vollständige Antwort der KI und füge sie erneut ein.');
-    linkInput.value = '';
-    importShotLink(hash);
-  };
-  byId('btnOpenShotLink').addEventListener('click', openPasted);
-  linkInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); openPasted(); } });
+  bindPastedLink({ input: 'inputShotLink', button: 'btnOpenShotLink', label: 'Treffer-Link', extract: extractShotLink, open: importShotLink });
 }

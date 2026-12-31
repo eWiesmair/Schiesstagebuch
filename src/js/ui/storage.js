@@ -113,6 +113,9 @@ async function setFeatureEnabled({ key, after }, enabled) {
   after();
 }
 
+/** Funktion von anderer Stelle einschalten (z. B. Ballistik aus dem Optik-Link) */
+export const enableFeature = (key) => setFeatureEnabled(FEATURE_TOGGLES.find(t => t.key === key), true);
+
 export function bindStorageEvents() {
   FEATURE_TOGGLES.forEach(toggle => {
     byId(toggle.toggleId).addEventListener('change', (e) => setFeatureEnabled(toggle, e.target.checked));

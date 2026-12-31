@@ -80,7 +80,7 @@ const PARENT_PAGE = { device: 'data', cloud: 'data', github: 'data', file: 'data
   'about-install': 'about', 'about-report': 'about', 'about-privacy': 'about', 'about-legal': 'about', 'about-software': 'about', 'about-tech': 'about' };
 // Einstellungen → Funktionen: Bereich → Seite
 const FEATURE_PAGE = {
-  featureBallistics: 'feature-ballistics', featureAppointments: 'feature-appointments', featureKi: 'feature-ki', featureAmmoKi: 'feature-ammo-ki', featureMantis: 'feature-mantis',
+  featureBallistics: 'feature-ballistics', featureAppointments: 'feature-appointments', featureKi: 'feature-ki', featureAmmoKi: 'feature-ammo-ki', featureOpticKi: 'feature-optic-ki', featureMantis: 'feature-mantis',
   featureLaser: 'feature-laser', garminIpsc: 'garmin-ipsc', garminBallistics: 'garmin-ballistics'
 };
 

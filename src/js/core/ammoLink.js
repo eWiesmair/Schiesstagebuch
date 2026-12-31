@@ -6,11 +6,11 @@
 import { buildAmmoLabel, normalizeBulletWeight, normalizeCaliber, normalizePackSize, normalizeVelocity, normalizeVelocityClass, sanitizeAmmoBallistics } from './ammo.js';
 import { COMMON_AMMO_MANUFACTURERS, COMMON_CALIBERS } from './constants.js';
 import { cleanText } from './format.js';
+import { appendRemark, extractHashLink, isHashLink, linkRemark, looseKey, normalizeSource, readHashLink, valueChecker } from './kiLink.js';
 import { toNumberOrNull } from './util.js';
 
-const AMMO_LINK_PREFIX = '#munition';
+const AMMO_LINK_NAME = 'munition';
 const AMMO_LINK_VERSION = 1;
-const REMARK_MAX = 160;
 
 /** Felder der Munition (Formular und Datensatz), in der Reihenfolge des Formulars */
 export const AMMO_TEXT_FIELDS = ['manufacturer', 'product', 'caliber', 'bulletType', 'bulletWeight', 'velocityClass', 'velocity', 'velocityUnit',
@@ -22,57 +22,21 @@ const BALLISTICS_LIMITS = {
 };
 const DRAG_MODELS = ['g1', 'g7', 'kk'];
 
-export const isAmmoLink = (hash) => /^#munition\?/i.test(String(hash || ''));
+export const isAmmoLink = (hash) => isHashLink(hash, AMMO_LINK_NAME);
 
-/**
- * Munitions-Link aus eingefügtem Text holen (ganze Adresse, nur „#munition?…“ oder „munition?…“, auch mitten in einer
- * KI-Antwort, mit &amp; oder URL-kodiert in einer Weiterleitung). Liefert „#munition?…“ oder ''.
- */
-export function extractAmmoLink(text) {
-  const find = (src) => {
-    const m = String(src || '').replace(/&amp;/gi, '&').match(/#?munition\?[^\s`'"<>()[\]]+/i);
-    return m ? `#${m[0].replace(/^#/, '')}`.replace(/[.,;:!]+$/, '') : '';
-  };
-  const direct = find(text);
-  if (direct) return direct;
-  try {
-    return find(decodeURIComponent(String(text || '')));
-  } catch {
-    return '';
-  }
-}
-
-/** Quelle als kurze Adresse: „https://www.example.com/datenblatt“ → „example.com“ */
-export function normalizeSource(raw) {
-  return cleanText(raw, 200).replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '').replace(/[/?#].*$/, '').slice(0, 60);
-}
-
-/** Text der Quelle in der Bemerkung */
-export const sourceNote = (source) => (source ? `Daten: ${source} (KI)` : '');
+/** Munitions-Link aus eingefügtem Text holen (core/kiLink.js); liefert „#munition?…“ oder ''. */
+export const extractAmmoLink = (text) => extractHashLink(text, AMMO_LINK_NAME);
 
 /**
  * Link-Teil nach „#“ auslesen. Ergebnis: { ok: true, values: Felder wie im Formular (Texte, ballistics: Zahlen bzw. null),
  * dropped: [Bezeichnungen ungültiger Werte], source } oder { ok: false, error: 'Text' }.
  */
 export function parseAmmoLink(hash) {
-  if (!isAmmoLink(hash)) return { ok: false, error: 'Kein Munitions-Link.' };
-  let params;
-  try {
-    params = new URLSearchParams(String(hash).slice(AMMO_LINK_PREFIX.length + 1));
-  } catch {
-    return { ok: false, error: 'Der Munitions-Link ist beschädigt.' };
-  }
-  if (Number(params.get('v') || AMMO_LINK_VERSION) > AMMO_LINK_VERSION) {
-    return { ok: false, error: 'Der Munitions-Link stammt aus einer neueren App-Version. Bitte aktualisiere die App.' };
-  }
+  const link = readHashLink(hash, { name: AMMO_LINK_NAME, version: AMMO_LINK_VERSION, label: 'Munitions-Link' });
+  if (!link.ok) return link;
+  const { params } = link;
   const dropped = [];
-  // Zahl mit Prüfung: ungültige Angaben fallen weg und werden genannt
-  const checked = (raw, normalize, label) => {
-    if (raw === null || !String(raw).trim()) return '';
-    const value = normalize(String(raw).trim());
-    if (value === null || value === '') { dropped.push(label); return ''; }
-    return value;
-  };
+  const checked = valueChecker(dropped);
   const v0Raw = params.get('v0');
   const unitRaw = String(params.get('einheit') || '').trim().toLowerCase();
   const classRaw = params.get('klasse');
@@ -89,7 +53,7 @@ export function parseAmmoLink(hash) {
     packSize: checked(params.get('stk'), normalizePackSize, 'Stück / Packung'),
     articleNo: cleanText(params.get('artnr'), 40),
     lotNo: cleanText(params.get('los'), 40),
-    remark: [cleanText(params.get('bem'), REMARK_MAX), sourceNote(source)].filter(Boolean).join(' · ').slice(0, REMARK_MAX)
+    remark: linkRemark(params.get('bem'), source)
   };
   const modelRaw = String(params.get('modell') || '').trim().toLowerCase();
   if (modelRaw && !DRAG_MODELS.includes(modelRaw)) dropped.push('Luftwiderstand');
@@ -107,8 +71,6 @@ export function parseAmmoLink(hash) {
 }
 
 /* ----------------------------- Schreibweisen der Stammdaten ----------------------------- */
-
-const looseKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
 
 /**
  * Schreibweisen der eigenen Stammdaten übernehmen (E6 A, auch bei einem veralteten Auftrag): „9mm Luger“ → „9×19“, wenn
@@ -177,9 +139,7 @@ export function mergeAmmoValues(base, values) {
     const old = String((base && base[key]) || (key === 'velocityUnit' ? 'fps' : ''));
     let next = filled(values[key]) ? String(values[key]) : old;
     if (key === 'velocityUnit') next = filled(values.velocity) ? values.velocityUnit : old; // Einheit gehört zur V0 aus dem Link
-    if (key === 'remark' && old && filled(values.remark)) {
-      next = old.includes(values.remark) ? old : `${old} · ${values.remark}`.slice(0, REMARK_MAX);
-    }
+    if (key === 'remark') next = appendRemark(old, values.remark);
     rec[key] = next;
     if (next !== old) changed.push(key);
   }
@@ -248,7 +208,7 @@ Nicht gefunden: Geschosslänge, Temperatureinfluss
 Danach denselben Link noch einmal als reinen Text in einem Codeblock.
 
 # Link
-${appUrl}${AMMO_LINK_PREFIX}?v=${AMMO_LINK_VERSION}&hersteller=HERSTELLER&produkt=PRODUKTLINIE&kaliber=KALIBER&typ=GESCHOSSTYP&gr=GEWICHT&klasse=KLASSE&v0=V0&einheit=EINHEIT&testlauf=TESTLAUF&modell=MODELL&bc=BC&laenge=LAENGE&d=DURCHMESSER&tk=TEMPERATUR&stk=STUECK&artnr=ARTIKELNR&los=LOSNR&quelle=QUELLE
+${appUrl}#${AMMO_LINK_NAME}?v=${AMMO_LINK_VERSION}&hersteller=HERSTELLER&produkt=PRODUKTLINIE&kaliber=KALIBER&typ=GESCHOSSTYP&gr=GEWICHT&klasse=KLASSE&v0=V0&einheit=EINHEIT&testlauf=TESTLAUF&modell=MODELL&bc=BC&laenge=LAENGE&d=DURCHMESSER&tk=TEMPERATUR&stk=STUECK&artnr=ARTIKELNR&los=LOSNR&quelle=QUELLE
 - Großbuchstaben durch die Werte ersetzen. Fehlt ein Wert, den Teil samt „&“ weglassen.
 - Texte URL-kodieren: Leerzeichen %20, & %26, × %C3%97.
 - Zahlen ohne Einheit, Punkt als Dezimalzeichen.

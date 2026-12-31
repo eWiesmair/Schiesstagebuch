@@ -68,6 +68,43 @@
         </div>
       </section>
 
+      <!-- Anleitung: KI-Optikdaten (ui/opticLink.js) -->
+      <section id="settingsInfoOpticKi" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Du nennst ein Zielfernrohr oder schickst das Datenblatt. Eine KI sucht die Angaben des Herstellers und antwortet mit einem Link. Der Link öffnet das Formular „Neue Optik“ mit den gefundenen Werten. Voraussetzung ist eine KI-App deiner Wahl, die im Internet suchen kann, und die eingeschaltete Funktion Ballistik.</p>
+        </div>
+        <div class="set-card">
+          <h3>Einrichten</h3>
+          <ol><li>Tippe auf „Auftrag kopieren“.</li><li>Lege in deiner KI-App eine feste Anweisung an. Je nach App heißt das Projekt, Assistent oder Skill.</li><li>Füge den Auftrag dort ein und speichere.</li></ol>
+        </div>
+        <div class="set-card">
+          <h3>Verwenden</h3>
+          <ol><li>Schreibe der KI das Modell, zum Beispiel „Hersteller Modell 3-15x50 SFP“, oder sende das Datenblatt oder die Anleitung. Mit dem Datenblatt sind die Werte am zuverlässigsten.</li><li>Gibt es mehrere Ausführungen, fragt die KI nach. Nenne dann Bildebene, Einheit und Absehen.</li><li>Prüfe die Liste der KI. Unter „Nicht gefunden“ stehen Werte, die der Hersteller nicht angibt.</li><li>Tippe auf „Im Schießtagebuch anlegen“.</li><li>Das Formular ist ausgefüllt, die Werte der KI sind gold umrandet. Prüfe und ergänze sie.</li><li>Tippe auf „Speichern“. Vorher ist nichts gespeichert.</li></ol>
+          <p>Mehrere Optiken in einer Nachricht ergeben je Optik einen eigenen Link.</p>
+        </div>
+        <div class="set-card">
+          <h3>Absehen</h3>
+          <p>Kennt die App das Absehen zu dieser Optik, wählt sie es aus und zeichnet es im Rechner. Sonst bleibt der Name stehen, und der Rechner zeigt den Haltepunkt in einem Hilfsraster.</p>
+        </div>
+        <div class="set-card">
+          <h3>Optik bereits vorhanden</h3>
+          <p>Gibt es eine Optik mit demselben oder einem sehr ähnlichen Namen, fragt die App nach. „Vorhandene ergänzen“ öffnet deren Formular mit den Werten der KI, geänderte Felder sind gold umrandet. „Als neue Optik anlegen“ ist für ein zweites Zielfernrohr desselben Modells gedacht.</p>
+        </div>
+        <div class="set-card">
+          <h3>Genauigkeit</h3>
+          <ul><li>Mit diesen Werten berechnet der Rechner deine Turmverstellung. Vergleiche sie vor dem Speichern mit dem Datenblatt oder der Anleitung.</li><li>Prüfe vor allem Klickwert, Einheit, Bildebene und „Kalibriert bei“.</li><li>Der Auftrag lässt nur Angaben des Herstellers oder seiner Händler zu. Geschätzte Werte kommen nicht in den Link.</li><li>Die Quelle steht in der Bemerkung, zum Beispiel „Daten: example.com (KI)“.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Fehlerbehebung</h3>
+          <ul><li><b>Der Link öffnet die App nicht:</b> Kopiere die vollständige Antwort und füge sie unter „Antwort einfügen“ ein. Am iPhone ist dies der übliche Weg, da der Link dort Safari öffnet.</li><li><b>„Nicht angegeben, bitte selbst wählen“:</b> Bildebene oder Einheit fehlen im Link. Im Formular steht dann nur eine Vorgabe. Wähle den Wert laut Datenblatt.</li><li><b>„Nicht übernommen, weil ungültig“:</b> Ein Wert lag außerhalb der Grenzen des Formulars, oder einem Winkel fehlte die Einheit. Trage ihn von Hand ein.</li></ul>
+        </div>
+        <div class="set-card">
+          <h3>Datenschutz</h3>
+          <p>Du sendest Modell oder Datenblatt selbst an deinen KI-Anbieter, es gelten dessen Bedingungen. Der Auftrag enthält keine Angaben aus deinem Schießtagebuch.</p>
+        </div>
+      </section>
+
       <!-- Anleitung: Startseite -->
       <section id="settingsInfoHome" class="help-page hidden">
         <div class="set-card">
@@ -323,7 +360,7 @@
         </div>
         <div class="set-card">
           <h3>Einrichten</h3>
-          <ol><li>Schalte die Funktion ein.</li><li>Trage unter Stammdaten → Munition V0, BC und Modell ein. Die Werte stehen auf der Packung oder beim Hersteller.</li><li>Lege unter Stammdaten → Optiken dein Zielfernrohr mit Klickwert und Absehen an.</li><li>Verbinde unter Stammdaten → Kombinationen Waffe, Optik und Munition. Ergänze Visierhöhe und Fleck.</li></ol>
+          <ol><li>Schalte die Funktion ein.</li><li>Trage unter Stammdaten → Munition V0, BC und Modell ein. Die Werte stehen auf der Packung oder beim Hersteller.</li><li>Lege unter Stammdaten → Optiken dein Zielfernrohr mit Klickwert und Absehen an. Mit „Mit KI anlegen“ sucht eine KI die Herstellerdaten.</li><li>Verbinde unter Stammdaten → Kombinationen Waffe, Optik und Munition. Ergänze Visierhöhe und Fleck.</li></ol>
         </div>
         <div class="set-card">
           <h3>Verwenden</h3>
@@ -465,6 +502,11 @@
               <span class="min-w-0 flex-1"><span class="set-title">Munitions-Link</span><span class="set-sub">Munition vorausgefüllt anlegen</span></span>
               <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button type="button" data-settings-page="api-optic" class="set-row">
+              <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
+              <span class="min-w-0 flex-1"><span class="set-title">Optik-Link</span><span class="set-sub">Optik vorausgefüllt anlegen</span></span>
+              <svg class="set-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button type="button" data-settings-page="api-card" class="set-row">
               <span class="set-icon"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14"/></svg></span>
               <span class="min-w-0 flex-1"><span class="set-title">Karten-Link</span><span class="set-sub">Eintrag mit fertiger Kombination öffnen</span></span>
@@ -543,6 +585,28 @@
         <div class="set-card">
           <h3>Bei Fehlern</h3>
           <ul><li>Ungültige Werte werden ausgelassen und im Formular genannt.</li><li>Ohne Hersteller und Kaliber erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
+        </div>
+      </section>
+
+      <!-- Schnittstelle: Optik-Link (core/opticLink.js) -->
+      <section id="apiOptic" class="help-page hidden">
+        <div class="set-card">
+          <h3>Zweck</h3>
+          <p>Öffnet das Formular „Neue Optik“ mit den übergebenen Werten. Gibt es eine Optik mit demselben oder einem sehr ähnlichen Namen, fragt die App zuerst, ob sie ergänzt werden soll. Gespeichert wird erst mit „Speichern“. Ist die Funktion Ballistik ausgeschaltet, bietet die App an, sie einzuschalten.</p>
+        </div>
+        <div class="set-card">
+          <h3>Beispiel</h3>
+          <code data-app-link="#optik?v=1&amp;name=Hersteller%20Modell%203-15x50&amp;ebene=sfp&amp;kalib=10&amp;vmin=3&amp;vmax=15&amp;einheit=mrad&amp;klick=0.1&amp;hoehe=26&amp;seite=26&amp;kappen=nein&amp;zerostop=nein&amp;absehen=Mildot&amp;quelle=example.com">…/Schiesstagebuch.html#optik?v=1&amp;name=Hersteller%20Modell%203-15x50&amp;ebene=sfp&amp;kalib=10&amp;vmin=3&amp;vmax=15&amp;einheit=mrad&amp;klick=0.1&amp;hoehe=26&amp;seite=26&amp;kappen=nein&amp;zerostop=nein&amp;absehen=Mildot&amp;quelle=example.com</code>
+          <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
+        </div>
+        <div class="set-card">
+          <h3>Angaben</h3>
+          <p>Pflicht ist nur der Name. Texte sind URL-kodiert, Zahlen haben einen Punkt als Dezimalzeichen und keine Einheit. Klickwert und Verstellwege stehen in der Einheit der Optik.</p>
+          <dl><dt>v</dt><dd>Version des Formats, derzeit 1.</dd><dt>name</dt><dd><b>Pflicht.</b> Hersteller, Modell und Vergrößerung, bis 120 Zeichen.</dd><dt>ebene</dt><dd>Bildebene: ffp (erste) oder sfp (zweite).</dd><dt>kalib</dt><dd>Vergrößerung, bei der die Marken des Absehens stimmen, 0.5 bis 100. Nur bei sfp.</dd><dt>vmin</dt><dd>Kleinste Vergrößerung, 0.5 bis 100.</dd><dt>vmax</dt><dd>Größte Vergrößerung, 0.5 bis 100. Bei fester Vergrößerung wie vmin.</dd><dt>einheit</dt><dd>Einheit der Türme: mrad (auch mil) oder moa. Ohne Einheit werden Klickwert und Verstellwege ausgelassen.</dd><dt>klick</dt><dd>Verstellung je Klick, 0.001 bis 10.</dd><dt>hoehe</dt><dd>Gesamter Verstellweg Höhe, bis 500.</dd><dt>seite</dt><dd>Gesamter Verstellweg Seite, bis 500.</dd><dt>kappen</dt><dd>Türme unter Schutzkappen: ja oder nein.</dd><dt>zerostop</dt><dd>Zero-Stop: ja oder nein.</dd><dt>ueber</dt><dd>Verstellweg über Null, bis 500. Nur mit Zero-Stop.</dd><dt>absehen</dt><dd>Name des Absehens, bis 60 Zeichen. Ein bekanntes Absehen wird ausgewählt, wenn Hersteller, Einheit und Bildebene passen.</dd><dt>bem</dt><dd>Bemerkung, bis 160 Zeichen.</dd><dt>quelle</dt><dd>Website der Angaben, zum Beispiel example.com. Kommt als „Daten: example.com (KI)“ in die Bemerkung.</dd></dl>
+        </div>
+        <div class="set-card">
+          <h3>Bei Fehlern</h3>
+          <ul><li>Ungültige Werte werden ausgelassen und im Formular genannt.</li><li>Fehlen Bildebene oder Einheit, weist das Formular darauf hin.</li><li>Ohne Namen erscheint eine Meldung, es ändert sich nichts.</li><li>Eine höhere Version lehnt die App ab und bittet um ein Update.</li></ul>
         </div>
       </section>
 
