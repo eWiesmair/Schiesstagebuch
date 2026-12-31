@@ -107,6 +107,7 @@ test('Leere App sichert nicht von selbst; Schalter aus; Fehler erscheinen auf â€
   await connectFromBackup(page, fake);
   await page.fill('#inputGithubBackupPass2', PASS);
   await unlock(page, PASS);
+  await expect(page.locator('#githubBackupReady')).toBeVisible(); // der Text darunter steht schon vorher versteckt da
   await expect(status(page)).toHaveText('Kein Backup vorhanden');
   await page.clock.runFor(30000);
   expect(backups(fake)).toHaveLength(0);
