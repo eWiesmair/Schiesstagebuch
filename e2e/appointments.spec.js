@@ -326,3 +326,83 @@ test('Weiterbildung ohne Schießstand: kein Hinweis, der Eintrag bekommt den Nam
   await visible(page, 'viewEditor');
   await expect(page.locator('#inputCompetitionName')).toHaveValue('Jagdkurs');
 });
+
+test('Foto mit Scheibenkarte findet den Termin: Eintrag starten, bei zwei gleichen Schlüsseln fragen, Foto von gestern', async ({ page }) => {
+  const K25 = 'CS2-9-FSV-25-P10';
+  const K50 = 'CS2-9-FSV-50-P10';
+  await serve(page, ics(
+    ['h', 0, `Bewerb - FSV - Wintercup\r\nDESCRIPTION:Bewerb 1: ${K25}-3x5\\nBewerb 2: ${K25}-1x5\\nBewerb 3: ${K50}-2x5`],
+    ['g', -1, `Bewerb - FSV - Vortagscup\r\nDESCRIPTION:${K25}-4x5`], ['a', -20, 'Bewerb - FSV - Altcup']
+  ));
+  await page.click('#homeTileMaster');
+  await page.click('#btnNewWeapon');
+  await page.fill('#weaponFormName', 'CZ Shadow 2');
+  await page.fill('#weaponFormCaliber', '9 mm');
+  await page.click('#btnWeaponFormSave');
+  await backToList(page);
+  await goHome(page);
+  await setup(page);
+  await page.click('#btnFetchAppointments');
+  await expect(page.locator('#toast')).toContainText('1 Termin geladen'); // vergangene bleiben am Gerät, zählen und stehen aber nirgends
+  await goHome(page);
+  await expect(home(page)).toHaveCount(1);
+
+  const photo = (key, extra = '') => page.evaluate((h) => { location.hash = h; }, `#treffer?v=1&scheibe=praezision&karte=${key}${extra}&t=0,0;0,-40;60,0;10,10;-5,20`);
+  const note = page.locator('#plotNote');
+  const choices = page.locator('#cardPickList button');
+  const apply = async () => {
+    await page.click('#btnPlotApply');
+    await expect(page.locator('#shotPlotModal')).toBeHidden();
+  };
+  const expectEntry = async (name, rounds) => {
+    await page.click('#tabBtnSetup');
+    await expect(page.locator('#inputCompetitionName')).toHaveValue(name);
+    await page.click('#tabBtnHits');
+    await expect(page.locator('[id^="uiRoundRow_"]')).toHaveCount(rounds);
+  };
+
+  // Schlüssel einmal am Termin: gleich starten
+  await photo(K50);
+  await expect(note).toContainText(`Karte ${K50}: Eintrag „Wintercup - Bewerb 3“ aus dem Termin gestartet.`);
+  await expect(page.locator('#btnPlotNewEntry')).toHaveText('Stattdessen Training ohne Termin');
+  await apply();
+  await expectEntry('Wintercup - Bewerb 3', 2);
+
+  // Schlüssel zweimal: fragen; der offene Eintrag geht ohne Frage weiter, solange eine Runde frei ist
+  await photo(K25);
+  await expect(page.locator('#cardPickTitle')).toHaveText('Zu welchem Eintrag gehört das Foto?');
+  await expect(choices).toContainText(['Wintercup - Bewerb 1', 'Wintercup - Bewerb 2']);
+  await choices.nth(0).click();
+  await expect(note).toContainText('Der vorher offene Eintrag ist gespeichert');
+  await apply();
+  await photo(K25);
+  await expect(note).toContainText('Eintrag „Wintercup - Bewerb 1“ geöffnet');
+  await expect(note).toBeInViewport({ ratio: 1 }); // nicht vom letzten „Übernehmen“ nach unten gescrollt
+  await page.locator('#btnPlotNewEntry', { hasText: 'Anderen Eintrag wählen' }).click();
+  await expect(choices).toContainText(['1 von 3 Runden belegt', 'noch nicht begonnen']);
+  await choices.nth(1).click();
+  await apply();
+  await expectEntry('Wintercup - Bewerb 2', 1);
+  await photo(K25); // Bewerb 2 ist voll
+  await expect(choices).toContainText(['Fortsetzen', '1 von 1 Runden belegt']);
+  await page.click('#btnCardPickNone');
+  await expect(note).toContainText('neuer Eintrag angelegt');
+  await page.click('#btnPlotClose');
+
+  // Foto von gestern: der Termin von gestern
+  const iso = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  await photo(K25, `&datum=${iso}`);
+  await expect(note).toContainText('Eintrag „Vortagscup“ aus dem Termin gestartet');
+  await page.click('#btnPlotClose');
+  await expectEntry('Vortagscup', 4);
+
+  // Am Termin sind alle drei erfasst; der QR-Code fragt ebenso
+  await goHome(page);
+  await expect(home(page)).toContainText('Erfasst'); // alle drei
+  await home(page).click();
+  await expect(page.locator('#appointmentEntries button')).toContainText(['Erfasst', 'Erfasst', 'Erfasst']);
+  await page.evaluate((key) => { location.hash = `#start?karte=${key}`; }, K25);
+  await expect(page.locator('#cardPickTitle')).toHaveText('Welchen Eintrag öffnen?');
+  await choices.nth(0).click();
+  await expect(page.locator('#toast')).toContainText('Eintrag „Wintercup - Bewerb 1“ geöffnet');
+});

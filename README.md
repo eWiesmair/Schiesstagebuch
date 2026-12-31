@@ -227,7 +227,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
-    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst entsteht ein neuer; der
+    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst startet der Termin mit diesem Schlüssel oder es entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md)). Der Kopieren-Knopf (Liste und Seite der Karte) legt den Schlüssel in die Zwischenablage, zum Einfügen in die Notiz eines Termins.
     **Karten drucken**: Karten anhaken (neue und solche mit geändertem Kürzel sind vorgewählt), Vorschau aller A4-Bögen zu je 10 Karten, dann Drucken / PDF in einem Zug oder je Bogen eine PNG-Datei. Karte 85 × 55 mm, im Druckdialog 100 % wählen
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
@@ -257,7 +257,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geladen wird mit „Termine aktualisieren“ und automatisch
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
   herunterladen und wählen, oder über das eigene Repo bei **GitHub** automatisch aktualisieren. „KI-Auftrag“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
-  dem Gerät (`appointmentsCache`)
+  dem Gerät (`appointmentsCache`), vergangene 14 Tage lang und nur, damit ein Foto mit Scheibenkarte seinen Termin findet
 - **Verbindungen** – Einstellungen → Verbindungen: GitHub und Cloud einmal einrichten, prüfen und trennen, dazu je eine Anleitung.
   Verwendet werden sie dort, wo sie wirken: Daten & Sicherung → GitHub-Backup und Cloud-Abgleich, Funktionen → Termine
 - **GitHub-Ablage** (Einstellungen → Verbindungen → GitHub, anfangs aus, Einrichtung: [docs/GitHub-Ablage.md](docs/GitHub-Ablage.md)) – eigenes privates
@@ -640,6 +640,7 @@ src/
       targets.js      Scheiben (Stammdaten): Maße, Vorlagen, Kennung für den Link; Regeln der Punkte (Innenzone, Höchstwert)
       scoringSplit.js Umstellung „Scheibe und Wertung trennen“: Stammdaten, Karten, Kürzel, Einträge und Dateien alter Form umwandeln
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
+      cardEntry.js    Scheibenkarte → offener Eintrag, Tagebuch oder Termin des Tages; Auswahl, wenn mehrere passen
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,
                       Kalender-Link, KI-Auftrag; appointmentNote.js Angaben und Schlüssel aus der Notiz
@@ -683,7 +684,7 @@ src/
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download; print.js = Druckdialog und Blatt-Vorschau;
                       shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und KI-Auftrag;
-                      cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte wählen;
+                      cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte bzw. Eintrag wählen;
                       watchLink.js = Fenster „Schüsse von der Uhr“;
                       ammoLink.js = Munitions-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Munition, Seite KI-Munitionsdaten;
                       kiInstructions.js = Karte „KI-Auftrag“ (kopieren, anzeigen);

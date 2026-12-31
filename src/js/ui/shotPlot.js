@@ -21,7 +21,7 @@ import { renderTargetSvg } from './targetSvg.js';
 
 let work = null; // Arbeitsstand (createPlotEdit), null = Dialog zu
 let full = false; // ganze Scheibe statt Ausschnitt
-let newEntry = null; // „Stattdessen neuer Eintrag“ (nur mit Scheibenkarte)
+let newEntry = null; // „Stattdessen neuer Eintrag“ bzw. „Anderen Eintrag wählen“ (nur mit Scheibenkarte)
 let view = createPlotView(); // Zoom und Ausschnitt
 let armed = false; // „+ Neuer Treffer“: der nächste Tipp setzt immer einen neuen Treffer
 let drag = null; // ein Finger: { s: Treffer zum Ziehen, tap: Treffer zum Auswählen (oder null), x, y: Start, at: Punkt in mm, before, moved }
@@ -47,9 +47,9 @@ function resetGestures() {
 /**
  * Dialog öffnen. imported: Ergebnis von parseShotLink (Treffer werden in eine Runde eingesetzt, bei mehr Treffern in die folgenden leeren).
  * Mit Scheibenkarte (ui/cardLink.js): addRound (volle Einträge um eine Runde erweitern), intro (Text vor dem Hinweis),
- * onNewEntry (Knopf „Stattdessen neuer Eintrag“, sonst ausgeblendet). format: neuer Ablauf für die Treffer (ui/shotLink.js).
+ * onNewEntry (Knopf für einen anderen Eintrag, sonst ausgeblendet; newEntryLabel: seine Aufschrift). format: neuer Ablauf für die Treffer (ui/shotLink.js).
  */
-export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null, format = null } = {}) {
+export function openShotPlot(imported = null, { addRound = false, intro = '', onNewEntry = null, newEntryLabel = 'Stattdessen neuer Eintrag', format = null } = {}) {
   const edit = createPlotEdit(store.state, store.activeRound);
   if (!edit) return showToast('Für das Trefferbild ist eine Scheibe mit Maßen erforderlich (Stammdaten → Scheiben). Wähle sie im Wertungsmodus aus.');
   work = edit;
@@ -59,9 +59,11 @@ export function openShotPlot(imported = null, { addRound = false, intro = '', on
   resetGestures();
   if (imported) insertLinkShots(work, imported, { activeRound: store.activeRound, targetName: store.state.target.name, addRound, intro, format });
   newEntry = onNewEntry;
+  byId('btnPlotNewEntry').textContent = newEntryLabel;
   byId('btnPlotNewEntry').classList.toggle('hidden', !newEntry);
   byId('inputPlotCaliber').value = formatMm1(work.caliber);
   showModal('shotPlotModal', { dismiss: closeShotPlot });
+  byId('shotPlotModal').firstElementChild.scrollTop = 0; // Hinweis (welcher Eintrag) sichtbar, auch nach dem letzten „Übernehmen“ ganz unten
   renderShotPlot();
 }
 
