@@ -168,6 +168,16 @@ describe('Tabelle der Stages', () => {
     }
   });
 
+  it('Werte überlappen bei keiner Anzahl (Breite je Schriftgröße gemessen: 100 · 126,10 · 160 · 12,4820)', () => {
+    const widths = [1.19, 2.12, 1.18, 2.76];
+    for (let n = 1; n <= MAX_STAGES; n++) {
+      const { colW, size, edges } = computeStageLayout(n);
+      const left = edges.map((edge, i) => edge * colW - widths[i] * size);
+      expect(left[0] - 0.43 * colW, `${n} Stages, Name`).toBeGreaterThan(8);
+      for (let i = 1; i < edges.length; i++) expect(left[i] - edges[i - 1] * colW, `${n} Stages, Wert ${i}`).toBeGreaterThan(8);
+    }
+  });
+
   it('nennt Nummer, Name und Schießhand, „–“ ohne Angabe', () => {
     const state = entry({
       scoringMode: 'ipsc', sessionType: 'competition',
