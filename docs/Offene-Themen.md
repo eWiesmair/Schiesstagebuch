@@ -30,7 +30,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | „Kalender verbinden“ | Schritte für Google Kalender am echten Konto ansehen (nicht geprüft) |
 | Texte im Ballistik-Rechner (#280) | Rückmeldung des Nutzers angekündigt |
 | KI-Munitionsdaten (#303) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen |
-| KI-Optikdaten | mit der eigenen KI-App: Auftrag kopieren, 2–3 Optiken (Name und Datenblatt), Werte gegen das Datenblatt prüfen, auch eine bereits angelegte |
+| KI-Optikdaten (#318) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Optiken (Name und Datenblatt), Werte gegen das Datenblatt prüfen, auch eine bereits angelegte |
 | Ballistik „Kombiniert“ neu | am Stand mit der Paragon: Marke auf dem Strich + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“ bei Böen, Grenze „Absehen bis“ bei 6× und 15× |
 | Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
