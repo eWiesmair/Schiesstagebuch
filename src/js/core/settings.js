@@ -3,6 +3,7 @@
 // (backup.js), Laden beim Start und nach dem Abgleich sowie die Schalter (ui/storage.js).
 // Neue Einstellung: hier eintragen (Schlüssel = Meta- und Store-Schlüssel), dann sind Sync, Backup und Laden dabei.
 // Bewusst NICHT geteilt (gerätebezogen): automatischer Abgleich, Cloud-Zugang/Schlüssel, letztes Backup, Backup-Erinnerung.
+import { DEFAULT_ANALYSIS_OPTIONS, sanitizeAnalysisOptions } from './analysisOptions.js';
 import { DEFAULT_CALENDAR_SOURCE, sanitizeCalendarSource } from './appointments.js';
 import { DEFAULT_HOME_OPTIONS, sanitizeHomeOptions } from './homeOptions.js';
 import { DEFAULT_RECORD_OPTIONS, sanitizeRecordOptions } from './record.js';
@@ -20,6 +21,7 @@ export const SHARED_SETTINGS = [
   { key: 'calendarSource', type: 'object', fallback: DEFAULT_CALENDAR_SOURCE, label: 'Kalender-Link', sanitize: sanitizeCalendarSource }, // Funktion „Termine“
   { key: 'recordOptions', type: 'object', fallback: DEFAULT_RECORD_OPTIONS, label: 'Optionen des Trainingsnachweises', sanitize: sanitizeRecordOptions },
   { key: 'homeOptions', type: 'object', fallback: DEFAULT_HOME_OPTIONS, label: 'Startseite', sanitize: sanitizeHomeOptions }, // Einstellungen → Startseite
+  { key: 'analysisOptions', type: 'object', fallback: DEFAULT_ANALYSIS_OPTIONS, label: 'Analyse', sanitize: sanitizeAnalysisOptions }, // Einstellungen → Analyse
   { key: 'shortCodes', type: 'object', fallback: DEFAULT_SHORT_CODES, label: 'Kürzel', sanitize: sanitizeShortCodes } // Stammdaten → Kürzel
 ];
 

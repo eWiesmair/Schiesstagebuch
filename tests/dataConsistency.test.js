@@ -103,6 +103,7 @@ function fullSample() {
   meta.calendarSource = { url: 'https://example.com/calendar.ics' };
   meta.recordOptions = sanitizeRecordOptions({ ...DEFAULT_RECORD_OPTIONS, showResults: false });
   meta.homeOptions = { appointments: 1, entries: 5, trends: 0 };
+  meta.analysisOptions = { innerZone: 'plus' };
   meta.shortCodes = { weapon: { 'weapon-1': 'CS2' }, caliber: { '9mm': 'K' }, range: { 'range-1': 'FSV' }, profile: { 'profile-1': 'P10' }, ammo: {} };
   const sessions = [{ id: 's-1', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', date: '2026-12-01' }];
   return { meta, sessions };

@@ -3,6 +3,7 @@
 // Gezeichnet wird nur die offene Seite (renderBackupView); beim Öffnen einer Seite zeichnet switchView sie neu.
 import { store } from '../store.js';
 import { renderAboutCard } from './about.js';
+import { bindAnalysisOptions, renderAnalysisOptions } from './analysisOptions.js';
 import { renderBackupStatus } from './backup.js';
 import { renderAppointmentSettings } from './appointments.js';
 import { renderCloudSection } from './cloud.js';
@@ -47,6 +48,7 @@ const SETTINGS_PAGES = {
   'garmin-ipsc': { section: 'garminIpsc', title: 'Garmin: IPSC', parent: 'features', render: [renderWatchExample] },
   'garmin-ballistics': { section: 'garminBallistics', title: 'Garmin: Ballistik', parent: 'features', render: [renderWatchCopy] },
   home: { section: 'settingsHome', title: 'Startseite', render: [renderHomeOptions] },
+  analysis: { section: 'settingsAnalysis', title: 'Analyse', render: [renderAnalysisOptions] },
   data: { section: 'settingsData', title: 'Daten & Sicherung', render: [renderDataPage] },
   restore: { section: 'settingsRestore', title: 'Wiederherstellen', parent: 'data', anywhere: true, render: [renderRestorePage, renderTrashSection, renderImportUndo], opened: openRestorePage },
   trash: { section: 'backupTrash', title: 'Papierkorb', parent: 'restore', render: [renderTrashSection] },
@@ -129,6 +131,7 @@ export function applySettingsPage(page) {
 
 export function bindSettingsNav() {
   bindHomeOptions();
+  bindAnalysisOptions();
   registerView('backup', {
     render: renderBackupView,
     open: (page) => { applySettingsPage(page); renderBackupView(); },

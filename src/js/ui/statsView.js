@@ -22,7 +22,7 @@ import { renderTargetPreview, renderTargetSvg } from './targetSvg.js';
 export const VERDICT_CLS = { better: 'text-emerald-300', stable: 'text-sky-300', worse: 'text-red-300', insufficient: 'text-slate-400' };
 const CELL = 'py-2.5 px-2 text-right';
 
-const getDisciplines = () => groupByDiscipline(store.sessions, store.customWeapons);
+const getDisciplines = () => groupByDiscipline(store.sessions, store.customWeapons, store.analysisOptions);
 const centerPoint = (plot) => (plot && plot.center ? { x: plot.center.meanX, y: plot.center.meanY } : null);
 
 /* ------------------------------ Übersicht ------------------------------ */
@@ -52,6 +52,7 @@ function disciplineRow(discipline) {
     <span class="min-w-0 flex-1">
       <span class="block text-base font-bold text-white">${escapeHtml(discipline.title)}</span>
       <span class="block truncate text-xs text-slate-300">${escapeHtml(discipline.subtitle)}</span>
+      ${discipline.converted ? `<span class="block truncate text-xs text-gold-400">${escapeHtml(discipline.converted)}</span>` : ''}
       <span class="block text-xs text-slate-400">${plural(discipline.items.length, 'Eintrag', 'Einträge')}</span>
     </span>
     <span class="shrink-0 text-right">
@@ -141,7 +142,8 @@ function renderPlot(discipline, trend, items) {
       R: getViewRadius(plot.face, plot.points), shots: plot.points.map(({ x, y }) => ({ x, y, kind: 'active' })),
       caliberMm: plot.points[plot.points.length - 1].caliberMm, mean: centerPoint(plot), meanScale: 2, before, className: 'block w-full h-auto'
     });
-    byId('statsPlotCount').textContent = `${formatCount(plot.center.count)} Treffer aus ${plural(plot.entries, 'Eintrag', 'Einträgen')}`;
+    const others = plot.others.points ? `, davon ${formatCount(plot.others.points)} aus ${plot.others.label}` : '';
+    byId('statsPlotCount').textContent = `${formatCount(plot.center.count)} Treffer aus ${plural(plot.entries, 'Eintrag', 'Einträgen')}${others}`;
   }
   byId('statsPlotBefore').classList.toggle('hidden', !before);
   const missing = plot ? plot.shots - (has ? plot.center.count : 0) : 0;
@@ -248,6 +250,8 @@ function renderDetail(whole) {
   const items = selectItems(discipline, trend);
   byId('statsDetailWeapon').textContent = whole.weapon;
   byId('statsDetailTitle').textContent = `${whole.title} · ${whole.subtitle}`;
+  byId('statsDetailConverted').textContent = whole.converted;
+  byId('statsDetailConverted').classList.toggle('hidden', !whole.converted);
   renderSwitches(whole, trend);
   renderVerdict(discipline, trend);
   renderPlot(discipline, trend, items);

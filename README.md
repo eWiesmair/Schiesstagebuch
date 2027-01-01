@@ -433,6 +433,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne und bewegtes Ziel (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
+  - **Innenzone als X bzw. als eigene Zahl** (z. B. 1–10 + X und 1–11 auf derselben Scheibe): Die Trefferlage (Streuung, Treffpunkt, Visier, Streuung je Munition)
+    zählt immer beide Wertungen, im gewählten Zeitraum. Unter **Einstellungen → Analyse** (`analysisOptions`, mit Cloud-Abgleich und Backup) wählst du:
+    „Nur Trefferlage gemeinsam“ (Standard: Ringe, Verlauf und Urteil je Wertung), „Alles gemeinsam, Innenzone als eigene Zahl“ (ein X zählt einen Ring
+    mehr) oder „Alles gemeinsam, Innenzone als X“. Dann ist es eine Disziplin mit Hinweis „inkl. …, umgerechnet“; die Einträge bleiben unverändert.
   - **Übersicht:** Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt auf kleiner Scheibe, Ø und
     „besser / gleich / schwächer“; darunter die Schüsse je Waffe (Training, Bewerb – auch ohne Ablauf – und Weiterbildung) für Wartung und Laufbelastung.
   - **Disziplin öffnen:** Einschätzung in Worten (letzte 5 Einträge gegen die 5 davor, ab 6 Einträgen): Ø, Streuung,
@@ -631,8 +635,9 @@ src/
       appointmentLink.js Verknüpfung eines Eintrags mit seinem Termin (Feld appointment)
       trend.js        Einschätzung besser/gleich/schlechter, kleine Kurve, Jahresmittel
       storage.js      Speicherort, Browser, Backup-Erinnerung (getBackupReminder, countChangesSince)
-      settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite, Kürzel): eine Tabelle für Sync, Backup, Laden
+      settings.js     geteilte Einstellungen (MantisX, Laser, Ballistik, Nachweis-Optionen, Startseite, Analyse, Kürzel): eine Tabelle für Sync, Backup, Laden
       homeOptions.js  Startseite: Zeilen je Block (Aus, 1, 3, 5)
+      analysisOptions.js Analyse: Wertung der Innenzone (nur Trefferlage gemeinsam, alles gemeinsam als eigene Zahl bzw. als X)
       appinfo.js      Über die App: Version/Stand, Update-Vergleich, Umgebung, kopierbarer Info-Text
       model.js        Datenmodell eines Eintrags
       rounds.js       Treffer-Raster und Ablauf (Runden, Ziele), Zeit, Schusszahl prüfen
@@ -697,7 +702,7 @@ src/
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),
                       Einstellungen (Übersicht/Unterseiten und Zeichnen der offenen Seite in settingsNav; Beispiel-Links der Hilfeseiten in help; Daten & Sicherung in dataPage, Wiederherstellen in restorePage, Backup-Datei in backup, Stammdaten-Datei/Vorlage in masterShare, Neuzeichnen nach Import/Abgleich in masterRefresh, Dieses Gerät und Cloud-Stand in dbView), Papierkorb (trash), Import rückgängig (importUndo), Cloud-Einrichtung (cloud), -Abgleich (cloudSync) und Geräte-Link (deviceLink)
       laserSheet.js   Laser-Academy-Scheiben als SVG (Eintrag, Stammdaten); targetSvg.js Ringscheiben und Treffer
-      statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm
+      statsView.js    Analyse (Übersicht und Detailseite einer Disziplin); lineChart.js Liniendiagramm; analysisOptions.js Einstellungen → Analyse
       stages.js       Reiter „Stages“/„Durchgänge“ (IPSC): Liste und geöffnete Stage zeichnen; stageEdit.js Bedienung, activeStage.js welche offen ist, stageRows.js Zeilen (auch Ansicht)
       feeling.js      Karte „Wie hast du dich gefühlt?“ im Editor; feelingFace.js Gesichter als SVG
       ballistics.js   Ballistik-Ansicht (Einstieg: Bedienung binden, Startseiten-Info)

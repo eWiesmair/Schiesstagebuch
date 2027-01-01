@@ -20,7 +20,7 @@
 
         <!-- Disziplinen (Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne, bewegtes Ziel), zuletzt geschossene zuerst -->
         <div id="disciplineList" class="space-y-3"></div>
-        <p id="disciplineHint" class="hidden px-1 text-xs text-slate-400">Das Kreuz zeigt den Treffpunkt der letzten Einträge. Die Auswertung erfolgt je Waffe, Kaliber, Distanz und Scheibe, bei Langwaffen auch je Körperhaltung und Auflage vorne.</p>
+        <p id="disciplineHint" class="hidden px-1 text-xs text-slate-400">Das Kreuz zeigt den Treffpunkt der letzten Einträge. Die Auswertung erfolgt je Waffe, Kaliber, Distanz und Scheibe, bei Langwaffen auch je Körperhaltung und Auflage vorne. Wie Wertungen der Innenzone zusammen zählen, legst du unter „Einstellungen“ → „Analyse“ fest.</p>
 
         <!-- Waffen-Schusszähler (Wartung / Laufbelastung) -->
         <div class="rounded-2xl bg-tactical-900 border border-white/10 p-4 space-y-3">
@@ -51,6 +51,7 @@
           <div class="min-w-0">
             <div id="statsDetailWeapon" class="text-xs font-bold text-gold-400"></div>
             <h2 id="statsDetailTitle" class="line-clamp-2 break-words text-lg font-bold leading-snug text-white"></h2>
+            <div id="statsDetailConverted" class="hidden text-xs text-gold-400"></div>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import { DEFAULT_ANALYSIS_OPTIONS } from './core/analysisOptions.js';
 import { DEFAULT_HOME_OPTIONS } from './core/homeOptions.js';
 import { DEFAULT_SHORT_CODES } from './core/shortCodes.js';
 import { DEFAULT_CALENDAR_SOURCE } from './core/appointments.js';
@@ -22,6 +23,7 @@ export const store = {
   clubs: [],                // Vereine (Stammdaten)
   recordOptions: null,      // Trainingsnachweis: zuletzt gewählte Optionen
   homeOptions: DEFAULT_HOME_OPTIONS, // Einstellungen → Startseite: Zeilen je Block (nie verändern, immer ersetzen)
+  analysisOptions: DEFAULT_ANALYSIS_OPTIONS, // Einstellungen → Analyse: Wertung der Innenzone (core/analysisOptions.js; nie verändern, immer ersetzen)
   shortCodes: DEFAULT_SHORT_CODES, // Stammdaten → Kürzel (core/shortCodes.js; nie verändern, immer ersetzen)
   appointmentsEnabled: false, // Einstellungen → Funktionen → Termine
   calendarSource: DEFAULT_CALENDAR_SOURCE, // Kalender-Link { url } (core/appointments.js)

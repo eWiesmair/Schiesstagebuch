@@ -24,7 +24,7 @@ function session({ rounds = [['9', '9'], ['9', '9']], ...rest } = {}) {
 function plotted(x, y, r = 20, rest = {}) {
   const pts = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.5, 0], [-0.5, 0]]
     .map(([a, b], i) => ({ r: Math.floor(i / 5), s: i % 5, x: x + a * r, y: y + b * r }));
-  const face = getTargetGeometry(rest.target || PRECISION);
+  const face = getTargetGeometry(rest.target || PRECISION, rest.innerScoring);
   const rounds = [0, 1].map(n => pts.filter(p => p.r === n).map(p => scoreShot(face, p.x, p.y, 9).token));
   return { ...session({ rounds, ...rest }), shotPlots: pts };
 }
@@ -198,5 +198,78 @@ describe('Serien und Munition', () => {
     expect(rows.map(r => [r.name, r.shots])).toEqual([['S&B', 20], ['Geco', 2], ['ohne Angabe', 1]]);
     expect(rows[0].meanRadius).toBeGreaterThan(0);
     expect(rows[1]).toMatchObject({ value: 9, meanRadius: null });
+  });
+});
+
+describe('Innenzone als X und als eigene Zahl (Einstellungen → Analyse)', () => {
+  const PLUS = { innerScoring: 'plus' };
+  const groups = (list, innerZone) => groupByDiscipline(list, [], { innerZone });
+
+  it('Standard: Ringe je Wertung getrennt, die Trefferlage zählt beide', () => {
+    const list = [plotted(-20, 0), plotted(-20, 0, 20, PLUS), plotted(-20, 0), plotted(-20, 0, 20, PLUS)];
+    const [plus, x] = groups(list, 'plot');
+    expect([x.subtitle, plus.subtitle]).toEqual(['Präzision 1–10 + X', 'Präzision 1–11']);
+    expect([x.items.length, plus.items.length, x.converted]).toEqual([2, 2, '']);
+    const plot = collectPlot(x, x.items);
+    expect(plot).toMatchObject({ entries: 4, shots: 40, others: { points: 20, label: '1–11' } });
+    expect(plot.center.count).toBe(40);
+    expect(collectPlot(plus, plus.items).others).toEqual({ points: 20, label: '1–10 + X' });
+    // ohne Einstellung wie Standard
+    expect(groupByDiscipline(list).map(d => d.key)).toEqual(groups(list, 'plot').map(d => d.key));
+  });
+
+  it('Standard: die Lage der anderen Wertung zählt im selben Zeitraum und nach Art', () => {
+    // x: 3 alt, 3 neu (Vergleich 3 gegen 3) · dazwischen und danach Einträge mit 1–11
+    const list = [plotted(0, 0), plotted(0, 0), plotted(0, 0), plotted(0, 0, 20, PLUS), plotted(-40, 0), plotted(-40, 0), plotted(-40, 0),
+      plotted(-40, 0, 20, { ...PLUS, sessionType: 'competition' })];
+    const x = groups(list, 'plot').find(d => d.innerScoring === 'x');
+    const trend = disciplineTrend(x);
+    expect(collectPlot(x, trend.previous).entries).toBe(4); // bis vor den ersten neuen Eintrag, ältere ohne Grenze
+    expect(collectPlot(x, trend.recent).entries).toBe(4); // ab dem ersten neuen bis heute
+    expect(collectPlot(x, measuredItems(x)).entries).toBe(8);
+    const training = filterDiscipline(x, 'training');
+    expect(collectPlot(training, measuredItems(training)).entries).toBe(7);
+  });
+
+  it('Standard: Streuung je Munition aus beiden Wertungen', () => {
+    const list = [plotted(0, 0), plotted(0, 0, 20, PLUS)];
+    const x = groups(list, 'plot').find(d => d.innerScoring === 'x');
+    expect(compareAmmo(x)).toMatchObject([{ shots: 10 }]); // Ringe nur aus der eigenen Wertung
+    expect(compareAmmo(x)[0].meanRadius).toBeGreaterThan(0); // 20 Treffer mit Lage
+  });
+
+  it('alles gemeinsam, Innenzone als eigene Zahl: eine Disziplin, jedes X einen Ring mehr', () => {
+    const list = [session({ rounds: [['X', '9'], ['X', '10']] }), session({ ...PLUS, rounds: [['11', '9'], ['10', '10']] })];
+    const [d] = groups(list, 'plus');
+    expect(groups(list, 'plus')).toHaveLength(1);
+    expect(d).toMatchObject({ subtitle: 'Präzision 1–11', converted: 'inkl. 1–10 + X, umgerechnet', innerScoring: 'plus', ringMax: 11 });
+    expect(d.items.map(i => i.value)).toEqual([10.25, 10]);
+    expect(seriesAverages(d, d.items)).toEqual([{ index: 1, value: 10 }, { index: 2, value: 10.25 }]);
+  });
+
+  it('alles gemeinsam, Innenzone als X: jede eigene Zahl der Innenzone zählt wie der höchste Ring', () => {
+    const list = [session({ rounds: [['X', '9'], ['X', '10']] }), session({ ...PLUS, rounds: [['11', '9'], ['10', '10']] })];
+    const [d] = groups(list, 'x');
+    expect(groups(list, 'x')).toHaveLength(1);
+    expect(d).toMatchObject({ subtitle: 'Präzision 1–10 + X', converted: 'inkl. 1–11, umgerechnet', innerScoring: 'x', ringMax: 10 });
+    expect(d.items.map(i => i.value)).toEqual([9.75, 9.75]);
+    expect(seriesAverages(d, d.items)).toEqual([{ index: 1, value: 9.5 }, { index: 2, value: 10 }]);
+    // nur eine Wertung: nichts umgerechnet
+    expect(groups([list[0]], 'x')[0].converted).toBe('');
+    const [both] = groups([plotted(0, 0), plotted(0, 0, 20, PLUS)], 'x');
+    expect(collectPlot(both, both.items).others).toMatchObject({ points: 10, label: '1–11' });
+  });
+
+  it('andere Scheiben, Distanzen und Scheiben ohne Innenzone bleiben getrennt', () => {
+    const NO_INNER = { ...PRECISION, id: 'tg_own', name: 'Eigene', innerDiameter: 0 };
+    const list = [session(), session({ target: DUEL, ...PLUS }), session({ distance: '50m', ...PLUS }), session({ target: NO_INNER })];
+    expect(groups(list, 'plus')).toHaveLength(4);
+    expect(groups([session({ target: NO_INNER }), session({ target: NO_INNER })], 'plus')[0].subtitle).toBe('Eigene 1–10');
+  });
+
+  it('Startseite folgt der Einstellung', () => {
+    const list = [0, 1, 2].flatMap(() => [session(), session(PLUS)]);
+    expect(recentTrends(list, [], 3)).toHaveLength(0); // je Wertung nur 3 Einträge
+    expect(recentTrends(list, [], 3, { innerZone: 'plus' })).toHaveLength(1);
   });
 });

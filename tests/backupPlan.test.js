@@ -350,6 +350,20 @@ describe('Backup wiederherstellen: Schützendaten, Einstellungen, MantisX', () =
     expect(cat(planBackupRestore(empty({ settings: { homeOptions: null } }), backup({ homeOptions: { entries: 3, trends: 3 } }), { nowIso: NOW }), 'settings')).toBeUndefined();
   });
 
+  it('Analyse (analysisOptions): Wertung der Innenzone als Text, Übernahme; Standard: nichts zu übernehmen', () => {
+    const file = backup({ analysisOptions: { innerZone: 'plus' } });
+    const fresh = planBackupRestore(empty({ settings: { analysisOptions: null } }), file, { nowIso: NOW });
+    expect(cat(fresh, 'settings').items[0]).toMatchObject({ name: 'Analyse', status: 'new', changes: [
+      { field: 'innerZone', label: 'Wertung der Innenzone', from: 'nicht gesetzt', to: 'Alles gemeinsam, Innenzone als eigene Zahl' }
+    ] });
+    expect(apply(empty(), file, fresh, defaultShareSelection(fresh.plan)).settings).toEqual({ analysisOptions: { innerZone: 'plus' } });
+    const res = planBackupRestore(empty({ settings: { analysisOptions: { innerZone: 'x' } } }), file, { nowIso: NOW });
+    expect(cat(res, 'settings').items[0].changes).toEqual([
+      { field: 'innerZone', label: 'Wertung der Innenzone', from: 'Alles gemeinsam, Innenzone als X', to: 'Alles gemeinsam, Innenzone als eigene Zahl' }
+    ]);
+    expect(cat(planBackupRestore(empty({ settings: { analysisOptions: null } }), backup({ analysisOptions: { innerZone: 'plot' } }), { nowIso: NOW }), 'settings')).toBeUndefined();
+  });
+
   it('Kürzel (shortCodes): Änderungen je Art, Übernahme als Ganzes', () => {
     const codes = (weapon, range = {}) => ({ weapon, caliber: {}, range, profile: {}, ammo: {} });
     const file = backup({ shortCodes: codes({ w1: 'CS2', w2: 'G17' }, { r1: 'FSV' }) });
