@@ -7,7 +7,8 @@ export const SHOT_COLORS = {
   border: '#facc15',   // Grenzfall (nahe an einer Ringlinie)
   other: '#94a3b8',    // Treffer anderer Runden
   before: '#f0ca7a',   // Treffpunkt davor (Analyse)
-  mean: '#ef4444'      // mittlerer Treffpunkt
+  mean: '#ef4444',     // mittlerer Treffpunkt
+  aim: '#D8B46E'       // Sollpunkt „Kontrolle nach dem Drehen“
 };
 
 const n1 = (v) => Math.round(v * 10) / 10;
@@ -19,7 +20,7 @@ const n3 = (v) => Math.round(v * 1000) / 1000; // Ausschnitt beim Verschieben oh
  * cx, cy: Mitte des Ausschnitts in mm (Zoom im Trefferbild-Dialog, sonst die Scheibenmitte)
  * meanScale: Kreuz größer und mit hellem Rand (viele Treffer); thumbnail: sehr kleines Bild (kräftiges Kreuz, ohne Ringzahlen); before: früherer Treffpunkt { x, y } als Ring
  */
-export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, id = '', className = '' } = {}) {
+export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, aim = null, id = '', className = '' } = {}) {
   const parts = [];
   const fs = n1(face.step * 0.42);
   const { black, rings, numbers } = describeTargetFace(face, { R: R + Math.max(Math.abs(cx), Math.abs(cy)), numberSize: fs });
@@ -34,6 +35,14 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
   if (!thumbnail) numbers.forEach(({ text, r, color }) => {
     [r, -r].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${color}" font-family="Barlow Condensed, sans-serif" font-weight="600">${text}</text>`));
   });
+  // Sollpunkt (Kontrolle nach dem Drehen): goldener Ring mit Kreuz unter den Treffern, dunkel umrandet für Papier und Spiegel
+  if (aim) {
+    const r = n1(R * 0.06);
+    const arm = n1(R * 0.09);
+    const mark = (w, color) => `<g fill="none" stroke="${color}" stroke-width="${n1(R * w)}" pointer-events="none"><circle cx="${n1(aim.x)}" cy="${n1(-aim.y)}" r="${r}"/>`
+      + `<line x1="${n1(aim.x - arm)}" y1="${n1(-aim.y)}" x2="${n1(aim.x + arm)}" y2="${n1(-aim.y)}"/><line x1="${n1(aim.x)}" y1="${n1(-aim.y - arm)}" x2="${n1(aim.x)}" y2="${n1(-aim.y + arm)}"/></g>`;
+    parts.push(mark(0.03, '#0b0d10'), mark(0.014, SHOT_COLORS.aim));
+  }
   // Treffer: Kreis in Geschossgröße (mindestens gut sichtbar)
   const shotR = Math.max(caliberMm / 2, R * 0.018);
   const ordered = [...shots].sort((a, b) => (a.kind === 'other' ? 0 : 1) - (b.kind === 'other' ? 0 : 1) || (a.selected ? 1 : 0) - (b.selected ? 1 : 0));
@@ -59,7 +68,7 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
     parts.push(cross(w, SHOT_COLORS.mean));
   }
   const attrs = [id ? `id="${id}"` : '', className ? `class="${className}"` : ''].filter(Boolean).join(' ');
-  return `<svg ${attrs} viewBox="${left} ${top} ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trefferbild">${parts.join('')}</svg>`;
+  return `<svg ${attrs} viewBox="${left} ${top} ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${aim ? 'Trefferbild mit Sollpunkt' : 'Trefferbild'}">${parts.join('')}</svg>`;
 }
 
 /** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu); ohne Scheibe (null) ein Symbol „0–N“ mit dem Höchstwert. */
