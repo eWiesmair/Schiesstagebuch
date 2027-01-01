@@ -1,14 +1,16 @@
 // Kürzel der Stammdaten (Nutzer 2026-12-25: „ein Key für alles“): je Waffe, Kaliber, Schießstand, Wertungsmodus und Munition ein kurzes
 // Kürzel. Daraus setzt sich der Schlüssel der Scheibenkarten zusammen – fünf Teile:
 // Waffe-Kaliber-Stand-Distanz-Wertungsmodus, z. B. „CS2-K-FSV-25-P10“; bei IPSC vier, ohne Distanz: „CS2-K-FSV-IPMI“
-// (Munition gehört nicht dazu, siehe core/cards.js).
+// (Munition gehört nicht dazu, siehe core/cards.js). Dahinter stehen die Zusätze der Karte, z. B. „/KH=LI/AV=BP“ (core/keyExtras.js).
 // Gespeichert in einer geteilten Einstellung (shortCodes, core/settings.js) statt an den Datensätzen: So überschreiben weder
 // Vorlage noch Stammdaten-Datei oder ältere App-Versionen die eigenen Kürzel. Reine Funktionen.
 import { normalizeCaliber } from './ammo.js';
-import { normalizeCardCode, normalizeCardDistance, profileFitsCard, profileHasDistance, sanitizeCard } from './cards.js';
+import { cardKeyBase, normalizeCardCode, normalizeCardDistance, profileFitsCard, profileHasDistance, sanitizeCard } from './cards.js';
+import { checkStance, formatExtras, readExtras, splitKeyExtras, stanceOf } from './keyExtras.js';
 import { cleanText, sortByName } from './format.js';
 import { getProfileTarget } from './profiles.js';
 import { resolveScoring } from './targets.js';
+import { isLongGun } from './weapons.js';
 
 export const MAX_SHORT_CODE = 6;
 
@@ -93,7 +95,7 @@ const SUGGEST = {
 function codesFromCards(cards) {
   const out = { weapon: {}, caliber: {}, range: {} };
   (cards || []).forEach(c => {
-    const parts = String(c.name).split('-');
+    const parts = cardKeyBase(c.name).split('-');
     if (parts.length !== 4 && (parts.length !== 5 || !c.distance)) return;
     if (c.distance && parts[3] !== distanceCode(c.distance)) return;
     const put = (kind, id, code) => { if (id && !(id in out[kind])) out[kind][id] = code; };
@@ -182,6 +184,7 @@ export const cardCodeIds = (card) => ({
 /**
  * Schlüssel einer Karte aus resolveShortCodes: { key, added } – added: Teile, deren Kürzel erst vorgeschlagen ist
  * ([{ kind, code }]). profiles: Wertungsmodi (IPSC ohne Distanz). Fehlt eine Angabe (z. B. Waffe ohne Kaliber) → key ''.
+ * Mit Anschlag hängen dessen Zusätze dahinter: „DB-308-DS-100-P10/KH=LI/AV=BP“.
  */
 export function buildCardKey(card, resolved, profiles) {
   const ids = cardCodeIds(card);
@@ -191,7 +194,7 @@ export function buildCardKey(card, resolved, profiles) {
   const withDistance = profileHasDistance(findById(profiles, card.profileId));
   if (!weapon || !caliber || !range || !profile || (withDistance && !distance)) return { key: '', added: [] };
   return {
-    key: [weapon.code, caliber.code, range.code, ...(withDistance ? [distance] : []), profile.code].join('-'),
+    key: [weapon.code, caliber.code, range.code, ...(withDistance ? [distance] : []), profile.code].join('-') + formatExtras(stanceOf(card)),
     added: Object.entries({ weapon, caliber, range, profile }).filter(([, p]) => !p.stored).map(([kind, p]) => ({ kind, code: p.code }))
   };
 }
@@ -227,11 +230,8 @@ export function findByShortCode(codes, kind, code, refs) {
   return hit ? hit.id : '';
 }
 
-/**
- * Schlüssel ohne angelegte Karte verstehen: Karte (nicht gespeichert) aus den fünf Teilen (IPSC: vier) oder null.
- * Eine Distanz im Schlüssel eines IPSC-Modus zählt nicht.
- */
-export function cardFromKey(text, codes, refs) {
+// Karte aus dem Schlüssel ohne Zusätze (fünf Teile, IPSC: vier) oder null
+function cardFromBase(text, codes, refs) {
   const parts = normalizeCardCode(text).split('-');
   if (parts.length !== 4 && parts.length !== 5) return null;
   const [weaponId, caliberId, rangeId, profileId] = [['weapon', 0], ['caliber', 1], ['range', 2], ['profile', parts.length - 1]]
@@ -246,6 +246,28 @@ export function cardFromKey(text, codes, refs) {
   const caliber = weapon && caliberId ? weapon.calibers.find(c => normalizeCaliber(c) === caliberId) : '';
   return caliber ? sanitizeCard({ id: 'key', name, weaponId, caliber, rangeId, distance, profileId }) : null;
 }
+
+/**
+ * Schlüssel samt Zusätzen verstehen („DB-308-DS-100-P10/AB=3x10/KH=LI“, auch der alte Ablauf dahinter „…-P10-3x10“):
+ * { card (nicht gespeichert, mit Anschlag; null = Schlüssel unbekannt), key (ohne Ablauf und Zusätze), format (Ablauf als Text, '' = keiner), problems }.
+ * Ein unzulässiger Zusatz gilt nicht und wird genannt, der Rest bleibt (Nutzer 2027-01-01, F5 A). Eine Distanz bei IPSC zählt nicht.
+ */
+export function readCardKey(text, codes, refs) {
+  const { base, extras } = splitKeyExtras(String(text || '').trim());
+  const { key, format: oldFormat } = splitKeyFormat(base, codes, refs);
+  const card = cardFromBase(key, codes, refs);
+  const { values, problems } = readExtras(extras);
+  const format = values.format || oldFormat;
+  if (!card) return { card: null, key, format, problems };
+  const weapon = findById(refs.weapons, card.weaponId);
+  const profile = findById(refs.profiles, card.profileId);
+  const checked = checkStance(values, { longGun: Boolean(weapon) && isLongGun(weapon.icon), ipsc: Boolean(profile) && profile.mode === 'ipsc' });
+  const withStance = { ...card, ...checked.stance };
+  return { card: { ...withStance, name: card.name + formatExtras(checked.stance) }, key, format, problems: [...problems, ...checked.problems] };
+}
+
+/** Schlüssel ohne angelegte Karte verstehen: Karte (nicht gespeichert) samt Anschlag aus den Zusätzen, oder null (readCardKey). */
+export const cardFromKey = (text, codes, refs) => readCardKey(text, codes, refs).card;
 
 // Fünf Teile mit Distanz bzw. vier ohne; ein Buchstabe außer dem M der Distanz muss vorkommen (keine Telefonnummern)
 const KEY_PATTERN = /^(?:[A-Z0-9]{1,6}-){3}(?:\d{1,4}(?:M\d)?-)?[A-Z0-9]{1,6}$/i;
@@ -264,13 +286,13 @@ export function looksLikeCardKey(text, codes, refs) {
 export function splitKeyFormat(text, codes, refs) {
   const at = text.lastIndexOf('-');
   const [key, format] = [text.slice(0, at), text.slice(at + 1)];
-  const cut = at > 0 && format && !cardFromKey(text, codes, refs)
-    && (cardFromKey(key, codes, refs) || (/^\d+[x×*+]\d+$/i.test(format) && looksLikeCardKey(key, codes, refs)));
+  const cut = at > 0 && format && !cardFromBase(text, codes, refs)
+    && (cardFromBase(key, codes, refs) || (/^\d+[x×*+]\d+$/i.test(format) && looksLikeCardKey(key, codes, refs)));
   return cut ? { key, format } : { key: text, format: '' };
 }
 
-/** Andere Karte mit derselben Kombination (Munition zählt nicht), sonst null. */
+/** Andere Karte mit derselben Kombination samt Anschlag (Munition zählt nicht), sonst null. */
 export function findSameCard(cards, card) {
-  const combo = (c) => JSON.stringify([cardCodeIds(c), c.distance]);
+  const combo = (c) => JSON.stringify([cardCodeIds(c), c.distance, stanceOf(c)]);
   return (cards || []).find(c => c.id !== card.id && combo(c) === combo(card)) || null;
 }

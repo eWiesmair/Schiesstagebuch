@@ -351,11 +351,13 @@ describe('planRemoteApply', () => {
       const codes = { weapon: { w1: 'CS2' }, caliber: { '9x19': 'K' }, range: { r1: 'FSV' }, profile: { sp_rings: 'P10' }, ammo: {} };
       const card = { id: 'k1', name: 'CS2-K-FSV-1000-P10', rangeId: 'r1', weaponId: 'w1', caliber: '9 mm', distance: '1000m', profileId: 'sp_rings', ammoId: '', printedAs: 'CS2-K-FSV-1000-P10' };
       const ipsc = { ...card, id: 'k2', name: 'CS2-K-FSV-IPMI', distance: '', profileId: 'sp_ipsc' }; // IPSC ohne Distanz
+      // Anschlag an der Karte, Zusätze im Kürzel (core/keyExtras.js)
+      const rifle = { ...card, id: 'k3', name: 'CS2-K-FSV-1000-P10/KH=LI/AV=BP/AH=RB/BZ=J', position: 'prone', supportFront: 'bipod', supportRear: 'bag', movingTarget: true, printedAs: '' };
       const plan = planRemoteApply(withSettings({}), [
-        item('shortCodes', codes), { kind: 'card', id: 'k1', updatedAt: T1, deletedAt: null, record: card }, { kind: 'card', id: 'k2', updatedAt: T1, deletedAt: null, record: ipsc }
+        item('shortCodes', codes), ...[card, ipsc, rifle].map(record => ({ kind: 'card', id: record.id, updatedAt: T1, deletedAt: null, record }))
       ], NOW);
       expect(plan.skipped).toEqual([]);
-      expect(plan.meta).toEqual({ shortCodes: codes, targetCards: [card, ipsc] });
+      expect(plan.meta).toEqual({ shortCodes: codes, targetCards: [card, ipsc, rifle] });
     });
 
     it('ältere Cloud-Stände ändern die Einstellung nicht', () => {

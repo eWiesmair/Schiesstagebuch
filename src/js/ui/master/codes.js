@@ -1,11 +1,13 @@
 // Stammdaten: Kürzel für Waffen, Kaliber, Schießstände, Wertungsmodi und Munition auf einer Seite (Regeln: core/shortCodes.js).
 // Fehlende stehen oben, vergebene je Art in einer Gruppe. Aus ihnen setzt sich der Schlüssel der Scheibenkarten zusammen; ändert sich ein Kürzel, heißen die Karten entsprechend um.
+// Darunter die festen Zusätze (Ablauf, Anschlag; core/keyExtras.js) zum Nachlesen, nicht änderbar (Nutzer 2027-01-01).
 import { sanitizeCardList } from '../../core/cards.js';
 import {
   adoptSuggestions, findCodeConflict, listCodeItems, MAX_SHORT_CODE, normalizeShortCode, renameCards, resolveShortCodes,
   SHORT_CODE_KINDS, withShortCode
 } from '../../core/shortCodes.js';
 import { plural } from '../../core/format.js';
+import { EXTRA_SEPARATOR, listKeyExtras } from '../../core/keyExtras.js';
 import { store } from '../../store.js';
 import { cardRefs } from '../cardLink.js';
 import { showToast } from '../dialogs.js';
@@ -105,9 +107,9 @@ function setRows(wrap, list) {
 
 // Gruppe je Art: beim Öffnen der App zugeklappt, bleibt danach, wie sie ist (E3 A, Nutzer 2026-12-26)
 const groups = new Map();
-function createGroup({ kind, label }) {
+function groupBox(id, label) {
   const box = document.createElement('details');
-  box.id = `codeGroup_${kind}`;
+  box.id = id;
   box.className = 'group hidden rounded-xl bg-tactical-950/60 border border-white/10';
   const head = document.createElement('summary');
   head.className = 'flex items-center gap-2 px-3 py-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-sm font-semibold text-white';
@@ -121,7 +123,47 @@ function createGroup({ kind, label }) {
   const body = document.createElement('div');
   body.className = 'px-2 pb-2 space-y-2';
   box.append(head, body);
-  groups.set(kind, { box, count, body });
+  return { box, count, body };
+}
+
+function createGroup({ kind, label }) {
+  const group = groupBox(`codeGroup_${kind}`, label);
+  groups.set(kind, group);
+  return group.box;
+}
+
+// Feste Zusätze: je Schlüssel ein Block mit Kürzel und Bedeutung, ohne Eingabe
+function createExtrasGroup() {
+  const { box, count, body } = groupBox('codeGroup_extras', 'Zusätze (fest, nicht änderbar)');
+  const extras = listKeyExtras();
+  box.classList.remove('hidden');
+  count.textContent = String(extras.length);
+  const intro = document.createElement('p');
+  intro.className = 'px-1 text-[11px] text-slate-400';
+  intro.textContent = `Stehen mit ${EXTRA_SEPARATOR} hinter dem Schlüssel, je Zusatz KÜRZEL=WERT, z. B. DB-308-DS-100-P10/KH=LI/AV=BP. Der Ablauf (AB) gilt nur in Terminen.`;
+  body.append(intro, ...extras.map(({ key, label, values }) => {
+    const block = document.createElement('div');
+    block.className = 'px-3 py-2 rounded-xl bg-tactical-950 border border-white/10';
+    const title = document.createElement('div');
+    title.className = 'text-sm font-semibold text-white';
+    const code = document.createElement('span');
+    code.className = 'font-bold text-gold-300';
+    code.textContent = key;
+    title.append(code, ` ${label}`);
+    const list = document.createElement('dl');
+    list.className = 'mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs';
+    values.forEach(({ code, text }) => {
+      const dt = document.createElement('dt');
+      dt.className = 'font-bold text-gold-300';
+      dt.textContent = `${key}=${code}`;
+      const dd = document.createElement('dd');
+      dd.className = 'text-slate-300';
+      dd.textContent = text;
+      list.append(dt, dd);
+    });
+    block.append(title, list);
+    return block;
+  }));
   return box;
 }
 
@@ -152,7 +194,7 @@ function renderCodes() {
 export function bindCodeEvents() {
   const empty = emptyHint('Noch keine Stammdaten vorhanden. Lege zuerst Waffen, Schießstände und Wertungsmodi an.');
   empty.id = 'codeEmpty';
-  byId('codeList').append(empty, ...SHORT_CODE_KINDS.map(createGroup));
+  byId('codeList').append(empty, ...SHORT_CODE_KINDS.map(createGroup), createExtrasGroup());
   registerRenderer('shortCodes', renderCodes, 'master');
   byId('btnAdoptCodes').addEventListener('click', async () => {
     setError('codeError', '');

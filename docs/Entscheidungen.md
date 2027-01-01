@@ -95,7 +95,7 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Anschlag bei Langwaffen** (`core/position.js`, Nutzer 2026-12-30, E1–E4 je A): Liegend, Sitzend, Kniend, Stehend, freiwillig, unter der Munition.
   - E2 A: ein Anschlag je Eintrag, bei einem Wechsel ein neuer Eintrag. Verworfen: Anschlag je Runde (mehr Eingabe, größerer Umbau). Der Nachweis zählt
     Trainings mit derselben Waffe am selben Tag weiter als einen Termin.
-  - E4 A: im Ergebnisbild neben der Distanz. Nicht bei IPSC, nicht auf Scheibenkarten und nicht im Nachweis.
+  - E4 A: im Ergebnisbild neben der Distanz. Nicht bei IPSC und nicht im Nachweis. Auf Scheibenkarten seit 2027-01-01 als Zusatz (siehe „Scheibenkarten und Scheibenfoto“, „Zusätze am Schlüssel“); vorher ausgeschlossen.
   - Das Feld `position` fehlt ohne Angabe ganz (wie `feeling`, siehe Analyse). Datenformat 16, weil ältere App-Versionen es beim Speichern verwerfen.
 - **Auflage und bewegtes Ziel** (Nutzer 2026-12-31, E1–E4 je A): eigene Karte „Anschlag & Auflage“ mit Dropdowns statt Knöpfen (Listen des Nutzers in `core/position.js`).
   Datenformat 18. Neue Werte dort nur ergänzen, IDs nie ändern.
@@ -148,6 +148,9 @@ welche Datei was macht in der [README](../README.md#struktur).
   Hinweis nur beim Termin, nicht in der Liste. Bisherige Schreibweise (`… 3x10`, `Bewerb 2:`, `Feld: Wert`) gilt weiter.
 - Felder der Notiz gelten für alle Schlüssel, was im Schlüssel steht, geht vor. Gelesen wird beim Anzeigen, keine eigenen Datenfelder. Verstandenes verschwindet aus der Notiz,
   alles andere bleibt stehen und wird genannt. `Ablauf:` gilt für alle ohne eigenen. Verworfen: eigene Zeile unter dem Bewerb, dann gälte ein `Ablauf:` am Ende nur noch für den letzten.
+- Zusätze in Titel und Notiz (Nutzer 2027-01-01, F1 B, F3 A, F5 A): Der Ablauf ist ein Zusatz (`…-P10/AB=3x10`, IPSC `/AB=8+4`); `…-P10-3x10` liest die App weiter. Ein Zusatz allein
+  in der Notiz (`KH=LI AV=BP`, `AB=3x10`) gilt für alle Schlüssel ohne eigenen, einer am Schlüssel geht vor. Ein unzulässiger Zusatz (Anschlag bei Kurzwaffe oder IPSC, AH ohne Auflage vorne,
+  unbekannter Wert) wird genannt und gilt nicht, der Rest des Schlüssels schon. Der KI-Auftrag für den Kalender schreibt nur noch die neue Form und nennt die festen Werte.
   `Wertung:` nimmt Kürzel oder Namen des Wertungsmodus; `Scheibe:` bleibt gleichbedeutend, weil es schon in Terminen steht.
 - Oberfläche sagt „Kalender“, nicht „Outlook“ (die App kennt nur die .ics); Ausnahme: Weg zum Link (Outlook als Beispiel). Titel und Ort des Kalenders nur zeigen,
   wenn etwas nicht passt bzw. der Ort abweicht. Farbe der Art wie im Tagebuch: Bewerb und Siegerehrung gold, übrige `slate-400` (Nutzer 2026-12-26).
@@ -199,6 +202,17 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Ein Schlüssel für alles** (Nutzer 2026-12-25): Waffe-Kaliber-Stand-Distanz-Wertungsmodus, fünf Teile (z. B. CS2-K-FSV-25-P10), aus Stammdaten →
   Kürzel zusammengesetzt, nicht von Hand änderbar. Ein Kürzel je Kaliber für alle Waffen; Wertungsmodi mit Scheibe P10, P11, S10, S11, LP10, LP11, LP12 (ein zweiter mit gleicher Wertung P10B). Munition hat ein Kürzel,
   gehört aber nicht zum Schlüssel. Keine QR-Etiketten für Waffe oder Munition.
+- **Zusätze am Schlüssel** (Nutzer 2027-01-01, `core/keyExtras.js`): Anschlag und Ablauf als `KÜRZEL=WERT` hinter dem Schlüssel, getrennt mit `/`:
+  `DB-308-DS-100-P10/AB=3x10/KH=LI/AV=BP`. Der Schlüssel selbst bleibt fünfteilig. Verworfen: fester sechster Teil (nicht erweiterbar), Trenner `|` (am Foto wie I/1, bricht
+  Markdown-Tabellen) und `#` (beginnt im Link einen neuen Abschnitt), `:` (leicht verlesen, kollidiert mit `Feld:`). `/` und `=` gehen durch Link, QR-Code, Kalender und Foto.
+  - Feste Kürzel der App, unter Stammdaten → Kürzel → „Zusätze“ zu lesen, nicht änderbar: KH Körperhaltung (LI SI KN HO ST RL), AV Auflage vorne (FR RI AU BA AN BR EG BP SG SS Z1–Z4),
+    AH Auflage hinten (FR RB MP ST Z4), BZ bewegtes Ziel (J), AB Ablauf (nur in Terminen). Weitere Schlüssel und Werte kommen nach Bedarf dazu. Reihenfolge beim Lesen egal, geschrieben
+    und verglichen wird in fester Reihenfolge; O/0 und I/1 gelten auch hier als gleich.
+  - F2 A: Karte ohne Anschlag passt zu jedem Eintrag, Karte mit Anschlag nur zu Einträgen mit demselben Anschlag, je Feld, das die Karte festlegt. Gleiche Kombination mit
+    anderem Anschlag ist eine eigene Karte. Anschlag nur bei Langwaffen und nicht bei IPSC, freiwillig (Formular „Anschlag & Auflage“).
+  - F4 D (Druck): Zusätze als eine Zeile unter dem Schlüssel, beginnt mit `/` (die KI hängt sie so ohne Leerzeichen an), kleiner; Schlüssel und Zeile linksbündig; Klartext neben dem
+    QR-Code, der dann 26 statt 31 mm groß ist. Ohne Zusatz bleibt die Karte wie bisher. Verworfen: Zusätze neben dem QR-Code (Variante A), in derselben Zeile wie der Schlüssel.
+  - Datenformat 22: ältere App-Versionen verwerfen den Anschlag der Karte und entfernen `/` und `=` aus dem Kürzel.
 - Stammdaten → Kürzel (Nutzer 2026-12-26): fehlende aller Arten oben und immer offen, vergebene je Art in einer Gruppe; Gruppen beim Öffnen der App zugeklappt,
   der Zustand wird nicht gespeichert. Jeder Wertungsmodus hat ein Kürzel (Vorschläge `IPMI`, `IPMA`, `FS`, `R10`); Ringe ohne Scheibe (`R10`) gelten nur in der
   Notiz eines Termins.

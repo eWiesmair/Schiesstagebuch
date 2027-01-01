@@ -8,7 +8,7 @@ import { buildWatchText, parseWatchText } from '../src/js/core/ballistics/watchE
 import { parseCardLink } from '../src/js/core/cards.js';
 import { MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MAX_STAGES } from '../src/js/core/constants.js';
 import { parseMantisCsv } from '../src/js/core/sensorCsv.js';
-import { cardFromKey, splitKeyFormat } from '../src/js/core/shortCodes.js';
+import { cardFromKey, readCardKey } from '../src/js/core/shortCodes.js';
 import { parseShotLink } from '../src/js/core/shotLink.js';
 import { MAX_PLOT_MM, normalizeCaliberMm } from '../src/js/core/shotPlot.js';
 import { sanitizeScoringProfileList } from '../src/js/core/profiles.js';
@@ -52,7 +52,10 @@ describe('Schnittstellen', () => {
     // Kürzel der Demo-Daten: ohne angelegte Karte lesbar
     const demo = JSON.parse(fs.readFileSync(path.join(root, 'public/vorlagen/demo.json'), 'utf8'));
     const refs = { ranges: demo.customRanges, weapons: demo.customWeapons, ammo: demo.customAmmo, profiles: sanitizeScoringProfileList(demo.scoringProfiles), targets: defaultTargets() };
-    expect(splitKeyFormat(codes(section('apiKey'))[0], demo.settings.shortCodes, refs)).toEqual({ key: 'DP-9-DS-25-P10', format: '3x10' });
+    expect(readCardKey(codes(section('apiKey'))[0], demo.settings.shortCodes, refs)).toMatchObject({
+      key: 'DB-308-DS-100-P10', format: '3x10', problems: [],
+      card: { name: 'DB-308-DS-100-P10/KH=LI/AV=BP', distance: '100m', weaponId: 'demo_w_308', position: 'prone', supportFront: 'bipod' }
+    });
     expect(cardFromKey('DP-9-DS-25-P10', demo.settings.shortCodes, refs)).toMatchObject({ distance: '25m', weaponId: 'demo_w_9mm' });
   });
 

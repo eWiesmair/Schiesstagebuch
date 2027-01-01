@@ -3,19 +3,23 @@
 //   „CS2-K-FSV-25-P10-3x10“       ganzer Schlüssel (core/shortCodes.js) mit Ablauf; jeder Schlüssel = ein Eintrag, auch zwei gleiche
 //   „CS2-K-FSV-25-P10“            Ablauf darf fehlen; dann gilt „Ablauf:“
 //   „CS2-K-FSV-IPMI-8+4“          IPSC: Schlüssel ohne Distanz, Papier + Stahl
+//   „DB-308-DS-100-P10/AB=3x10/KH=LI/AV=BP“  Zusätze am Schlüssel (core/keyExtras.js, Nutzer 2027-01-01): Ablauf und Anschlag
+//   „KH=LI AV=BP“ allein            gilt für alle Schlüssel ohne eigenen Anschlag, „AB=3x10“ allein wie „Ablauf:“ (F3 A)
 //   „/* Nennschluss 1.12. */“     Kommentar, auch über mehrere Zeilen: bleibt als Notiz, Kürzel darin zählen nicht
 // Weiter verstanden: Ablauf mit Leerzeichen („… 3x10“), Bezeichnung für den Namen („Bewerb 2: <Schlüssel>“) und einzelne Angaben als
 // Kürzel oder Name („Waffe: CS2“, READ_FIELD); sie gelten für alle Schlüssel der Notiz, was schon im Schlüssel steht, geht vor.
 // Nicht Verstandenes wird genannt (problems), Text ohne Kommentarzeichen ebenso (hint); beides bleibt in der Notiz stehen. Reine Funktionen.
 import { normalizeCaliber } from './ammo.js';
 import { normalizeCardDistance, resolveCard } from './cards.js';
+import { checkStance, formatExtras, isExtrasOnly, readExtras, splitKeyExtras, stanceOf, tidyExtras } from './keyExtras.js';
 import {
   MAX_IPSC_PAPER_TARGETS, MAX_IPSC_STEEL_TARGETS, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_ROUNDS, MIN_SHOTS_PER_ROUND
 } from './constants.js';
 import { cleanText } from './format.js';
 import { getProfileTarget } from './profiles.js';
-import { cardFromKey, findByShortCode, findSameCard, looksLikeCardKey, splitKeyFormat } from './shortCodes.js';
+import { findByShortCode, findSameCard, looksLikeCardKey, readCardKey, splitKeyFormat } from './shortCodes.js';
 import { describeScoredTarget, scoringOptions } from './targets.js';
+import { isLongGun } from './weapons.js';
 
 const COMMENT = /\/\*([\s\S]*?)(\*\/|$)/g;
 const LINE_BREAK = /\r\n?|[\n\v\f\u0085\u2028\u2029]/;
@@ -95,16 +99,20 @@ const READ_FIELD = {
 // Trennzeichen und Aufzählungsstriche am Rand
 const trimEdges = (text) => text.replace(/^(?:[\s,;]|[-–—•*](?=\s|$))+|(?:[\s,;]|(?<=\s)[-–—•*])+$/g, '');
 
-// Schlüssel einer Zeile suchen: [{ start, end, key, rawFormat }]
+// Schlüssel einer Zeile suchen: [{ start, end, word (samt Ablauf und Zusätzen), key (ohne) }]
 function findKeys(line, codes, refs) {
   return [...line.matchAll(/[^\s,;()]+/g)].map(m => {
-    const word = m[0].replace(/[.:]+$/, '');
-    const { key, format } = splitKeyFormat(word.replace(/[–—]/g, '-'), codes, refs);
-    return { start: m.index, end: m.index + word.length, key, rawFormat: format };
+    const word = m[0].replace(/[.:]+$/, '').replace(/[–—]/g, '-');
+    const { key } = splitKeyFormat(splitKeyExtras(word).base, codes, refs);
+    return { start: m.index, end: m.index + word.length, word, key };
   }).filter(k => looksLikeCardKey(k.key, codes, refs));
 }
 
-/** Notiz zerlegen: { text (übrige Notiz), keys: [{ label, card, format }], fields: { weapon, caliber, distance, sheet, ammo, profile, format }, problems, hint }.
+// Zusätze ohne Schlüssel („KH=LI AV=BP“, „AB=3x10“): aus der Zeile nehmen; [{ start, end, word }]
+const findLoneExtras = (line) => [...line.matchAll(/[^\s,;()]+/g)].filter(m => isExtrasOnly(m[0])).map(m => ({ start: m.index, end: m.index + m[0].length, word: m[0] }));
+
+/** Notiz zerlegen: { text (übrige Notiz), keys: [{ label, card, format }], fields: { weapon, caliber, distance, sheet, ammo, profile, format, stance }, problems, hint }.
+ * card: mit dem Anschlag aus den Zusätzen am Schlüssel; fields.stance: Anschlag aus Zusätzen ohne Schlüssel (noch nicht geprüft, planEntries).
  * hint: Hinweis auf Text ohne Kommentarzeichen, sonst ''. refs: Stammdaten der Karten (core/cards.js resolveCard). */
 export function readAppointmentNote(note, codes, refs) {
   const out = { keys: [], fields: {}, problems: [], hint: '' };
@@ -137,7 +145,25 @@ export function readAppointmentNote(note, codes, refs) {
     return KEY_LABELS.test(label) ? '' : cleanText(label, 60);
   };
 
-  const readLine = (raw) => {
+  // Zusätze ohne Schlüssel: Anschlag für alle ohne eigenen, Ablauf wie „Ablauf:“ (der erste gilt)
+  const readLone = (word) => {
+    const { values, problems } = readExtras(splitKeyExtras(word.replace(/^\//, '')).extras);
+    out.problems.push(...problems);
+    const { format, ...stance } = values;
+    if (format) {
+      const parsed = parseFormat(format);
+      if (!parsed) out.problems.push(describeFormatProblem(format));
+      else if (!out.fields.format) out.fields.format = parsed;
+    }
+    if (Object.keys(stance).length) out.fields.stance = { ...stance, ...(out.fields.stance || {}) };
+  };
+
+  const readLine = (source) => {
+    const tidy = tidyExtras(source);
+    const lone = findLoneExtras(tidy);
+    lone.forEach(({ word }) => readLone(word));
+    // ohne die Zusätze allein (Leerzeichen statt, damit die Stellen bleiben)
+    const raw = lone.reduce((text, { start, end }) => text.slice(0, start) + ' '.repeat(end - start) + text.slice(end), tidy);
     // Schlüssel mit Leerzeichen um die Striche („CS2 – K – FSV – 25 – P10“) nur, wenn sonst keiner da ist
     const joined = trimEdges(raw).replace(/\s*[-–—]\s*/g, '-');
     const line = findKeys(raw, codes, refs).length ? raw : joined;
@@ -146,13 +172,15 @@ export function readAppointmentNote(note, codes, refs) {
     // „Ablauf:“ am Ende einer Zeile mit mehreren Schlüsseln gilt für alle, sonst nur für den Schlüssel davor
     const shared = found.length > 1 && line.match(/Ablauf\s*:/gi)?.length === 1;
     let at = 0;
-    found.forEach(({ start, end, key, rawFormat }, i) => {
+    found.forEach(({ start, end, word, key }, i) => {
       const label = readLabel(line.slice(at, start));
-      const behind = rawFormat ? null : line.slice(end, (found[i + 1] || {}).start).match(FORMAT_BEHIND);
+      const read = readCardKey(word, codes, refs);
+      const behind = read.format ? null : line.slice(end, (found[i + 1] || {}).start).match(FORMAT_BEHIND);
       const own = behind && !(behind[1] && shared) ? behind : null;
       at = end + (own ? own[0].length : 0);
-      const written = rawFormat || (own ? own[2] : '');
-      const card = cardFromKey(key, codes, refs);
+      const written = read.format || (own ? own[2] : '');
+      const { card } = read;
+      out.problems.push(...read.problems);
       if (!card) {
         out.problems.push(`Schlüssel „${key}“ nicht vollständig bekannt`);
         rest.push(`${label ? `${label}: ` : ''}${line.slice(start, at)}`);
@@ -183,7 +211,8 @@ export function readAppointmentNote(note, codes, refs) {
 
 /**
  * Einträge zu einem Termin: je Schlüssel einer (titleCard, titleFormat: Schlüssel aus dem Titel), ohne Schlüssel genau einer.
- * Liefert { entries: [{ label, card, weapon, caliber, distance, target, innerScoring, ammo, profile, mode, format }], problems }.
+ * Liefert { entries: [{ label, card, weapon, caliber, distance, target, innerScoring, ammo, profile, mode, format, stance }], problems }.
+ * stance: Anschlag des Eintrags (vom Schlüssel, sonst aus Zusätzen ohne Schlüssel; {} = keiner).
  * Angaben, die nicht zusammenpassen (z. B. Kaliber und Waffe), entfallen und werden genannt.
  */
 export function planEntries({ keys, fields }, { titleCard = null, titleFormat = null, range = null, codes, refs }) {
@@ -201,10 +230,23 @@ export function planEntries({ keys, fields }, { titleCard = null, titleFormat = 
     if (!own.caliber) problems.push(own.weapon ? `Kaliber „${cleanText(fields.caliber, 40)}“ passt nicht zur Waffe` : 'Kaliber ohne Waffe');
   } else if (own.weapon && own.weapon.calibers.length === 1) own.caliber = own.weapon.calibers[0];
 
+  // Anschlag aus Zusätzen ohne Schlüssel: für jeden Eintrag ohne eigenen, nur mit Langwaffe und nicht bei IPSC (Nutzer 2027-01-01, F3 A)
+  const lone = (weapon, profile) => {
+    if (!fields.stance) return {};
+    const checked = checkStance(fields.stance, { longGun: Boolean(weapon) && isLongGun(weapon.icon), ipsc: Boolean(profile) && profile.mode === 'ipsc' });
+    checked.problems.forEach(p => { if (!problems.includes(p)) problems.push(p); });
+    return checked.stance;
+  };
+  const withStance = (card, weapon, profile) => {
+    if (Object.keys(stanceOf(card)).length) return card;
+    const stance = lone(weapon, profile);
+    return Object.keys(stance).length ? { ...card, ...stance, name: card.name + formatExtras(stance) } : card;
+  };
   const bases = all.length ? all.map(({ label, card, format }) => {
     const { weapon, target, profile, distance } = resolveCard(card, refs);
-    return { label, card, weapon, caliber: card.caliber, distance, target, innerScoring: profile.innerScoring, profile, format };
-  }) : [{ label: '', card: null, ...own }];
+    const own = withStance(card, weapon, profile);
+    return { label, card: own, weapon, caliber: card.caliber, distance, target, innerScoring: profile.innerScoring, profile, format, stance: stanceOf(own) };
+  }) : [{ label: '', card: null, ...own, stance: lone(own.weapon, fields.profile || own.profile) }];
 
   const { ammo, profile, format } = fields;
   const fitsAmmo = (e) => ammo && (!e.caliber || !ammo.caliber || normalizeCaliber(ammo.caliber) === normalizeCaliber(e.caliber));

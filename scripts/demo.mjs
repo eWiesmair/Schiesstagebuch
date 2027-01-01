@@ -219,6 +219,8 @@ add(40, createNewEditorState({
 const refs = { weapons, ranges, profiles, targets, ammo };
 const shortCodes = adoptSuggestions({}, resolveShortCodes({}, refs));
 const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', profileId: 'sp_rings' };
+// Büchse mit Anschlag (Zusätze /KH=LI/AV=BP hinter dem Schlüssel, core/keyExtras.js)
+const rifleCard = { id: 'demo_t_2', rangeId: ranges[0].id, weaponId: 'demo_w_308', caliber: '.308 Win', distance: '100m', profileId: 'sp_rings', position: 'prone', supportFront: 'bipod' };
 
 /* ---------- Termine ---------- */
 // Titel wie in Outlook (core/appointments.js), Kürzel von oben; der erste ist am Tag des Ladens und lässt sich gleich starten
@@ -246,7 +248,7 @@ const demo = {
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
-  targetCards: [{ ...card, name: buildCardKey(card, resolveShortCodes(shortCodes, refs), profiles).key }],
+  targetCards: [card, rifleCard].map(c => ({ ...c, name: buildCardKey(c, resolveShortCodes(shortCodes, refs), profiles).key })),
   scoringProfiles: profiles, targets, appointments,
   entries
 };

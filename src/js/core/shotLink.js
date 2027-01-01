@@ -242,10 +242,14 @@ function describeCardsForPhoto(cards, profiles, targets) {
     const { target } = resolveCard(c, { profiles, targets });
     return `${c.name}${target ? ` (scheibe=${target.code})` : ''}`;
   }).join(', ');
+  // Zusätze (core/keyExtras.js): zweite Zeile unter dem Kürzel, beginnt mit „/“
+  const extras = cards.some(c => c.name.includes('/'))
+    ? ' Unter dem Kürzel kann eine zweite, kleinere Zeile stehen, die mit / beginnt (z. B. /KH=LI/AV=BP). Sie gehört zum Kürzel: Hänge sie ohne Leerzeichen direkt an. Der Text neben dem QR-Code gehört nicht dazu.'
+    : '';
   return `
 
 # Scheibenkarte
-Neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen. Lies das gedruckte Kürzel, nicht den QR-Code, und übernimm es genau so, wie du es liest. Meine Karten: ${list}. Ist keine Karte da oder ist sie nicht lesbar, sag das und lass karte weg. Rate nie. Die Karte ist kein Treffer.`;
+Neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen. Lies das gedruckte Kürzel, nicht den QR-Code, und übernimm es genau so, wie du es liest.${extras} Meine Karten: ${list}. Ist keine Karte da oder ist sie nicht lesbar, sag das und lass karte weg. Rate nie. Die Karte ist kein Treffer.`;
 }
 
 /**

@@ -1,11 +1,14 @@
-// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus; das Kürzel setzt die App zusammen) mit Vorschau; Drucken: cardPrint.js.
+// Stammdaten: Scheibenkarten (Waffe + Kaliber + Stand + Distanz + Wertungsmodus, bei Langwaffen optional der Anschlag; das Kürzel setzt die App zusammen) mit Vorschau; Drucken: cardPrint.js.
 import { normalizeCaliber } from '../../core/ammo.js';
 import { drawCardImage } from '../../core/canvas/cardSheet.js';
 import { describeCard, findCardByCode, normalizeCardDistance, profileFitsCard, profileHasDistance, resolveCard, sanitizeCard, sanitizeCardList } from '../../core/cards.js';
 import { adoptSuggestions, buildCardKey, cardCodeIds, findSameCard, SHORT_CODE_KINDS } from '../../core/shortCodes.js';
 import { compareAlphanumeric, sortByName } from '../../core/format.js';
+import { extraValueLabel, stanceOf } from '../../core/keyExtras.js';
+import { allowsRearSupport, FRONT_SUPPORT_GROUPS, POSITIONS, REAR_SUPPORTS } from '../../core/position.js';
 import { getRangeMeterDistances } from '../../core/ranges.js';
 import { describeScoredTarget } from '../../core/targets.js';
+import { isLongGun } from '../../core/weapons.js';
 import { store } from '../../store.js';
 import { copyText } from '../about.js';
 import { cardRefs } from '../cardLink.js';
@@ -84,17 +87,61 @@ function suggestDistance() {
 
 const selectedProfile = () => store.scoringProfiles.find(p => p.id === byId('cardFormProfile').value) || null;
 
+/* ------------------------- Anschlag & Auflage (optional) ------------------------- */
+// Nur mit Langwaffe und nicht bei IPSC, wie im Eintrag (core/position.js offersPosition)
+const offersStance = () => {
+  const weapon = selectedWeapon();
+  return Boolean(weapon) && isLongGun(weapon.icon) && (selectedProfile() || {}).mode !== 'ipsc';
+};
+const NO_STANCE = ['', '— Keine Angabe —'];
+
+function fillStance(card) {
+  const options = (list) => list.map(x => [x.id, x.label]);
+  fillSelect(byId('cardFormPosition'), options(POSITIONS), { first: NO_STANCE });
+  byId('cardFormPosition').value = card.position || '';
+  const front = byId('cardFormSupportFront');
+  fillSelect(front, [], { first: NO_STANCE });
+  FRONT_SUPPORT_GROUPS.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    options(g.items).forEach(([id, label]) => addOption(og, id, label));
+    front.appendChild(og);
+  });
+  front.value = card.supportFront || '';
+  fillSelect(byId('cardFormSupportRear'), options(REAR_SUPPORTS), { first: NO_STANCE });
+  byId('cardFormSupportRear').value = card.supportRear || '';
+  byId('cardFormMovingTarget').checked = card.movingTarget === true;
+}
+
+// Sichtbarkeit: ganzer Bereich nur bei Langwaffe, Auflage hinten nur mit Auflage vorne
+function renderStance() {
+  byId('cardFormStance').classList.toggle('hidden', !offersStance());
+  byId('cardFormSupportRearField').classList.toggle('hidden', !allowsRearSupport(byId('cardFormSupportFront').value));
+}
+
+// Gewählter Anschlag ({} = keiner oder nicht möglich)
+function readStance() {
+  if (!offersStance()) return {};
+  return stanceOf({
+    position: byId('cardFormPosition').value, supportFront: byId('cardFormSupportFront').value,
+    supportRear: byId('cardFormSupportRear').value, movingTarget: byId('cardFormMovingTarget').checked
+  });
+}
+
 // Kürzel der Karte und welche Teile dabei erst vergeben werden
 function renderCardKey() {
   const withDistance = profileHasDistance(selectedProfile());
   byId('cardFormDistanceField').classList.toggle('hidden', !withDistance);
   byId('cardFormProfileField').classList.toggle('col-span-2', !withDistance);
-  const { key, added } = buildCardKey(readCard(), currentShortCodes(), store.scoringProfiles);
+  renderStance();
+  const card = readCard();
+  const { key, added } = buildCardKey(card, currentShortCodes(), store.scoringProfiles);
   byId('cardFormKey').textContent = key || '–';
   const one = (kind) => SHORT_CODE_KINDS.find(k => k.kind === kind).one;
+  const stance = Object.keys(stanceOf(card)).length ? ', dahinter der Anschlag als Zusatz (feste Kürzel)' : '';
   byId('cardFormKeyHint').textContent = added.length
     ? `Neu vergeben: ${added.map(p => `${p.code} (${one(p.kind)})`).join(', ')}. Ändern unter Stammdaten → Kürzel.`
-    : `Waffe-Kaliber-Stand-${withDistance ? 'Distanz-' : ''}Wertungsmodus, aus Stammdaten → Kürzel.`;
+    : `Waffe-Kaliber-Stand-${withDistance ? 'Distanz-' : ''}Wertungsmodus${stance}, aus Stammdaten → Kürzel.`;
 }
 
 function openCardForm(id = null) {
@@ -108,6 +155,7 @@ function openCardForm(id = null) {
   fillCardSelect('cardFormProfile', [...rings, ...others], c.profileId, { text: '– kein passender Wertungsmodus –' });
   fillCaliberAndAmmo(c.caliber || '', c.ammoId || '');
   byId('cardFormDistance').value = (c.distance || '').replace('m', '');
+  fillStance(c);
   suggestDistance();
   renderCardKey();
   setError('cardFormError', '');
@@ -123,7 +171,7 @@ function readCard() {
   return {
     id: currentRecordId() || undefined, rangeId: value('cardFormRange'), weaponId: value('cardFormWeapon'),
     caliber: value('cardFormCaliber'), distance: profileHasDistance(selectedProfile()) ? normalizeCardDistance(value('cardFormDistance')) : '', profileId: value('cardFormProfile'),
-    ammoId: value('cardFormAmmo')
+    ammoId: value('cardFormAmmo'), ...readStance()
   };
 }
 
@@ -158,12 +206,15 @@ async function saveCardForm() {
 }
 
 /* ------------------------------- Detailseite ------------------------------- */
+const STANCE_FACTS = { position: 'Körperhaltung', supportFront: 'Auflage vorne', supportRear: 'Auflage hinten', movingTarget: 'Bewegtes Ziel' };
+
 function cardFacts(card) {
   const r = resolveCard(card, cardRefs());
   return [
     ['Schießstand', r.range ? r.range.name : 'fehlt'], ['Waffe', r.weapon ? r.weapon.name : 'fehlt'], ['Kaliber', card.caliber],
     ['Distanz', r.distance], ['Wertungsmodus', r.profile ? r.profile.name : 'fehlt'],
-    ['Scheibe', r.target ? describeScoredTarget(r.target, r.profile) : profileFitsCard(r.profile, store.targets) ? '' : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : '']
+    ['Scheibe', r.target ? describeScoredTarget(r.target, r.profile) : profileFitsCard(r.profile, store.targets) ? '' : 'fehlt'], ['Munition', r.ammo ? r.ammo.name : ''],
+    ...Object.entries(stanceOf(card)).map(([field, value]) => [STANCE_FACTS[field], field === 'movingTarget' ? 'Ja' : extraValueLabel(field, value)])
   ];
 }
 

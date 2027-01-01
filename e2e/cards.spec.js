@@ -424,3 +424,63 @@ test('Karten drucken: Auswahl bleibt bei „‹ Auswahl“, PNG je Bogen, Zurüc
   await page.click('#btnCardPrintNew'); // Bogen 1 ist noch offen
   await expect(checkedCards(page)).toHaveCount(10);
 });
+
+test('Karte mit Anschlag (Langwaffe): Zusätze im Kürzel, Karte mit zweiter Zeile, QR-Code setzt den Anschlag, Kürzel-Seite zeigt die festen Zusätze', async ({ page }) => {
+  await setup(page);
+  // Anschlag nur bei Langwaffen: bei der Pistole verborgen
+  await newItem(page, 'cards');
+  await expect(page.locator('#cardFormStance')).toBeHidden();
+  await page.click('#btnCardFormCancel');
+
+  await newItem(page, 'weapons');
+  await page.fill('#weaponFormName', 'Büchse');
+  await page.click('[data-weapon-type="precision"]');
+  await page.fill('#weaponFormCaliber', '.308 Win');
+  await page.press('#weaponFormCaliber', 'Enter');
+  await page.click('#btnWeaponFormSave');
+  await backToList(page);
+
+  await newItem(page, 'cards');
+  await page.selectOption('#cardFormWeapon', { label: 'Büchse' });
+  await page.selectOption('#cardFormProfile', { label: 'Ringwertung' });
+  await page.fill('#cardFormDistance', '100');
+  await expect(page.locator('#cardFormStance')).toBeVisible();
+  await expect(page.locator('#cardFormSupportRearField')).toBeHidden();
+  await page.selectOption('#cardFormPosition', 'prone');
+  await page.selectOption('#cardFormSupportFront', 'bipod');
+  await expect(page.locator('#cardFormSupportRearField')).toBeVisible();
+  await page.selectOption('#cardFormSupportRear', 'bag');
+  const key = /^B-308-TN-100-P10\/KH=LI\/AV=BP\/AH=RB$/;
+  await expect(page.locator('#cardFormKey')).toHaveText(key);
+  // Frei: Auflage hinten entfällt
+  await page.selectOption('#cardFormSupportFront', 'free');
+  await expect(page.locator('#cardFormSupportRearField')).toBeHidden();
+  await expect(page.locator('#cardFormKey')).toHaveText(/\/KH=LI\/AV=FR$/);
+  await page.selectOption('#cardFormSupportFront', 'bipod');
+  await page.click('#btnCardFormSave');
+  await expect(page.locator('#itemFacts')).toContainText('Körperhaltung');
+  await expect(page.locator('#itemFacts')).toContainText('Zweibein (Bipod)');
+  await expect(page.locator('#itemExtra canvas')).toBeVisible();
+  const name = await page.locator('#itemTitle').textContent();
+  expect(name).toMatch(key);
+  await backToList(page);
+  await expect(page.locator('#cardList')).toContainText('Büchse · .308 Win · 100m · Liegend · Zweibein · Rear Bag / Squeeze Bag');
+
+  // QR-Code: neuer Eintrag mit Anschlag
+  await go(page, `#start?karte=${name}`);
+  await visible(page, 'viewEditor');
+  await page.click('#tabBtnSetup');
+  await expect(page.locator('#selectPosition')).toHaveValue('prone');
+  await expect(page.locator('#selectSupportFront')).toHaveValue('bipod');
+  await expect(page.locator('#selectSupportRear')).toHaveValue('bag');
+
+  // Kürzel-Seite: feste Zusätze zum Nachlesen, ohne Eingabe
+  await goHome(page);
+  await openMasterPage(page, 'codes');
+  const extras = page.locator('#codeGroup_extras');
+  await extras.locator('summary').click();
+  await expect(extras).toContainText('KH=LI');
+  await expect(extras).toContainText('AV=Z4');
+  await expect(extras).toContainText('Vierbein-Zielstock');
+  await expect(extras.locator('input')).toHaveCount(0);
+});
