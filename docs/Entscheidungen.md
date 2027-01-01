@@ -412,6 +412,14 @@ welche Datei was macht in der [README](../README.md#struktur).
   Munition: optional „GEE laut Hersteller“ (`ballistics.geeM`) nur zum Vergleich, Hinweis ab 10 m Unterschied (verworfen: ersetzt die
   Rechnung; kein Feld); KI-Munitionslink `gee`. Fleck vergleichen: GEE-Kasten nur mit Häkchen, folgt der Zielgröße, Start dann ±4 cm.
   Datenformat 21 (ältere Versionen verwerfen die neuen Felder; der eingetragene Fleck bleibt richtig).
+- **Kurz einschießen, weit treffen** (Nutzer 2027-01-01, F1–F4 A): Fleck bleibt die kurze Entfernung (z. B. 25 m), der Rechner zeigt die
+  Klicks für die weite. Kontrollzeile nur im Modus „Turm“ in den Details, sobald die Entfernung nicht der Fleck ist: gedrehte (gerundete)
+  Klicks × Klickwert × Fleck, Seite nur, wenn gedreht (verworfen: nur bei Fleck bis 50 m, nur auf „Fleck vergleichen“). „Fleck auf … m
+  umstellen“ mit Rückfrage (Türme auf 0) und „Rückgängig“, nicht bei „Auf GEE eingeschossen“; die Messpunkte gelten gegenüber dem alten Fleck
+  und werden ausgeschaltet (`use: false`), der Abgleich bleibt; die Entfernung des Rechners bleibt stehen (verworfen: kein Knopf). Im Eintrag
+  „Kontrolle nach dem Drehen“ unter „Für die Ballistik“: Sollpunkt im Trefferbild (gold), Lage der Gruppe und Nachdrehen in Klicks, die
+  Visierkorrektur zur Mitte entfällt dann; „gedreht für … m“ (Start 100 m) nur solange der Eintrag offen ist, Fleck-Wetter ohne Wind
+  (verworfen: im Eintrag speichern, neues Datenformat). Datenstruktur unverändert.
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import
