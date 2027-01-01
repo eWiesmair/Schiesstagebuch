@@ -176,8 +176,11 @@ describe('Backup wiederherstellen: Stammdaten', () => {
   it('Ballistik: Optiken, Laufdaten, Ballistik-Angaben und Kombinationen überstehen Export und Einspielen', () => {
     const customOptics = sanitizeOpticList([{ name: 'Testoptik 4-16x44', focalPlane: 'sfp', calibrationMag: 12, clickValue: 0.1, reticleId: 'vpa2', zeroStop: true, travelAboveZero: 8 }]);
     const customWeapons = sanitizeWeaponList([{ name: 'Testbüchse', icon: 'precision', calibers: ['.22 lr'], barrels: [{ caliber: '.22 lr', lengthMm: 500, twistIn: 16 }] }]);
-    const customAmmo = sanitizeAmmoList([{ manufacturer: 'Testmarke', caliber: '.22 lr', ballistics: { dragModel: 'g1', bc: 0.12, tempCoef: 0.8 } }]);
-    const customCombos = sanitizeComboList([{ id: 'cmb_1', weaponId: customWeapons[0].id, caliber: '.22 lr', opticId: customOptics[0].id, ammoId: customAmmo[0].id, sightHeightMm: 55, zeroDistanceM: 50, measuredV0: 320, name: 'Test-KK' }]);
+    const customAmmo = sanitizeAmmoList([{ manufacturer: 'Testmarke', caliber: '.22 lr', ballistics: { dragModel: 'g1', bc: 0.12, tempCoef: 0.8, geeM: 70 } }]);
+    // GEE (Schema 21): Häkchen und Einschieß-Entfernung an der Kombination, GEE laut Hersteller an der Munition
+    const customCombos = sanitizeComboList([{ id: 'cmb_1', weaponId: customWeapons[0].id, caliber: '.22 lr', opticId: customOptics[0].id, ammoId: customAmmo[0].id, sightHeightMm: 55, zeroDistanceM: 69, measuredV0: 320, name: 'Test-KK', zeroGee: true, geeCheckM: 50 }]);
+    expect(customCombos[0]).toMatchObject({ zeroGee: true, geeCheckM: 50 });
+    expect(customAmmo[0].ballistics.geeM).toBe(70);
     const file = backup({ customWeapons, customAmmo, customOptics, customCombos, ballisticsEnabled: true });
     const out = restore(empty(), file);
     expect(out.meta).toEqual({ customWeapons, customAmmo, customOptics, customCombos });

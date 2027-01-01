@@ -2,17 +2,22 @@
 // Fleck-Entfernungen – Kurve zur Visierlinie, „trifft von … bis“ für eine Zielgröße, Trefferbild auf einer Entfernung, Tabelle.
 // Nur ansehen (E5 A), nichts wird gemerkt (E6 B): Jedes Öffnen startet mit der Kombination und der Entfernung aus dem
 // Rechner (E8, E9 A), dem Vorschlag und ±5 cm. Eine andere Kombination oder Entfernung hier ändert den Rechner nicht.
-// Rechnen und Texte: core/ballistics/zeroCompare.js und text.js.
+// Kombination „Auf GEE eingeschossen“: oben die GEE für die Zielgröße, Start ±4 cm (E1 A); passt der Fleck nicht mehr,
+// der Hinweis mit „Übernehmen“ (ui/ballistics/gee.js). Rechnen und Texte: core/ballistics/zeroCompare.js und text.js.
 import { buildSetup } from '../../core/ballistics/shots.js';
-import { signedCmText, targetText, zeroBandText } from '../../core/ballistics/text.js';
+import { usableClick } from '../../core/ballistics/hold.js';
+import { geeCheckText, geeMakerText, geePeakText, signedCmText, targetText, zeroBandText } from '../../core/ballistics/text.js';
 import {
-  cleanZero, COMPARE_MAX, compareRange, compareTableRanges, hitBands, suggestZeros, TARGET_RANGE, zeroChoices, zeroCurves
+  cleanZero, COMPARE_MAX, compareRange, compareTableRanges, GEE_RISE_CM, geeInfo, geeMakerOff, hitBands, suggestZeros, TARGET_RANGE,
+  zeroChoices, zeroCurves
 } from '../../core/ballistics/zeroCompare.js';
+import { resolveCombo } from '../../core/combos.js';
 import { formatFixed } from '../../core/format.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { byId, setChipOn } from '../dom.js';
 import { combos, currentCombo, distanceOf } from './calcState.js';
+import { adoptGee, renderGeeStale } from './gee.js';
 
 // Farben je Fleck (für dunklen Grund geprüft, auch bei Farbschwäche unterscheidbar): der eigene Fleck orange,
 // weitere der Reihe nach blau und türkis. Die Farbe bleibt am Fleck, auch wenn ein anderer entfernt wird.
@@ -25,6 +30,8 @@ let cmp = { comboId: null, zeros: [], tol: TARGET_RANGE.start, dist: 100, adding
 
 const comboById = (id) => store.customCombos.find(c => c.id === id) || null;
 const zeroOf = (combo) => cleanZero(combo && combo.zeroDistanceM);
+// Zielgröße beim Öffnen: auf GEE eingeschossen ±4 cm (Jägerregel), sonst ±5 cm
+const tolStart = (combo) => (combo && combo.zeroGee ? GEE_RISE_CM : TARGET_RANGE.start);
 
 function suggestionFor(combo) {
   const own = zeroOf(combo);
@@ -38,7 +45,7 @@ export function startCompare() {
   cmp = {
     comboId: combo ? combo.id : null,
     zeros: suggestionFor(combo),
-    tol: TARGET_RANGE.start,
+    tol: tolStart(combo),
     dist: combo ? distanceOf(combo) : 100,
     adding: false
   };
@@ -59,7 +66,7 @@ function addZero(m) {
 /* ------------------------------- Darstellung ------------------------------- */
 export function renderCompare() {
   const combo = comboById(cmp.comboId) || currentCombo();
-  if (combo && combo.id !== cmp.comboId) { cmp.comboId = combo.id; cmp.zeros = suggestionFor(combo); }
+  if (combo && combo.id !== cmp.comboId) { cmp.comboId = combo.id; cmp.zeros = suggestionFor(combo); cmp.tol = tolStart(combo); }
   const sel = byId('balCmpCombo');
   sel.innerHTML = '';
   combos().forEach(({ c, label }) => sel.append(new Option(label, c.id)));
@@ -75,6 +82,7 @@ export function renderCompare() {
     missing.textContent = `Für die Rechnung fehlt: ${built.missing.join(', ')}.`;
     return;
   }
+  renderGeeBox(combo, built.setup);
   const max = compareRange(own, cmp.zeros.map(z => z.zero), cmp.dist);
   cmp.dist = Math.min(max, Math.max(DIST_MIN, cmp.dist));
   const curves = zeroCurves(built.setup, cmp.zeros.map(z => z.zero), max)
@@ -92,6 +100,46 @@ export function renderCompare() {
   ].filter(Boolean).join(' ');
 }
 
+// GEE für die gewählte Zielgröße (E1 A); die Suche rechnet viele Flugbahnen, daher je Kombination und Zielgröße gemerkt
+let geeCache = null;
+function geeFor(combo, setup) {
+  const key = { combo, tol: cmp.tol, weapons: store.customWeapons, optics: store.customOptics, ammo: store.customAmmo, reticles: store.customReticles };
+  if (geeCache && Object.keys(key).every(k => geeCache.key[k] === key[k])) return geeCache.value;
+  const value = geeInfo(setup, { riseCm: cmp.tol, checkM: combo.geeCheckM });
+  geeCache = { key, value };
+  return value;
+}
+
+function renderGeeBox(combo, setup) {
+  const box = byId('balCmpGee');
+  const on = Boolean(combo && combo.zeroGee);
+  box.classList.toggle('hidden', !on);
+  renderGeeStale(byId('balCmpGeeStale'), on ? combo : null);
+  if (!on) return;
+  const info = geeFor(combo, setup);
+  const lines = byId('balCmpGeeLines');
+  lines.innerHTML = '';
+  byId('balCmpGeeTitle').textContent = `GEE für ${targetText(cmp.tol).tol}`;
+  byId('balCmpGeeValue').textContent = info ? `${info.gee} m` : '–';
+  const add = (text, cls = '') => {
+    const p = document.createElement('p');
+    p.className = cls;
+    p.textContent = text;
+    lines.appendChild(p);
+  };
+  if (!info) { add('Für diese Zielgröße gibt es keine GEE.'); return; }
+  const r = resolveCombo(combo, comboRefs());
+  add(geePeakText(info).replace(/^h/, 'H'));
+  add(`Einschießen: ${geeCheckText(info, usableClick(r.optic) ? info.checkClicks : null)}`);
+  add(info.gee === combo.zeroDistanceM ? 'Das ist dein Fleck.' : `Dein Fleck: ${combo.zeroDistanceM} m${cmp.tol === GEE_RISE_CM ? '' : ` (GEE für ${GEE_RISE_CM} cm)`}`);
+  const makerM = r.ammo && r.ammo.ballistics ? r.ammo.ballistics.geeM ?? null : null;
+  if (cmp.tol === GEE_RISE_CM) {
+    const maker = geeMakerText(info.gee, makerM, geeMakerOff(info.gee, makerM));
+    if (maker.text) add(maker.text);
+    if (maker.hint) add(maker.hint, 'text-amber-300');
+  }
+}
+
 function renderChips(combo) {
   const wrap = byId('balCmpChips');
   wrap.innerHTML = '';
@@ -105,7 +153,7 @@ function renderChips(combo) {
     if (own) {
       const tag = document.createElement('small');
       tag.className = 'text-[11px] font-medium text-gold-300';
-      tag.textContent = 'dein Fleck';
+      tag.textContent = combo.zeroGee ? 'dein Fleck · GEE' : 'dein Fleck';
       chip.appendChild(tag);
     } else {
       const x = document.createElement('button');
@@ -311,8 +359,13 @@ export function bindCompareEvents() {
     if (!combo) return;
     cmp.comboId = combo.id;
     cmp.zeros = suggestionFor(combo);
+    cmp.tol = tolStart(combo);
     cmp.adding = false;
     renderCompare();
+  });
+  byId('balCmpGeeStale').querySelector('[data-gee-adopt]').addEventListener('click', () => {
+    const combo = comboById(cmp.comboId);
+    if (combo) adoptGee(combo, () => { cmp.zeros = suggestionFor(comboById(cmp.comboId)); renderCompare(); });
   });
   byId('balCmpChips').addEventListener('click', (e) => {
     const rm = e.target.closest('[data-remove]');

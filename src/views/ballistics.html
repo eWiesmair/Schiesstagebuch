@@ -21,6 +21,12 @@
               <button id="btnBalCompare" type="button" class="-my-1 py-1 text-xs font-semibold text-gold-400 hover:text-gold-300 active:scale-95">Fleck vergleichen ›</button>
             </div>
             <select id="balCombo" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
+            <!-- GEE (Nutzer 2026-12-31, G4 A): Fleck ist die GEE; passt sie nicht mehr zu den Daten, Hinweis mit „Übernehmen“ -->
+            <p id="balGee" class="hidden text-[11px] font-semibold text-sky-300"></p>
+            <div id="balGeeStale" class="hidden rounded-xl border border-gold-500/50 bg-gold-500/10 p-2.5 space-y-2" role="status">
+              <p data-gee-text class="text-xs text-gold-300"></p>
+              <button data-gee-adopt type="button" class="py-1.5 px-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-xs font-bold text-slate-950 transition active:scale-95">Übernehmen</button>
+            </div>
           </div>
 
           <div class="space-y-1 min-w-0">
@@ -230,6 +236,16 @@
         <p id="balCmpMissing" class="hidden rounded-xl bg-amber-400/10 border border-amber-400/35 p-3 text-sm text-amber-200"></p>
 
         <div id="balCmpBody" class="space-y-3">
+          <!-- GEE (Nutzer 2026-12-31): nur bei Kombinationen mit Häkchen „Auf GEE eingeschossen“; folgt der Zielgröße (E1 A) -->
+          <section id="balCmpGee" class="hidden rounded-2xl border border-sky-500/40 bg-sky-500/5 p-3 sm:p-5 space-y-1" aria-labelledby="balCmpGeeTitle">
+            <h3 id="balCmpGeeTitle" class="text-[11px] font-bold uppercase tracking-wider text-sky-300"></h3>
+            <div id="balCmpGeeValue" class="text-3xl font-extrabold leading-tight text-white"></div>
+            <div id="balCmpGeeLines" class="space-y-0.5 text-xs text-slate-300"></div>
+          </section>
+          <div id="balCmpGeeStale" class="hidden rounded-xl border border-gold-500/50 bg-gold-500/10 p-2.5 space-y-2" role="status">
+            <p data-gee-text class="text-xs text-gold-300"></p>
+            <button data-gee-adopt type="button" class="py-1.5 px-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-xs font-bold text-slate-950 transition active:scale-95">Übernehmen</button>
+          </div>
           <section class="rounded-2xl bg-tactical-900 border border-white/10 p-3 sm:p-5 space-y-2" aria-labelledby="balCmpCurveTitle">
             <h3 id="balCmpCurveTitle" class="text-base font-bold text-white">Flugbahn zur Visierlinie</h3>
             <p class="text-xs text-slate-400">Ohne Wind, mit dem Wetter vom Fleck, so wie du einschießt. Tippe in die Kurve, um die Entfernung für das Trefferbild zu wählen.</p>

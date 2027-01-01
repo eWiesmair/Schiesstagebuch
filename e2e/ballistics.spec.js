@@ -1010,6 +1010,9 @@ test('Fleck vergleichen: Absprung neben „Kombination“, Vorschlag, Ziel, Flec
   await visible(page, 'balCompare');
   await expect(page.locator('#balMain')).toBeHidden();
   await expect(page.locator('#balCmpComboNote')).toContainText('Fleck der Kombination: 50 m');
+  // ohne Häkchen „Auf GEE eingeschossen“: kein GEE-Kasten
+  await expect(page.locator('#balCmpGee')).toBeHidden();
+  await expect(page.locator('#balGee')).toBeHidden();
   // Vorschlag bei kurzem Fleck: 25/50/75 m, der eigene ohne Entfernen-Knopf, mehr als drei gehen nicht
   await expect(page.locator('#balCmpChips [data-zero]')).toHaveCount(3);
   await expect(page.locator('#balCmpChips [data-zero]')).toHaveText([/25 m/, /50 m\s*dein Fleck/, /75 m/]);
@@ -1070,6 +1073,84 @@ test('Fleck vergleichen: Absprung neben „Kombination“, Vorschlag, Ziel, Flec
   await page.goBack();
   await visible(page, 'balMain');
   await expect(page.locator('#balCompare')).toBeHidden();
+});
+
+test('GEE: Hersteller-GEE an der Munition, Häkchen an der Kombination, Rechner und Fleck vergleichen, „Übernehmen“ nach geänderter V0', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  // Munition: GEE laut Hersteller (nur zum Vergleich)
+  await openMasterPage(page, 'ammo');
+  await page.locator('#ammoList > button').first().click();
+  await page.click('#btnItemEdit');
+  await page.fill('#ammoFormGee', '85');
+  await page.click('#btnAmmoFormSave');
+  await expect(page.locator('#itemDetail')).toContainText('GEE 85 m');
+  await backToList(page);
+
+  // Kombination: Häkchen trägt die gerechnete GEE als Fleck ein (gesperrt), darunter die Einschießhilfe
+  await openMasterPage(page, 'combos');
+  await page.locator('#comboList > button').first().click();
+  await page.click('#btnItemEdit');
+  await expect(page.locator('#comboFormGeeBox')).toBeHidden();
+  await page.check('#comboFormGee');
+  await visible(page, 'comboFormGeeBox');
+  await expect(page.locator('#comboFormGeeValue')).toHaveText('69 m');
+  await expect(page.locator('#comboFormZero')).toHaveValue('69');
+  await expect(page.locator('#comboFormZero')).toHaveJSProperty('readOnly', true);
+  await expect(page.locator('#comboFormGeeCheck')).toHaveAttribute('placeholder', '50');
+  await expect(page.locator('#comboFormGeeLines')).toContainText('Einschießen: auf 50 m 3,6 cm hoch treffen (▲ 7 Klicks gegenüber Fleck 50 m)');
+  await expect(page.locator('#comboFormGeeLines')).toContainText('Höchstens +3,9 cm bei 43 m · Fleckschuss-Bereich ±4 cm: 4–79 m');
+  await expect(page.locator('#comboFormGeeLines')).toContainText('Hersteller: 85 m · gerechnet 69 m');
+  await expect(page.locator('#comboFormGeeLines')).toContainText('Mehr als 10 m Unterschied');
+  await page.click('#btnComboFormSave');
+  await expect(page.locator('#itemDetail')).toContainText('auf GEE eingeschossen · auf 50 m 3,6 cm hoch treffen');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0]).toMatchObject({ zeroDistanceM: 69, zeroGee: true });
+  await backToList(page);
+
+  // Rechner: Zeile unter der Kombination, kein Hinweis
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#balGee')).toHaveText('Fleck 69 m · auf GEE eingeschossen');
+  await expect(page.locator('#balGeeStale')).toBeHidden();
+  // Fleck vergleichen: GEE-Kasten, Ziel startet mit ±4 cm, folgt der Zielgröße
+  await page.click('#btnBalCompare');
+  await visible(page, 'balCmpGee');
+  await expect(page.locator('#balCmpTol')).toHaveText('±4 cm');
+  await expect(page.locator('#balCmpGeeTitle')).toHaveText('GEE für ±4 cm');
+  await expect(page.locator('#balCmpGeeValue')).toHaveText('69 m');
+  await expect(page.locator('#balCmpGeeLines')).toContainText('Das ist dein Fleck.');
+  await expect(page.locator('#balCmpChips [data-zero="69"]')).toContainText('dein Fleck · GEE');
+  await page.click('#btnBalCmpTolPlus');
+  await expect(page.locator('#balCmpGeeTitle')).toHaveText('GEE für ±5 cm');
+  await expect(page.locator('#balCmpGeeValue')).not.toHaveText('69 m');
+  await expect(page.locator('#balCmpGeeLines')).toContainText('Dein Fleck: 69 m (GEE für 4 cm)');
+  await page.click('#btnBalCompareBack');
+
+  // Munition mit anderer V0: die GEE ändert sich, der Fleck nicht (F1 A) – Hinweis mit „Übernehmen“ im Rechner und hier
+  await goHome(page);
+  await openMasterPage(page, 'ammo');
+  await page.locator('#ammoList > button').first().click();
+  await page.click('#btnItemEdit');
+  await page.fill('#ammoFormVelocity', '345');
+  await page.click('#btnAmmoFormSave');
+  await backToList(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'balGeeStale');
+  await expect(page.locator('#balGeeStale')).toContainText(/GEE jetzt \d+ m, eingetragen 69 m\. Nach dem Übernehmen neu einschießen: auf 50 m/);
+  const fresh = (await page.locator('#balGeeStale').innerText()).match(/GEE jetzt (\d+) m/)[1];
+  expect(Number(fresh)).toBeGreaterThan(69);
+  await expect(page.locator('#balGee')).toHaveText('Fleck 69 m · auf GEE eingeschossen');
+  await page.click('#btnBalCompare');
+  await visible(page, 'balCmpGeeStale');
+  await page.click('#balCmpGeeStale [data-gee-adopt]');
+  await expect(page.locator('#balCmpGeeStale')).toBeHidden();
+  await expect(page.locator(`#balCmpChips [data-zero="${fresh}"]`)).toContainText('dein Fleck · GEE');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(Number(fresh));
+  await page.click('#btnBalCompareBack');
+  await expect(page.locator('#balGee')).toHaveText(`Fleck ${fresh} m · auf GEE eingeschossen`);
+  await expect(page.locator('#balGeeStale')).toBeHidden();
 });
 
 test('Schusstafel als Bild und zum Drucken: Kopfzeile, Spalte „je 1 m/s“, im Druck nur die Tafel', async ({ page }) => {

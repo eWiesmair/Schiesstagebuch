@@ -50,7 +50,7 @@ const ammo = [
   { id: 'demo_a_kk', manufacturer: 'Demo', product: 'Standard', caliber: '.22 lr', bulletType: 'LRN', bulletWeight: 40, packSize: 50 },
   {
     id: 'demo_a_168', manufacturer: 'Demo', product: 'Match', caliber: '.308 Win', bulletType: 'HPBT', bulletWeight: 168, packSize: 20, velocity: 790, velocityUnit: 'ms',
-    ballistics: { dragModel: 'g7', bc: 0.22, bulletLengthMm: 31, bulletDiameterMm: 7.82, testBarrelMm: 610, tempCoef: 0.6 }
+    ballistics: { dragModel: 'g7', bc: 0.22, bulletLengthMm: 31, bulletDiameterMm: 7.82, testBarrelMm: 610, tempCoef: 0.6, geeM: 170 }
   }
 ].map(sanitizeAmmoRecord);
 const optics = [sanitizeOptic({ ...findCatalogOptic('vo-paragon-3-15x50'), id: 'demo_o_1', name: 'Demo-Zielfernrohr 3-15x50' })];

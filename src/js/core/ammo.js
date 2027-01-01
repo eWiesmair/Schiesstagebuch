@@ -212,8 +212,8 @@ const DRAG_MODELS = [
 ];
 const DRAG_IDS = DRAG_MODELS.map(d => d.id);
 
-// { dragModel, bc, bulletLengthMm, bulletDiameterMm, testBarrelMm, tempCoef } oder null (keine Angaben).
-// tempCoef = Änderung der V0 in m/s je °C.
+// { dragModel, bc, bulletLengthMm, bulletDiameterMm, testBarrelMm, tempCoef, geeM? } oder null (keine Angaben).
+// tempCoef = Änderung der V0 in m/s je °C; geeM = GEE laut Hersteller in m (nur zum Vergleich, nur gespeichert, wenn angegeben).
 export function sanitizeAmmoBallistics(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const b = {
@@ -224,6 +224,8 @@ export function sanitizeAmmoBallistics(raw) {
     testBarrelMm: toNumberOrNull(raw.testBarrelMm, 50, 2000),
     tempCoef: toNumberOrNull(raw.tempCoef, 0, 10)
   };
+  const gee = toNumberOrNull(raw.geeM, 10, 1000);
+  if (gee !== null) b.geeM = Math.round(gee);
   const any = b.dragModel || Object.entries(b).some(([k, v]) => k !== 'dragModel' && v !== null);
   return any ? b : null;
 }
@@ -237,7 +239,8 @@ export function describeAmmoBallistics(b) {
     b.bulletLengthMm !== null ? `Geschoss ${formatPlain(b.bulletLengthMm)} mm` : '',
     b.bulletDiameterMm !== null ? `Ø ${formatPlain(b.bulletDiameterMm)} mm` : '',
     b.testBarrelMm !== null ? `Testlauf ${formatPlain(b.testBarrelMm)} mm` : '',
-    b.tempCoef !== null ? `${formatPlain(b.tempCoef)} m/s je °C` : ''
+    b.tempCoef !== null ? `${formatPlain(b.tempCoef)} m/s je °C` : '',
+    b.geeM ? `GEE ${b.geeM} m` : ''
   ].filter(Boolean).join(' · ');
 }
 

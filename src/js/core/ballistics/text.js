@@ -298,3 +298,33 @@ export function zeroBandText({ bands, open, peak }) {
 
 /** Zielgröße: „±5 cm“ und „Ø 10 cm“. */
 export const targetText = (tolCm) => ({ tol: `±${formatFixed(tolCm, 0)} cm`, size: `Ø ${formatFixed(tolCm * 2, 0)} cm` });
+
+/* ------------------------------ GEE (Jagd) ------------------------------ */
+/**
+ * Einschießhilfe (E3 A): „auf 100 m 4,0 cm hoch treffen“, mit Klicks „(▲ 4 Klicks gegenüber Fleck 100 m)“.
+ * clicks = null (keine Klicks, z. B. Prisma) lässt die Klammer weg.
+ */
+export function geeCheckText({ checkM, checkCm }, clicks = null) {
+  if (checkCm === null || checkCm === undefined) return '';
+  const where = isZero(checkCm) ? 'genau im Haltepunkt treffen' : `${abs(checkCm)} cm ${checkCm > 0 ? 'hoch' : 'tief'} treffen`;
+  const turn = clicks ? ` (${dirMark(clicks)} ${plural(Math.abs(clicks), 'Klick', 'Klicks')} gegenüber Fleck ${checkM} m)` : '';
+  return `auf ${checkM} m ${where}${turn}`;
+}
+
+/** Scheitel und Fleckschuss-Bereich: „höchstens +4,0 cm bei 103 m · Fleckschuss-Bereich ±4 cm: 7–195 m“. */
+export function geePeakText({ peakCm, peakAtM, band, riseCm }) {
+  const range = band ? ` · Fleckschuss-Bereich ±${formatFixed(riseCm, 0)} cm: ${band[0]}–${band[1]} m` : '';
+  return `höchstens ${signedCmText(peakCm)} cm bei ${peakAtM} m${range}`;
+}
+
+/** Herstellerangabe (F2 A, G3 A): „Hersteller: 175 m · gerechnet 169 m“ und ab 10 m Unterschied ein Prüfhinweis. */
+export function geeMakerText(geeM, makerM, off) {
+  if (makerM === null || makerM === undefined) return { text: '', hint: '' };
+  return {
+    text: `Hersteller: ${makerM} m · gerechnet ${geeM} m`,
+    hint: off ? 'Mehr als 10 m Unterschied: BC, V0 und Visierhöhe prüfen. Hersteller rechnen oft mit 5 cm Visierhöhe und ihrem Testlauf.' : ''
+  };
+}
+
+/** Eingetragener Fleck passt nicht mehr (G4 A): „GEE jetzt 165 m, eingetragen 169 m.“ */
+export const geeStaleText = (geeM, zeroM) => `GEE jetzt ${geeM} m, eingetragen ${zeroM ?? '–'} m.`;

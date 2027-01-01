@@ -60,7 +60,8 @@ const AMMO_BALLISTICS_FIELDS = {
   bulletLengthMm: ['ammoFormBulletLength', 1, 100, 'Geschosslänge in mm'],
   bulletDiameterMm: ['ammoFormBulletDiameter', 1, 30, 'Durchmesser in mm'],
   testBarrelMm: ['ammoFormTestBarrel', 50, 2000, 'Testlauf in mm'],
-  tempCoef: ['ammoFormTempCoef', 0, 10, 'Temperatur-Einfluss in m/s je °C']
+  tempCoef: ['ammoFormTempCoef', 0, 10, 'Temperatur-Einfluss in m/s je °C'],
+  geeM: ['ammoFormGee', 10, 1000, 'GEE laut Hersteller in m']
 };
 
 function readAmmoForm() {

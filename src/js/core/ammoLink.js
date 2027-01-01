@@ -18,7 +18,7 @@ export const AMMO_TEXT_FIELDS = ['manufacturer', 'product', 'caliber', 'bulletTy
 /** Ballistik-Angaben: Feld → [kleinster, größter Wert, Bezeichnung] (Grenzen wie core/ammo.js: sanitizeAmmoBallistics) */
 const BALLISTICS_LIMITS = {
   bc: [0.01, 2, 'BC'], bulletLengthMm: [1, 100, 'Geschosslänge'], bulletDiameterMm: [1, 30, 'Durchmesser'], testBarrelMm: [50, 2000, 'Testlauf'],
-  tempCoef: [0, 10, 'Temperatureinfluss']
+  tempCoef: [0, 10, 'Temperatureinfluss'], geeM: [10, 1000, 'GEE']
 };
 const DRAG_MODELS = ['g1', 'g7', 'kk'];
 
@@ -59,7 +59,8 @@ export function parseAmmoLink(hash) {
   if (modelRaw && !DRAG_MODELS.includes(modelRaw)) dropped.push('Luftwiderstand');
   const raw = { dragModel: DRAG_MODELS.includes(modelRaw) ? modelRaw : '' };
   const ballisticsRaw = {
-    bc: params.get('bc'), bulletLengthMm: params.get('laenge'), bulletDiameterMm: params.get('d'), testBarrelMm: params.get('testlauf'), tempCoef: params.get('tk')
+    bc: params.get('bc'), bulletLengthMm: params.get('laenge'), bulletDiameterMm: params.get('d'), testBarrelMm: params.get('testlauf'), tempCoef: params.get('tk'),
+    geeM: params.get('gee')
   };
   for (const [key, [min, max, label]] of Object.entries(BALLISTICS_LIMITS)) {
     raw[key] = checked(ballisticsRaw[key], (s) => toNumberOrNull(s, min, max), label);
@@ -189,6 +190,7 @@ Keine Foren, keine Nachladedaten, keine Werte anderer Munition. Die Los-Nr. komm
 - Testlauf: Lauflänge, für die die V0 gilt, in mm (Zoll × 25,4).
 - BC: nur, wenn veröffentlicht, mit dem Modell G1 oder G7 wie angegeben.
 - Geschosslänge und Durchmesser in mm, Temperatureinfluss in m/s je °C: nur, wenn angegeben.
+- GEE (günstigste Einschießentfernung) in m: nur, wenn der Hersteller sie in seiner Tabelle nennt.
 - Stück je Packung und Artikel-Nr.
 
 # Antwort
@@ -208,7 +210,7 @@ Nicht gefunden: Geschosslänge, Temperatureinfluss
 Danach denselben Link noch einmal als reinen Text in einem Codeblock.
 
 # Link
-${appUrl}#${AMMO_LINK_NAME}?v=${AMMO_LINK_VERSION}&hersteller=HERSTELLER&produkt=PRODUKTLINIE&kaliber=KALIBER&typ=GESCHOSSTYP&gr=GEWICHT&klasse=KLASSE&v0=V0&einheit=EINHEIT&testlauf=TESTLAUF&modell=MODELL&bc=BC&laenge=LAENGE&d=DURCHMESSER&tk=TEMPERATUR&stk=STUECK&artnr=ARTIKELNR&los=LOSNR&quelle=QUELLE
+${appUrl}#${AMMO_LINK_NAME}?v=${AMMO_LINK_VERSION}&hersteller=HERSTELLER&produkt=PRODUKTLINIE&kaliber=KALIBER&typ=GESCHOSSTYP&gr=GEWICHT&klasse=KLASSE&v0=V0&einheit=EINHEIT&testlauf=TESTLAUF&modell=MODELL&bc=BC&laenge=LAENGE&d=DURCHMESSER&tk=TEMPERATUR&gee=GEE&stk=STUECK&artnr=ARTIKELNR&los=LOSNR&quelle=QUELLE
 - Großbuchstaben durch die Werte ersetzen. Fehlt ein Wert, den Teil samt „&“ weglassen.
 - Texte URL-kodieren: Leerzeichen %20, & %26, × %C3%97.
 - Zahlen ohne Einheit, Punkt als Dezimalzeichen.

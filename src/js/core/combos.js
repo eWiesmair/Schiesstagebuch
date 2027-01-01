@@ -12,7 +12,7 @@ export function sanitizeCombo(raw) {
   const opticId = cleanText(raw.opticId, 80);
   const ammoId = cleanText(raw.ammoId, 80);
   if (!weaponId || !opticId || !ammoId) return null;
-  return {
+  const rec = {
     id: cleanText(raw.id, 80) || `cmb_${createId()}`,
     name: cleanText(raw.name, 120), // leer = Name aus Waffe · Optik · Munition
     weaponId,
@@ -28,6 +28,14 @@ export function sanitizeCombo(raw) {
     dope: sanitizeDope(raw.dope),
     truing: sanitizeTruing(raw.truing)
   };
+  // GEE (Jagd, Nutzer 2026-12-31): Häkchen „Auf GEE eingeschossen“ und gewählte Einschieß-Entfernung (leer = 100 m bzw. 50 m);
+  // nur gespeichert, wenn gesetzt – ältere Kombinationen bleiben unverändert
+  if (raw.zeroGee === true) {
+    rec.zeroGee = true;
+    const check = toNumberOrNull(raw.geeCheckM, 5, 1000);
+    if (check !== null) rec.geeCheckM = Math.round(check);
+  }
+  return rec;
 }
 
 /* ------------------------------ Messpunkte (DOPE) ------------------------------ */
@@ -205,7 +213,7 @@ export function describeCombo(combo, refs) {
   const v0 = combo.measuredV0 !== null ? `V0 ${formatPlain(combo.measuredV0)} m/s (gemessen)` : '';
   return [
     combo.caliber,
-    combo.zeroDistanceM !== null ? `Fleck ${formatPlain(combo.zeroDistanceM)} m` : '',
+    combo.zeroDistanceM !== null ? `Fleck ${formatPlain(combo.zeroDistanceM)} m${combo.zeroGee ? ' (GEE)' : ''}` : '',
     combo.sightHeightMm !== null ? `Visierhöhe ${formatPlain(combo.sightHeightMm)} mm` : '',
     v0,
     missing.length ? `fehlt: ${missing.join(', ')}` : (!r.caliberOk ? 'Kaliber fehlt an der Waffe' : '')

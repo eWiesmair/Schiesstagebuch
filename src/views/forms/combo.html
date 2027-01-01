@@ -24,6 +24,20 @@
               <label for="comboFormZero" class="field-label">Fleck<span class="sr-only"> (m)</span></label>
               <span class="field-affix"><input id="comboFormZero" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="z. B. 50" class="combo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">m</span></span>
             </div>
+            <!-- GEE (Jagd, Nutzer 2026-12-31): mit Häkchen ist der Fleck die gerechnete GEE (gesperrt), darunter die Einschießhilfe -->
+            <label class="col-span-2 check-tile">
+              <input id="comboFormGee" type="checkbox" class="combo-form-input w-4 h-4 accent-gold-500 shrink-0" />
+              <span class="min-w-0"><span class="block text-xs">Auf GEE eingeschossen (Jagd)</span><span class="block text-[11px] text-slate-400">Fleck = günstigste Einschießentfernung: höchstens 4 cm über der Visierlinie.</span></span>
+            </label>
+            <div id="comboFormGeeBox" class="hidden col-span-2 rounded-xl border border-sky-500/40 bg-sky-500/5 p-3 space-y-1.5 min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">GEE für 4 cm</div>
+              <div id="comboFormGeeValue" class="text-2xl font-extrabold leading-none text-white"></div>
+              <div id="comboFormGeeLines" class="space-y-0.5 text-xs text-slate-300"></div>
+              <div class="space-y-1 pt-1">
+                <label for="comboFormGeeCheck" class="field-label">Einschießen auf</label>
+                <span class="field-affix"><input id="comboFormGeeCheck" type="text" maxlength="6" autocomplete="off" inputmode="numeric" aria-describedby="comboFormGeeCheckHint" class="combo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">m</span></span><span id="comboFormGeeCheckHint" class="field-hint">leer = 100 m, bei GEE unter 100 m 50 m</span>
+              </div>
+            </div>
             <div class="space-y-1 min-w-0">
               <label for="comboFormZeroTemp" class="field-label">Fleck-Temperatur<span class="sr-only"> (°C)</span></label>
               <span class="field-affix"><input id="comboFormZeroTemp" type="text" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="15" class="combo-form-input field-input bg-tactical-900" /><span class="field-suffix" aria-hidden="true">°C</span></span>

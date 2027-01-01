@@ -294,8 +294,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   aus der Herstellerzeichnung, mit Vorschau beim Ausfüllen; bis zum Häkchen „Mit der Herstellerzeichnung verglichen“ zeigt der Rechner „Absehen ungeprüft“;
   die 4 eingebauten sind fest, „Als Kopie bearbeiten“ legt ein eigenes an; Optiken mit nur diesem Namen werden beim Speichern verknüpft),
   **Laufdaten je Kaliber** an der Waffe (Lauflänge in mm oder Zoll, Drall 1:x″ rechts/links) und ein Block **Ballistik**
-  bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0) sowie
-  **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter und gemessener V0;
+  bei der Munition (Luftwiderstand G1/G7/KK-Modell, BC, Geschosslänge, Ø, Testlauf, Temperatur-Einfluss der V0, GEE laut Hersteller) sowie
+  **Kombinationen** (Waffe + Kaliber + Optik + Munition mit Visierhöhe, Fleck, optional Fleck-Wetter, gemessener V0 und „Auf GEE eingeschossen“;
   Kontrolltabelle aus dem Rechenkern: Höhe in mrad/MOA, Klicks, Geschwindigkeit; Hinweise zu Drallstabilität,
   Schallgrenze und kurzem Lauf; unter Einstellungen → Funktionen → Garmin → Ballistik kopiert **Für Uhr kopieren** alle vollständigen
   Kombinationen samt Abgleich als kurzen Text für die geplante Uhr-App, mit Anzahl, Größe und den fehlenden Angaben der übrigen – Format und
@@ -422,7 +422,12 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   sonst 50/100/200 m; entfernen, aus einer Liste oder frei hinzufügen), ohne Wind mit dem Fleck-Wetter: Kurve zur Visierlinie mit Zielband, je Fleck
   „trifft … m · höchstens … cm“ für ein Ziel ±1…±15 cm (Start ±5), Trefferbild ohne Korrektur auf einer Entfernung (Start aus dem Rechner, − / +,
   Tippen in Kurve oder Tabelle) und Tabelle in cm. Kombination und Entfernung starten wie im Rechner, sind hier eigens wählbar und ändern ihn
-  nicht; nichts wird gemerkt. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  nicht; nichts wird gemerkt. **GEE (Jagd):** Häkchen **„Auf GEE eingeschossen“** an der Kombination trägt die gerechnete günstigste
+  Einschießentfernung als Fleck ein (größter Fleck in ganzen Metern mit höchstens 4 cm über der Visierlinie, Feld gesperrt) und zeigt
+  die Einschießhilfe („auf 100 m 4,0 cm hoch treffen (▲ 4 Klicks gegenüber Fleck 100 m)“, Entfernung wählbar, vorbelegt 100 m bzw. 50 m bei
+  GEE unter 100 m), den Fleckschuss-Bereich ±4 cm und den Vergleich mit **„GEE laut Hersteller“** der Munition (ab 10 m Unterschied ein Hinweis).
+  Ändern sich die Daten (Munition, V0, Abgleich), bleibt der Fleck stehen: Rechner, „Fleck vergleichen“ und Formular zeigen „GEE jetzt … m,
+  eingetragen … m“, **Übernehmen** speichert den neuen Fleck. Auf „Fleck vergleichen“ steht dann oben die GEE für die Zielgröße (Start ±4 cm). Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne und bewegtes Ziel (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
@@ -607,7 +612,8 @@ src/
                       truing (Abgleich an Messpunkten: ein Wert – V0 oder BC-Faktor –, Rest je Punkt),
                       entryDope (Messpunkt aus einem Tagebuch-Eintrag: Distanz, Lage der Gruppe, Kombination),
                       watchExport (Text „STB1“ für die Uhr-App: Kombinationen samt Abgleich, Gegenrichtung zum Testen),
-                      zeroCompare (Fleck vergleichen: Vorschlag, Kurven je Fleck in cm, Bereiche im Ziel, Tabellen-Zeilen)
+                      zeroCompare (Fleck vergleichen: Vorschlag, Kurven je Fleck in cm, Bereiche im Ziel, Tabellen-Zeilen; GEE suchen,
+                      Einschießhilfe, GEE einer Kombination)
       ranges.js       Stammdaten: Schießstände (Öffnungszeiten, Distanzen)
       contact.js      Adresse und Kontakt für Stände, Vereine, Schütze: Land, Homepage, Telefon, Anschrift, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
@@ -695,7 +701,8 @@ src/
       ballistics/     calcState (gemerkte Eingaben), view (Rechner, Ergebnis, Schusstafel), reticle (Absehen-Grafik, Vollbild),
                       dopeCardExport (Tafel als Bild/Druck), dope (Messpunkte), truing (Abgleich), weatherDialog (Wetter per Knopf),
                       watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“),
-                      compare (Unterseite „Fleck vergleichen“: Kurve, Trefferbild, Tabelle)
+                      compare (Unterseite „Fleck vergleichen“: Kurve, Trefferbild, Tabelle, GEE-Kasten),
+                      gee (GEE im Rechner: Zeile, Hinweis „GEE jetzt … m“, „Übernehmen“)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite Verbindungen → GitHub;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Seite „GitHub-Backup“;
