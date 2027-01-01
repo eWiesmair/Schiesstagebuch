@@ -52,11 +52,9 @@ Angaben, die fehlen:
 - Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25). Am echten Repo noch zu prüfen: täglicher Lauf, Backup und Öffnen eines älteren Stands, Einrichten eines zweiten Geräts,
   vorausgefüllte GitHub-Seiten, „Aktualisieren“ (Dauer bis zum Ergebnis; ob Outlook Änderungen sofort in den ICS-Link stellt).
 
-### Scheibenkarten: freier Platz neben dem QR-Code (nur Idee)
-- Stand 2026-12-26: Nutzer sucht noch einen guten Zweck, nichts beauftragt. Bisher gezeigt, ohne Entscheid: Klartext (Waffe, Kaliber, Distanz, Wertungsmodus,
-  Schießstand), Klartext mit Feldern „Datum“/„Serie“ für Folienstift, Klartext ohne Waffe und Schießstand.
-- Zu bedenken: Die Karte liegt im Foto für die KI, Waffe und Schießstand wären dort lesbar. Munition und Visiereinstellung veralten auf einer laminierten Karte.
-  Kartengröße, Kürzel und QR-Code bleiben.
+### Scheibenkarten mit Anschlag: Probedruck
+- Seit 2027-01-01 (Zusätze `/KH=LI/AV=BP`, Klartext neben dem 26-mm-QR-Code): an echtem Drucker und Laminierfolie noch zu prüfen, ob der QR-Code am Handy sicher scannt und
+  ob eine KI-App die Zusatzzeile im Foto sicher liest. Der freie Platz neben dem QR-Code (frühere Idee) ist damit vergeben: Klartext des Anschlags.
 
 ### Garmin Connect (zurückgestellt)
 - Konzept vom 2026-12-28: [Garmin-Konzept.md](Garmin-Konzept.md). Bild hochladen und Puls/Dauer holen sind kostenlos möglich, Schreiben nur inoffiziell.

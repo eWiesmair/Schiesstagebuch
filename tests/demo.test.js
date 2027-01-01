@@ -90,12 +90,15 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
     expect(notes.map(a => a.entries.map(e => [e.label, e.weapon?.name, e.distance, e.profile?.name,
       Object.values(e.format || {}).slice(1).join('/')]))).toEqual([
       [['', 'Demo-Pistole', '25m', 'Ringwertung', '3/10']],
+      [['', 'Demo-Büchse', '100m', 'Ringwertung', '3/10']],
+      [['', 'Demo-Büchse', '100m', 'Ringwertung', '']],
       [['', 'Demo-Pistole', '', 'IPSC Minor', '8/4']],
       [['Bewerb 1', 'Demo-Pistole', '25m', 'Ringwertung', ''], ['Bewerb 2', 'Demo-Pistole', '25m', 'Schnellfeuer', '']],
       [['', 'Demo-Pistole', '25m', undefined, '3/10']],
       [['', undefined, '', undefined, '']]
     ]);
-    expect(notes[4].noteText).toBe('Nennschluss 1.12.');
+    expect(notes.slice(1, 3).map(a => a.entries[0].stance)).toEqual([{ position: 'prone', supportFront: 'bipod' }, { position: 'sitting', supportFront: 'tripodBag' }]);
+    expect(notes[6].noteText).toBe('Nennschluss 1.12.');
   });
 
   it('Wartung: die Pistole ist zur Reinigung fällig, die Büchse nicht', () => {

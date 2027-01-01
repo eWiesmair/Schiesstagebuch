@@ -68,8 +68,11 @@ export function offersPosition(state) {
     && !(type.live && state.scoringMode === 'ipsc'));
 }
 
+/** Passt zu dieser Auflage vorne eine Auflage hinten? Nur mit Auflage (nicht bei Frei und Riemen). */
+export const allowsRearSupport = (supportFront) => Boolean(frontSupportLabel(supportFront)) && !WITHOUT_REST.includes(supportFront);
+
 /** Auflage hinten wählbar? Nur mit einer Auflage vorne (nicht bei Frei und Riemen). */
-export const offersRearSupport = (state) => offersPosition(state) && Boolean(frontSupportLabel(state.supportFront)) && !WITHOUT_REST.includes(state.supportFront);
+export const offersRearSupport = (state) => offersPosition(state) && allowsRearSupport(state.supportFront);
 
 /** Gültige Angaben eines Eintrags: { position?, supportFront?, supportRear?, movingTarget? } – nur vorhandene ({} = keine) */
 export function getStance(state) {

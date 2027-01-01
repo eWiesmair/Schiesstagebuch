@@ -25,6 +25,28 @@
               <select id="cardFormAmmo" aria-describedby="cardFormAmmoHint" class="card-form-input field-input bg-tactical-900"></select>
               <span id="cardFormAmmoHint" class="field-hint">Nur für neue Einträge – andere Munition ergibt keinen eigenen Eintrag</span>
             </div>
+            <!-- Anschlag & Auflage: nur mit Langwaffe und nicht bei IPSC, freiwillig; steht als Zusatz hinter dem Schlüssel (core/keyExtras.js) -->
+            <div id="cardFormStance" class="hidden col-span-2 grid grid-cols-2 gap-2.5">
+              <div class="col-span-2 field-label text-gold-400">Anschlag &amp; Auflage (optional)</div>
+              <div class="space-y-1 min-w-0">
+                <label for="cardFormPosition" class="field-label">Körperhaltung</label>
+                <select id="cardFormPosition" class="card-form-input field-input bg-tactical-900"></select>
+              </div>
+              <div class="space-y-1 min-w-0">
+                <label for="cardFormSupportFront" class="field-label">Auflage vorne</label>
+                <select id="cardFormSupportFront" class="card-form-input field-input bg-tactical-900"></select>
+              </div>
+              <!-- nur mit Auflage vorne (nicht bei Frei und Riemen) -->
+              <div id="cardFormSupportRearField" class="hidden space-y-1 min-w-0">
+                <label for="cardFormSupportRear" class="field-label">Auflage hinten</label>
+                <select id="cardFormSupportRear" class="card-form-input field-input bg-tactical-900"></select>
+              </div>
+              <label class="flex items-center gap-2.5 cursor-pointer self-end py-2">
+                <input id="cardFormMovingTarget" type="checkbox" class="card-form-input w-4 h-4 accent-gold-500 shrink-0" />
+                <span class="text-sm font-semibold text-white">Bewegtes Ziel</span>
+              </label>
+              <span class="col-span-2 field-hint">Eine Karte mit Anschlag passt nur zu Einträgen mit demselben Anschlag; ohne Angabe zu jedem.</span>
+            </div>
             <div class="col-span-2 space-y-1 min-w-0">
               <span class="field-label">Kürzel auf der Karte</span>
               <output id="cardFormKey" class="block font-condensed text-2xl font-bold leading-tight text-gold-300 break-words"></output>

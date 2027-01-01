@@ -16,27 +16,48 @@ function fitCode(ctx, code, maxWidth, maxSize) {
   ctx.font = `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 }
 
-// photo false (IPSC, Fallscheiben): Treffer kommen nicht aus dem Foto, nur der QR-Code zählt
-function drawCard(ctx, { code, link, photo = true }, x, y) {
+// photo false (IPSC, Fallscheiben): Treffer kommen nicht aus dem Foto, nur der QR-Code zählt.
+// extras: Zusätze der Karte [{ code: 'KH=LI', text: 'Liegend' }] (core/keyExtras.js; Nutzer 2027-01-01, F4 D): eine Zeile „/KH=LI/AV=BP“
+// linksbündig unter dem Kürzel, kleiner als dieses; daneben der Klartext statt des Hinweises. Ohne Zusätze bleibt die Karte wie bisher.
+function drawCard(ctx, { code, link, photo = true, extras = [] }, x, y) {
   const pad = mm(3);
+  const line = extras.map(e => `/${e.code}`).join('');
   ctx.fillStyle = '#fff';
   ctx.fillRect(x, y, CARD.w, CARD.h);
   ctx.fillStyle = '#000';
-  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  fitCode(ctx, code, CARD.w - pad * 2, mm(22));
-  ctx.fillText(code, x + CARD.w / 2, y + mm(13));
-  const qr = mm(31);
+  if (line) {
+    ctx.textAlign = 'left';
+    fitCode(ctx, code, CARD.w - pad * 2, mm(17));
+    ctx.fillText(code, x + pad, y + mm(11));
+    fitCode(ctx, line, CARD.w - pad * 2, mm(7.5));
+    ctx.fillText(line, x + pad, y + mm(23));
+  } else {
+    ctx.textAlign = 'center';
+    fitCode(ctx, code, CARD.w - pad * 2, mm(22));
+    ctx.fillText(code, x + CARD.w / 2, y + mm(13));
+  }
+  const qr = line ? mm(26) : mm(31);
   drawQr(ctx, link, x + pad, y + CARD.h - qr - mm(1), qr);
   ctx.fillStyle = '#333';
   ctx.textAlign = 'left';
-  ctx.font = `500 ${mm(4.6)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-  ['Schießtagebuch', ...(photo ? ['Neben die Ringe legen,', 'Kürzel lesbar im Foto'] : ['QR-Code scannen', 'öffnet den Eintrag'])].forEach((line, i) => {
-    ctx.fillText(line, x + pad + qr + mm(3), y + mm(33 + i * 6));
+  const left = x + pad + qr + mm(3);
+  const lines = line ? extras.map(e => e.text) : ['Schießtagebuch', ...(photo ? ['Neben die Ringe legen,', 'Kürzel lesbar im Foto'] : ['QR-Code scannen', 'öffnet den Eintrag'])];
+  const step = lines.length > 3 ? mm(5.6) : mm(6);
+  lines.forEach((text, i) => {
+    fitText(ctx, text, CARD.w - pad - (left - x), mm(4.6));
+    ctx.fillText(text, left, y + mm(33) + i * step);
   });
 }
 
-/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link, photo } */
+// Klartext in die Breite einpassen (höchstens size)
+function fitText(ctx, text, maxWidth, size) {
+  ctx.font = `500 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  const width = ctx.measureText(text).width;
+  if (width > maxWidth) ctx.font = `500 ${Math.floor((size * maxWidth) / width)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+}
+
+/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link, photo, extras } */
 export function drawCardImage(canvas, card) {
   canvas.width = CARD.w;
   canvas.height = CARD.h;

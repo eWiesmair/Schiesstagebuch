@@ -237,7 +237,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
-    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst startet der Termin mit diesem Schlüssel oder es entsteht ein neuer; der
+    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Bei Langwaffen optional mit **Anschlag** (Körperhaltung, Auflage vorne/hinten, bewegtes Ziel) als Zusätze hinter dem Schlüssel: `DB-308-DS-100-P10/KH=LI/AV=BP`, gedruckt als zweite Zeile mit Klartext neben dem QR-Code; die Karte passt dann nur zu Einträgen mit diesem Anschlag. Die festen Kürzel der Zusätze stehen unter Stammdaten → Kürzel → „Zusätze“ (nicht änderbar; `core/keyExtras.js`). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst startet der Termin mit diesem Schlüssel oder es entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md)). Der Kopieren-Knopf (Liste und Seite der Karte) legt den Schlüssel in die Zwischenablage, zum Einfügen in die Notiz eines Termins.
     **Karten drucken**: Karten anhaken (neue und solche mit geändertem Kürzel sind vorgewählt), Vorschau aller A4-Bögen zu je 10 Karten, dann Drucken / PDF in einem Zug oder je Bogen eine PNG-Datei. Karte 85 × 55 mm, im Druckdialog 100 % wählen
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
@@ -260,13 +260,13 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die Liste nach Monaten (400 Tage voraus). Ein Termin startet den Eintrag mit Tag, Art, Stand und Name, mit Schlüssel auch Waffe, Kaliber,
   Distanz und Wertungsmodus; am Tag selbst gleich aus der Zeile. Der Eintrag bleibt mit dem Termin verknüpft (Feld `appointment`): Begonnen und nicht gespeichert heißt
   die Zeile „Fortsetzen“ und führt zurück in den Editor, gespeichert „Erfasst“ und öffnet ihn; neu angelegt wird nur, wenn es keinen gibt. **Notiz des Termins:** Jeder Eintrag ist ein
-  durchgängiger Schlüssel mit Ablauf (`CS2-K-FSV-25-P10-3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI-8+4` = Papier + Stahl; der Ablauf darf
-  fehlen). Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
+  durchgängiger Schlüssel mit Zusätzen (`CS2-K-FSV-25-P10/AB=3x10` = Runden x Schuss, IPSC `CS2-K-FSV-IPMI/AB=8+4` = Papier + Stahl, bei Langwaffen der Anschlag
+  `/KH=LI/AV=BP`; alle dürfen fehlen, die ältere Form `…-P10-3x10` gilt weiter). Ein Zusatz allein (`KH=LI`) gilt für alle Schlüssel ohne eigenen. Leerzeichen und Zeilenumbrüche dazwischen sind egal, manche Kalender liefern die Umbrüche nicht mit. Jeder Schlüssel wird ein Eintrag zum
   Starten, auch zwei gleiche; `Bewerb 2: <Schlüssel>` gibt ihm eine Bezeichnung. Anderer Text steht in `/* … */` und bleibt als Notiz beim Termin; ohne die Zeichen
   bleibt er auch, mit Hinweis. Ein zu großer Ablauf nennt die Grenze (`2x40`: „max. 30 Schuss je Runde“). Weiter verstanden: Ablauf mit Leerzeichen (`… 3x10`) und einzelne Angaben `Waffe:`, `Kaliber:`, `Distanz:`, `Munition:`,
   `Wertung:` (Kürzel oder Name, auch IPSC und Fallscheiben, z. B. `IPMI`; `Scheibe:` versteht dasselbe und den Namen der Scheibe) und `Ablauf: 3x10` für alle Schlüssel ohne eigenen. Geladen wird mit „Termine aktualisieren“ und automatisch
   beim Öffnen der App, wenn der Stand älter als 6 Stunden ist. Lässt der Kalender-Server das Laden im Browser nicht zu: Datei
-  herunterladen und wählen, oder über das eigene Repo bei **GitHub** automatisch aktualisieren. „KI-Auftrag“ erklärt ihr die Schreibweise und die Kürzel der Stände. Die geholten Termine bleiben auf
+  herunterladen und wählen, oder über das eigene Repo bei **GitHub** automatisch aktualisieren. „KI-Auftrag“ erklärt ihr die Schreibweise, die Kürzel der Stände und die festen Zusätze. Die geholten Termine bleiben auf
   dem Gerät (`appointmentsCache`), vergangene 14 Tage lang und nur, damit ein Foto mit Scheibenkarte seinen Termin findet
 - **Verbindungen** – Einstellungen → Verbindungen: GitHub und Cloud einmal einrichten, prüfen und trennen, dazu je eine Anleitung.
   Verwendet werden sie dort, wo sie wirken: Daten & Sicherung → GitHub-Backup und Cloud-Abgleich, Funktionen → Termine
@@ -667,6 +667,7 @@ src/
       targets.js      Scheiben (Stammdaten): Maße, Vorlagen, Kennung für den Link; Regeln der Punkte (Innenzone, Höchstwert)
       scoringSplit.js Umstellung „Scheibe und Wertung trennen“: Stammdaten, Karten, Kürzel, Einträge und Dateien alter Form umwandeln
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
+      keyExtras.js    Zusätze am Schlüssel (/AB=3x10/KH=LI/AV=BP): feste Kürzel, lesen, prüfen, schreiben
       cardEntry.js    Scheibenkarte → offener Eintrag, Tagebuch oder Termin des Tages; Auswahl, wenn mehrere passen
       shortCodes.js   Kürzel der Stammdaten: Vorschläge, Schlüssel der Karten bauen/lesen, Karten umbenennen
       ics.js          Kalenderdatei (.ics) lesen: Termine, Serien, Ausnahmen; appointments.js Titel der Termine verstehen, Auswahl, Eintrag dazu,

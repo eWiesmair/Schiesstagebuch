@@ -174,8 +174,9 @@
         <div class="set-card">
           <h3>Eintrag vorbereiten</h3>
           <p>Mit diesem Schlüssel in der Notiz ist der Eintrag beim Start bereits ausgefüllt:</p>
-          <code data-example="note">DP-9-DS-25-P10-3x10</code>
-          <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>3 Runden mit je 10 Schuss, optional</dd></dl>
+          <code data-example="note">DP-9-DS-25-P10/AB=3x10</code>
+          <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>/AB=3x10</dt><dd>Zusatz Ablauf: 3 Runden mit je 10 Schuss, optional</dd></dl>
+          <p>Zusätze hängen mit / am Schlüssel, je Zusatz Kürzel=Wert. Die ältere Schreibweise DP-9-DS-25-P10-3x10 gilt weiter.</p>
           <p>Der Schlüssel kann auch im Titel anstelle des Schießstands stehen:</p>
           <code data-example="title">Training - DP-9-DS-25-P10</code>
         </div>
@@ -184,8 +185,15 @@
           <p>Die Beispiele verwenden die Kürzel der Demo-Daten. Deine Kürzel findest du unter Stammdaten → Kürzel.</p>
         </div>
         <div class="set-card">
+          <h3>Anschlag bei Langwaffen</h3>
+          <code data-example="note">DB-308-DS-100-P10/AB=3x10/KH=LI/AV=BP</code>
+          <dl><dt>KH=LI</dt><dd>Körperhaltung: Liegend</dd><dt>AV=BP</dt><dd>Auflage vorne: Zweibein</dd></dl>
+          <p>Weitere Zusätze: AH (Auflage hinten) und BZ=J (bewegtes Ziel). Alle festen Kürzel stehen unter Stammdaten → Kürzel → Zusätze. Steht ein Zusatz allein in der Notiz, gilt er für alle Schlüssel ohne eigenen Anschlag:</p>
+          <code data-example="note">DB-308-DS-100-P10<br>KH=SI AV=SS</code>
+        </div>
+        <div class="set-card">
           <h3>IPSC</h3>
-          <code data-example="note">DP-9-DS-IPMI-8+4</code>
+          <code data-example="note">DP-9-DS-IPMI/AB=8+4</code>
           <p>Ohne Distanz. 8+4 steht für 8 Papierziele und 4 Stahlziele.</p>
         </div>
         <div class="set-card">
@@ -205,7 +213,7 @@
         </div>
         <div class="set-card">
           <h3>Fehlerbehebung</h3>
-          <ul><li><b>Typ unbekannt:</b> Prüfe die Schreibweise am Anfang des Titels.</li><li><b>Schießstand unbekannt:</b> Lege ihn in den Stammdaten an oder verwende sein Kürzel.</li></ul>
+          <ul><li><b>Typ unbekannt:</b> Prüfe die Schreibweise am Anfang des Titels.</li><li><b>Schießstand unbekannt:</b> Lege ihn in den Stammdaten an oder verwende sein Kürzel.</li><li><b>Zusatz unbekannt oder nicht möglich:</b> Der Zusatz gilt nicht, der Rest des Schlüssels schon. Den Anschlag gibt es nur bei Langwaffen und nicht bei IPSC, die Auflage hinten nur mit einer Auflage vorne.</li></ul>
         </div>
       </section>
       <!-- Anleitung: Datensicherung und wiederherstellen -->
@@ -467,7 +475,7 @@
       <section id="settingsInfoCards" class="help-page hidden">
         <div class="set-card">
           <h3>Zweck</h3>
-          <p>Eine Scheibenkarte steht für Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus. Liegt sie neben der Scheibe, werden die Treffer aus dem Foto dem richtigen Eintrag zugeordnet.</p>
+          <p>Eine Scheibenkarte steht für Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus, bei Langwaffen optional auch für den Anschlag. Liegt sie neben der Scheibe, werden die Treffer aus dem Foto dem richtigen Eintrag zugeordnet.</p>
         </div>
         <div class="set-card">
           <h3>Anlegen und drucken</h3>
@@ -479,7 +487,7 @@
         </div>
         <div class="set-card">
           <h3>Hinweise</h3>
-          <ul><li>Ist kein passender Eintrag von diesem Tag vorhanden, startet die App ihn aus dem Termin mit diesem Schlüssel. Ohne Termin legt sie ein neues Training an.</li><li>Passen mehrere Einträge, fragt die App. Der offene Eintrag wird ohne Frage fortgesetzt, bis seine Runden voll sind.</li><li>Andere Munition ergibt keinen eigenen Eintrag, ein anderes Kaliber schon.</li><li>Bei IPSC und Fallscheiben öffnet der QR-Code den Eintrag. Treffer aus einem Foto gibt es dort nicht.</li><li>Drucke die betroffenen Karten neu, wenn du ein Kürzel in den Stammdaten änderst.</li><li>Den Schlüssel einer Karte kannst du kopieren und in die Notiz eines Termins einfügen.</li></ul>
+          <ul><li>Ist kein passender Eintrag von diesem Tag vorhanden, startet die App ihn aus dem Termin mit diesem Schlüssel. Ohne Termin legt sie ein neues Training an.</li><li>Passen mehrere Einträge, fragt die App. Der offene Eintrag wird ohne Frage fortgesetzt, bis seine Runden voll sind.</li><li>Andere Munition ergibt keinen eigenen Eintrag, ein anderes Kaliber schon.</li><li>Mit Anschlag steht unter dem Kürzel eine zweite Zeile, zum Beispiel /KH=LI/AV=BP, daneben der Klartext. Die Karte passt dann nur zu Einträgen mit demselben Anschlag, ohne Anschlag zu jedem.</li><li>Bei IPSC und Fallscheiben öffnet der QR-Code den Eintrag. Treffer aus einem Foto gibt es dort nicht.</li><li>Drucke die betroffenen Karten neu, wenn du ein Kürzel in den Stammdaten änderst.</li><li>Den Schlüssel einer Karte kannst du kopieren und in die Notiz eines Termins einfügen.</li></ul>
         </div>
       </section>
 
@@ -679,7 +687,7 @@
         </div>
         <div class="set-card">
           <h3>Angaben</h3>
-          <dl><dt>karte</dt><dd><b>Pflicht.</b> Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus, mit Bindestrich getrennt. Bei IPSC ohne Distanz.</dd><dt>v</dt><dd>Version des Formats, derzeit 1. Darf fehlen.</dd></dl>
+          <dl><dt>karte</dt><dd><b>Pflicht.</b> Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus, mit Bindestrich getrennt. Bei IPSC ohne Distanz. Dahinter optional der Anschlag als Zusätze, zum Beispiel /KH=LI/AV=BP.</dd><dt>v</dt><dd>Version des Formats, derzeit 1. Darf fehlen.</dd></dl>
           <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel. Der Link funktioniert auch ohne angelegte Karte, sobald alle Kürzel vergeben sind.</p>
         </div>
         <div class="set-card">
@@ -713,13 +721,15 @@
         </div>
         <div class="set-card">
           <h3>Beispiel</h3>
-          <code>DP-9-DS-25-P10-3x10</code>
+          <code>DB-308-DS-100-P10/AB=3x10/KH=LI/AV=BP</code>
           <button type="button" data-copy-example class="btn-grey">Beispiel kopieren</button>
         </div>
         <div class="set-card">
           <h3>Bedeutung</h3>
-          <dl><dt>DP</dt><dd>Waffe</dd><dt>9</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>25</dt><dd>Distanz in m. Entfällt bei IPSC</dd><dt>P10</dt><dd>Wertungsmodus</dd><dt>3x10</dt><dd>Runden und Schüsse je Runde. Darf fehlen</dd></dl>
-          <p>Das Beispiel nutzt die Kürzel der Demo-Daten. Deine eigenen stehen unter Stammdaten → Kürzel.</p>
+          <dl><dt>DB</dt><dd>Waffe</dd><dt>308</dt><dd>Kaliber</dd><dt>DS</dt><dd>Schießstand</dd><dt>100</dt><dd>Distanz in m. Entfällt bei IPSC</dd><dt>P10</dt><dd>Wertungsmodus</dd></dl>
+          <p>Dahinter stehen die Zusätze, jeder beginnt mit / und hat die Form Kürzel=Wert. Alle dürfen fehlen, die Reihenfolge ist egal:</p>
+          <dl><dt>AB</dt><dd>Ablauf: Runden x Schuss, bei IPSC Papier + Stahl, zum Beispiel 3x10 oder 8+4. Nur in Terminen</dd><dt>KH</dt><dd>Körperhaltung, zum Beispiel LI Liegend</dd><dt>AV</dt><dd>Auflage vorne, zum Beispiel BP Zweibein</dd><dt>AH</dt><dd>Auflage hinten, nur mit Auflage vorne</dd><dt>BZ</dt><dd>Bewegtes Ziel: J</dd></dl>
+          <p>KH, AV, AH und BZ gelten nur bei Langwaffen und nicht bei IPSC. Die festen Werte stehen unter Stammdaten → Kürzel → Zusätze. Das Beispiel nutzt die Kürzel der Demo-Daten, deine eigenen stehen unter Stammdaten → Kürzel.</p>
           <p>Weitere Schreibweisen stehen in der Anleitung „Termine eintragen“.</p>
         </div>
       </section>

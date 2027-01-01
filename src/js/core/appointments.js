@@ -8,13 +8,14 @@
 import { buildAppointmentLink } from './appointmentLink.js';
 import { describeFormatProblem, parseFormat, planEntries, readAppointmentNote } from './appointmentNote.js';
 import { applyProfileToState, applyTargetToState } from './profiles.js';
-import { createStateFromCard, matchesCardOn, sameDistanceAsCard, sameGunAsCard } from './cards.js';
+import { createStateFromCard, describeCardStance, matchesCardOn, sameDistanceAsCard, sameGunAsCard } from './cards.js';
 import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from './constants.js';
 import { cleanText, sortByName } from './format.js';
+import { listKeyExtras } from './keyExtras.js';
 import { createNewEditorState, resolveFormat } from './model.js';
 import { describeFormatLong } from './scoring.js';
 import { getStages } from './stages.js';
-import { cardFromKey, findByShortCode, findSameCard, splitKeyFormat } from './shortCodes.js';
+import { findByShortCode, findSameCard, readCardKey } from './shortCodes.js';
 import { applyWeaponToState } from './weapons.js';
 
 const MS_DAY = 86400000;
@@ -49,10 +50,10 @@ function readTitle(title, codes, refs) {
     const range = findRange(place, codes, refs);
     return { type, typeLabel: EVENT_LABEL, name, place: range ? range.name : place, range, card: null, problem: place ? '' : 'Ort fehlt' };
   }
-  const { key, format: rawFormat } = splitKeyFormat(place, codes, refs); // auch mit Ablauf wie in der Notiz
-  const card = cardFromKey(key, codes, refs);
+  const read = readCardKey(place, codes, refs); // auch mit Ablauf und Zusätzen wie in der Notiz
+  const { card, format: rawFormat } = read;
   const format = card && rawFormat ? parseFormat(rawFormat) : null;
-  const parts = key.split('-');
+  const parts = read.key.split('-');
   // Schlüssel (IPSC: vier Teile) mit einem unbekannten Teil: Der Stand (dritter Teil) gilt trotzdem
   const named = findRange(place, codes, refs);
   const range = named || (parts.length === 4 || parts.length === 5 ? findRange(parts[2], codes, refs) : null);
@@ -61,7 +62,7 @@ function readTitle(title, codes, refs) {
   }
   const problem = !place ? 'Schießstand fehlt' : !range && !card ? `Schießstand „${cleanText(place, 40)}“ unbekannt`
     : !named && !card ? `Schlüssel „${cleanText(place, 40)}“ nicht vollständig bekannt`
-      : rawFormat && !format ? describeFormatProblem(rawFormat) : '';
+      : rawFormat && !format ? describeFormatProblem(rawFormat) : read.problems.join(' · ');
   return { type, typeLabel: SESSION_TYPES[type].label, name, place: range ? range.name : '', range, card, format, problem };
 }
 
@@ -194,6 +195,7 @@ export function describePlannedEntry(a, entry) {
     ['Distanz', type.distance && mode !== 'ipsc' ? entry.distance : ''],
     ['Scheibe', scored && entry.target ? entry.target.name : ''],
     ['Wertung', scored && entry.profile ? entry.profile.name : ''],
+    ['Anschlag', type.position && entry.weapon ? describeCardStance(entry.stance) : ''],
     ['Ablauf', type.shooting && entry.format ? describeFormatLong({ scoringMode: mode, ...resolveFormat({ scoringMode: mode, ...entry.format }) }) : '']
   ].filter(([, value]) => value).map(([label, value]) => ({ label, value }));
 }
@@ -220,6 +222,7 @@ export function createStateFromAppointment(a, refs, { sessions = [], entry = a.e
   }
   if (profile) applyProfileToState(state, profile, targets);
   if (ammo) Object.assign(state, { ammoId: ammo.id, ammo: ammo.name });
+  Object.assign(state, entry.stance || {});
   if (format && format.ipsc) return createNewEditorState({ ...state, stages: [stageFromFormat(format)] });
   return createNewEditorState({ ...state, ...(format || {}) });
 }
@@ -241,7 +244,11 @@ export function normalizeCalendarUrl(raw) {
 export const DEFAULT_CALENDAR_SOURCE = { url: '' };
 export const sanitizeCalendarSource = (raw) => ({ url: normalizeCalendarUrl(raw && typeof raw === 'object' && typeof raw.url === 'string' ? raw.url : '') });
 
-/** Auftrag für die KI, die Termine in den Kalender einträgt: Schreibweise des Titels, Typen und Kürzel der Stände (Nutzer 2026-12-25). */
+// Feste Kürzel des Anschlags für den Auftrag: „  KH Körperhaltung: LI Liegend, SI Sitzend, …“
+const extrasList = () => listKeyExtras().filter(x => x.key !== 'AB')
+  .map(x => `  ${x.key} ${x.label}: ${x.values.map(v => `${v.code} ${v.text}`).join(', ')}`).join('\n');
+
+/** Auftrag für die KI, die Termine in den Kalender einträgt: Schreibweise des Titels, Typen, Kürzel der Stände und der Zusätze (Nutzer 2026-12-25, 2027-01-01). */
 export function buildCalendarInstructions(codes, ranges = []) {
   const known = sortByName(ranges).filter(r => codes.range[r.id]).map(r => `- ${codes.range[r.id]} = ${r.name}`);
   const example = known.length ? codes.range[sortByName(ranges).find(r => codes.range[r.id]).id] : 'DS';
@@ -265,11 +272,15 @@ ${EVENT_LABEL} - ${example} - Weihnachtsfeier
 
 BESCHREIBUNG – nenne ich Angaben zum Eintrag, kommen sie so hinein, wie ich sie nenne:
 - je Eintrag ein durchgängiger Schlüssel ohne Leerzeichen: Waffe-Kaliber-Schießstand-Distanz-Wertung, z. B. DP-9-DS-25-P10, bei IPSC ohne Distanz, z. B. DP-9-DS-IPMI
-- Runden x Schuss je Runde mit Bindestrich dahinter: DP-9-DS-25-P10-3x10, bei IPSC Papierziele + Stahlziele: DP-9-DS-IPMI-8+4
-- mehrere Einträge: je Schlüssel eine Zeile, auch zweimal derselbe; eine Bezeichnung kommt davor, z. B. Bewerb 2: DP-9-DS-25-P10-3x10
+- Zusätze hängen mit / direkt am Schlüssel, je Zusatz KÜRZEL=WERT, Reihenfolge egal
+- Ablauf als Zusatz AB: Runden x Schuss je Runde, z. B. DP-9-DS-25-P10/AB=3x10, bei IPSC Papierziele + Stahlziele, z. B. DP-9-DS-IPMI/AB=8+4
+- Anschlag nur bei Langwaffen, als Zusatz mit festen Werten:
+${extrasList()}
+  z. B. DB-308-DS-100-P10/AB=3x10/KH=LI/AV=BP
+- mehrere Einträge: je Schlüssel eine Zeile, auch zweimal derselbe; eine Bezeichnung kommt davor, z. B. Bewerb 2: DP-9-DS-25-P10/AB=3x10
 - einzelne Angaben ohne Schlüssel: Waffe: …, Kaliber: …, Distanz: …, Wertung: …, Munition: …, Ablauf: …
 - jeder andere Text (z. B. Nennschluss) steht zwischen /* und */, auch über mehrere Zeilen: /* Nennschluss 1.12. */; bei ${EVENT_LABEL} ohne diese Zeichen
-DP, 9 und DS sind nur Beispiele. Erfinde keine Kürzel und lass weg, was ich nicht nenne.
+DP, DB, 9, 308 und DS sind nur Beispiele. Erfinde keine Kürzel und lass weg, was ich nicht nenne.
 
 Datum, Beginn und Ende gehören in die Felder des Termins, nicht in den Titel. Ändert sich ein Termin, ändere den vorhandenen, statt einen neuen anzulegen.`;
 }

@@ -34,7 +34,8 @@
 {"id":"demo_b_1","date":"@-120","type":"check","authority":"Demo-Behörde","subject":"Überprüfung der Verwahrung","result":"ok","updatedAt":"@-120T12:00:00.000Z"}
 ],
 "targetCards": [
-{"id":"demo_t_1","rangeId":"demo_r_1","weaponId":"demo_w_9mm","caliber":"9 mm","distance":"25m","profileId":"sp_rings","name":"DP-9-DS-25-P10"}
+{"id":"demo_t_1","rangeId":"demo_r_1","weaponId":"demo_w_9mm","caliber":"9 mm","distance":"25m","profileId":"sp_rings","name":"DP-9-DS-25-P10"},
+{"id":"demo_t_2","rangeId":"demo_r_1","weaponId":"demo_w_308","caliber":".308 Win","distance":"100m","profileId":"sp_rings","position":"prone","supportFront":"bipod","name":"DB-308-DS-100-P10/KH=LI/AV=BP"}
 ],
 "scoringProfiles": [
 {"id":"sp_rings","name":"Ringwertung","mode":"rings","ipscFactor":"minor","targetType":"target","targetId":"tg_precision","innerScoring":"x","ringMax":null,"sortRoundHitsDesc":true,"showXCount":true},

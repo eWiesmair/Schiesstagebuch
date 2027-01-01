@@ -305,7 +305,7 @@ test('Anleitung: eigene Seite, der Schalter bleibt dabei wie er ist, Zurück fü
   await page.click('#featureAppointments [data-settings-page="info-appointments"]');
   await expect(page.locator('#settingsPageTitle')).toHaveText('Anleitung: Termine eintragen');
   await visible(page, 'settingsInfoAppointments');
-  await expect(page.locator('#settingsInfoAppointments')).toContainText('DP-9-DS-25-P10-3x10');
+  await expect(page.locator('#settingsInfoAppointments')).toContainText('DP-9-DS-25-P10/AB=3x10');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.click('#btnSettingsBack');
   await visible(page, 'featureAppointments');

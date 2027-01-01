@@ -2,29 +2,36 @@
 // IPSC ohne Distanz oder Fallscheiben; Treffer aus dem Foto gibt es nur mit Scheibe) unter einem Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
 // der QR-Code öffnet die App mit dem passenden Eintrag (Link „#start?karte=…“). Dazu die Regel, welcher Eintrag zur Karte
 // passt, und der neue Eintrag aus einer Karte (reine Funktionen).
+// Anschlag (Nutzer 2027-01-01): Eine Karte kann Körperhaltung, Auflage vorne/hinten und bewegtes Ziel festlegen; sie stehen als Zusätze
+// hinter dem Schlüssel („…-P10/KH=LI/AV=BP“, core/keyExtras.js). Eine Karte ohne Anschlag passt zu jedem.
 import { normalizeCaliber } from './ammo.js';
 import { MAX_SHOTS_PER_ROUND } from './constants.js';
 import { cleanText, sortByName } from './format.js';
+import { canonicalExtras, EXTRA_SEPARATOR, extraValueLabel, stanceFits, stanceOf } from './keyExtras.js';
 import { createNewEditorState } from './model.js';
 import { applyProfileToState, getProfileTarget } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
+import { getStance } from './position.js';
 import { getPlotFace, parseCaliberMm } from './shotPlot.js';
 import { copyStages, usesStages } from './stages.js';
 import { createId, parseDecimal, sanitizeList } from './util.js';
 import { applyWeaponToState, findWeaponForState, getActiveCaliber } from './weapons.js';
 
-const MAX_CARD_CODE = 40; // höchstens fünf Teile, z. B. CS2-K-FSV-1000-P10
+const MAX_CARD_CODE = 80; // fünf Teile, z. B. CS2-K-FSV-1000-P10, dazu die Zusätze (/KH=KN/AV=Z3/AH=FR/BZ=J)
 const CARD_LINK_PREFIX = '#start';
 const CARD_LINK_VERSION = 1;
 
-/** Kürzel in Druckform: Großbuchstaben, Ziffern und Bindestriche („cs2 – k – fsv – 25 – p10“ → „CS2-K-FSV-25-P10“). */
+/**
+ * Kürzel in Druckform: Großbuchstaben, Ziffern und Bindestriche, Zusätze mit „/“ und „=“
+ * („cs2 – k – fsv – 25 – p10 / kh = li“ → „CS2-K-FSV-25-P10/KH=LI“).
+ */
 export function normalizeCardCode(raw) {
-  return cleanText(raw, 80).toUpperCase().replace(/\s*[–—_]\s*/g, '-').replace(/[^A-Z0-9-]/g, '')
-    .replace(/-{2,}/g, '-').slice(0, MAX_CARD_CODE).replace(/^-|-$/g, '');
+  return cleanText(raw, 120).toUpperCase().replace(/\s*[–—_]\s*/g, '-').replace(/[^A-Z0-9/=-]/g, '')
+    .replace(/-{2,}/g, '-').replace(/\/{2,}/g, '/').slice(0, MAX_CARD_CODE).replace(/^[-/]+|[-/]+$/g, '');
 }
 
-// Vergleichsform: ohne Bindestrich; O/0 und I/1 gleich (am Foto leicht zu verwechseln)
-const codeKey = (raw) => normalizeCardCode(raw).replace(/-/g, '').replace(/O/g, '0').replace(/I/g, '1');
+// Vergleichsform: Zusätze in fester Reihenfolge, ohne Bindestrich und Schrägstrich; O/0 und I/1 gleich (am Foto leicht zu verwechseln)
+const codeKey = (raw) => canonicalExtras(normalizeCardCode(raw)).replace(/[-/]/g, '').replace(/O/g, '0').replace(/I/g, '1');
 
 /** Karte zum (gelesenen) Kürzel: genau gleich, sonst die einzige ähnliche; mehrdeutig oder unbekannt → null. */
 export function findCardByCode(cards, code) {
@@ -64,6 +71,7 @@ export function sanitizeCard(raw) {
     distance, // '' nur bei IPSC (sonst meldet resolveCard sie als fehlend)
     profileId,
     ammoId: cleanText(raw.ammoId, 80), // optional: nur für neue Einträge, zählt beim Vergleich nicht
+    ...stanceOf(raw), // optional: Anschlag (position, supportFront, supportRear, movingTarget); fehlt ohne Angabe
     // Kürzel, mit dem die Karte zuletzt gedruckt wurde; fehlt bei nie gedruckten (so bleiben alte Datensätze unverändert)
     ...(printedAs ? { printedAs } : {})
   };
@@ -105,14 +113,20 @@ export function resolveCard(card, { ranges = [], weapons = [], profiles = [], ta
   return { ...out, missing };
 }
 
-/** „Glock 17 · 9 mm · 25m · Ringwertung · Stand Nord“ für Listen und Auswahl */
+/** Anschlag der Karte in Worten: „Liegend · Zweibein“ (Kurzformen, wie in der Tagebuch-Liste); '' ohne */
+export const describeCardStance = (card) => Object.entries(stanceOf(card)).map(([f, v]) => extraValueLabel(f, v, { short: true })).join(' · ');
+
+/** „Glock 17 · 9 mm · 25m · Ringwertung · Stand Nord“ für Listen und Auswahl; mit Anschlag „… · 100m · Liegend · Zweibein · …“ */
 export function describeCard(card, refs) {
   const r = resolveCard(card, refs);
   return [
-    r.weapon ? r.weapon.name : 'Waffe fehlt', card.caliber, r.distance, r.profile ? r.profile.name : 'Wertungsmodus fehlt',
+    r.weapon ? r.weapon.name : 'Waffe fehlt', card.caliber, r.distance, describeCardStance(card), r.profile ? r.profile.name : 'Wertungsmodus fehlt',
     r.range ? r.range.name : 'Schießstand fehlt'
   ].filter(Boolean).join(' · ');
 }
+
+/** Schlüssel ohne Zusätze: „DB-308-DS-100-P10/KH=LI“ → „DB-308-DS-100-P10“ */
+export const cardKeyBase = (name) => String(name || '').split(EXTRA_SEPARATOR)[0];
 
 // Kaliber der Karte; ohne Angabe das erste der Waffe (so legt createStateFromCard den Eintrag an)
 const cardCaliber = (card, weapon) => card.caliber || weapon.calibers[0] || '';
@@ -137,15 +151,18 @@ export function sameGunAsCard(entry, card, { weapons = [] }) {
 /** Gleiche Distanz wie auf der Karte */
 export const sameDistanceAsCard = (entry, card) => normalizeCardDistance(entry.distance) === card.distance;
 
+/** Gleicher Anschlag wie auf der Karte? Was die Karte festlegt, muss am Eintrag gleich sein; ohne Anschlag passt jeder (Nutzer 2027-01-01, F2 A). */
+export const sameStanceAsCard = (entry, card) => stanceFits(card, getStance(entry));
+
 /**
- * Passt der Eintrag zur Karte? Gleicher Stand, Waffe, Kaliber, Distanz (nicht bei IPSC) und Wertung (Nutzer 2026-12-23: andere
- * Munition zählt nicht, anderes Kaliber schon). Nur Training/Bewerb mit Ablauf.
+ * Passt der Eintrag zur Karte? Gleicher Stand, Waffe, Kaliber, Distanz (nicht bei IPSC), Wertung (Nutzer 2026-12-23: andere
+ * Munition zählt nicht, anderes Kaliber schon) und der Anschlag, den die Karte festlegt. Nur Training/Bewerb mit Ablauf.
  */
 function matchesCard(entry, card, refs) {
   if (!entry || !isShootingSession(entry)) return false;
   const { profile } = resolveCard(card, refs);
   return sameScoring(entry, profile) && entry.rangeId === card.rangeId && sameGunAsCard(entry, card, refs)
-    && (!profileHasDistance(profile) || sameDistanceAsCard(entry, card));
+    && (!profileHasDistance(profile) || sameDistanceAsCard(entry, card)) && sameStanceAsCard(entry, card);
 }
 
 /** Passt der Eintrag zur Karte und ist er vom Tag day (JJJJ-MM-TT)? */
@@ -173,7 +190,8 @@ export function createStateFromCard(card, refs, { sessions = [], day, shots = 0 
   });
   applyWeaponToState(state, weapon);
   state.weaponCaliber = cardCaliber(card, weapon);
-  return applyProfileToState(state, profile, refs.targets);
+  applyProfileToState(state, profile, refs.targets);
+  return Object.assign(state, stanceOf(card));
 }
 
 /** Treffer-Link für einen Eintrag der Karte: Das Kaliber der Karte gilt vor dem der KI (falls als Maß bekannt). */
