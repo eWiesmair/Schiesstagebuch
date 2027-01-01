@@ -53,6 +53,8 @@ Text in einem Codeblock. „Anzeigen“ zeigt den Text zum Nachlesen.
      (höchstens 30), sonst nutzt die App die nächste leere oder eine neue Runde (höchstens 20). Löschen macht das rückgängig.
    - Dicht nebeneinander: mit zwei Fingern oder − / + vergrößern (bis 6×) oder „+ Neuer Treffer“ wählen.
    - Hat ein Schuss die Scheibe verfehlt: „+ Fehlschuss (0)“. Er zählt mit 0 Ringen, die Kachel ist rot. Ein leeres Feld (–) bleibt offen.
+   - Ersetzt die neue Serie eine alte: nach dem Übernehmen die alte Runde antippen und im Tastenfeld „Runde … löschen“. Der Ablauf hat
+     dann eine Runde weniger.
 6. **Übernehmen**, und bei der nächsten Serie weiter ab Schritt 1. Am Ende wie gewohnt **Speichern**.
 
 Welcher Eintrag bekommt die Treffer? Ein Eintrag von **heute** im Editor (Ringwertung mit Scheibe) wird

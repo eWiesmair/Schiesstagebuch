@@ -214,6 +214,8 @@
               <div class="flex items-center justify-between text-xs px-0.5">
                 <span id="activeSlotLabel" class="font-semibold text-gold-400">Runde 01 • Schuss 1 / 5</span>
                 <span id="keypadHint" class="text-slate-400">Automatisch weiter</span>
+                <!-- Gewählte Runde löschen (nicht bei IPSC und nicht bei nur einer Runde) -->
+                <button id="btnRemoveRound" type="button" class="hidden px-2.5 py-1 rounded-lg whitespace-nowrap bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-xs font-semibold text-red-300 transition active:scale-95 touch-manipulation"></button>
               </div>
 
               <div id="keypadGrid" class="grid gap-2"></div>

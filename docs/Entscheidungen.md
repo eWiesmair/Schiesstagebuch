@@ -69,6 +69,9 @@ welche Datei was macht in der [README](../README.md#struktur).
   Serie: Eine einzelne Runde wächst, statt in die nächste leere Runde auszuweichen, denn die gehört zur nächsten Serie. Verworfen: jedes Mal nachfragen.
   „+ Neuer Treffer“ gilt für einen Tipp (verworfen: Fadenkreuz mit „Hier setzen“). Zoom bis 6× (`core/plotView.js`), der Fangbereich vorhandener Treffer
   schrumpft mit; keine Pfeile zur Feinkorrektur. Zoom, Ausschnitt und Knopf werden nicht gespeichert.
+- **Runde löschen** (Nutzer 2027-01-01, F1–F2 je A): Knopf „Runde 03 löschen“ im Tastenfeld für die gewählte Runde, statt des Hinweises „Automatisch weiter“.
+  Anlass: Die KI hängt bei vollem Eintrag eine Runde an, „Ablauf verkleinern“ entfernt aber immer die letzte. Verworfen: einzelnen Schuss aus dem Ablauf nehmen;
+  ✕ an jeder Runde (schmalere Kacheln, Fehltipps). „Rückgängig“ fügt nur die Runde wieder ein, inzwischen eingetragene Treffer bleiben (`core/rounds.js`).
 - **Fehlschuss** (Nutzer 2026-12-30): Wert 0 ohne Lage (`countMisses` in `core/shotPlot.js`), kein neues Feld; gilt deshalb auch für ältere Einträge und das Tastenfeld.
   0 mit Lage ist ein Loch neben den Ringen und zählt als Treffer mit Lage. Leeres Feld = undefiniert, keine Nachfrage beim „Übernehmen“. Angabe auch im
   Eintrag und auf dem Trefferbild-PNG, weil „1 ohne Lage“ den Fehlschuss als Treffer mitzählte. Treffpunkt und Streuung rechnen nur mit Löchern.
