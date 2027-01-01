@@ -198,6 +198,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
+  - **Runde löschen** (Ringe/Punkte und Fallscheiben): Runde antippen, im Tastenfeld „Runde 03 löschen“. Die folgenden Runden rücken samt Trefferbild
+    nach, der Ablauf hat eine Runde weniger; Rückfrage nur bei eingetragenen Treffern, danach „Rückgängig“. Die einzige Runde bleibt
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe aus den Stammdaten, z. B.
     Präzision/Schnellfeuer „1–10 + X“ oder „1–11“, Luftpistole „1–11 + X“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
     antippen bzw. verschieben – die App rechnet den Ring aus Lage und **Kaliber** (Linienberührung zählt); Grenzfälle
@@ -488,7 +490,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   `npm run demo` (`scripts/demo.mjs`); `tests/demo.test.js` meldet, wenn sie nicht mehr zum Speicherformat passt.
 - **Löschen – überall gleich** (`deleteWithUndo` in `ui/dialogs.js`): Rückfrage (Knopf nennt die Aktion, z. B.
   „Löschen“, „Treffer leeren“), danach „Rückgängig“ im Hinweis (10 s) – für Einträge, „Tagebuch leeren“, Stammdaten,
-  Messpunkte, „Alle Treffer leeren“; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
+  Messpunkte, „Alle Treffer leeren“, Runden; ein MantisX-Durchgang (✕) wird ohne Rückfrage entfernt, nur mit „Rückgängig“.
   Ausnahmen mit eigener deutlicher Rückfrage und ohne Rückgängig: endgültig aus dem Papierkorb löschen, Cloud-Daten löschen und Demo-Daten entfernen.
 - **Einstellungen – Aufbau:** **Übersicht** mit einer Zeile je Bereich (Funktionen, Startseite, Daten & Sicherung, Verbindungen, Über die App; Kurzinfo als
   Pille, z. B. „Gesichert“, „Backup fällig“) und je Bereich eine **Unterseite** mit Zurück-Knopf (auch Android-Zurück); jede Seite hat unten
@@ -728,7 +730,7 @@ src/
                       refreshView zeichnet eine offene Ansicht neu (der Router importiert keine Ansicht);
                       headerHints.js = Hinweis-Symbole im App-Kopf, nur solange etwas ansteht (Anmeldung mit registerHeaderHint);
                       Ereignisse: jeder Bereich verbindet seine Knöpfe selbst (bind…Events), editorEvents.js = Editor,
-                      editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster,
+                      editorChange.js = Editor-Bausteine (laden, Rückfragen, Änderung übernehmen), roundsGrid.js = Treffer-Raster, roundEdit.js = Runde löschen,
                       editor.js = Status/Tabs, editorSetup.js = Setup (Waffe, Stand, Distanz, Wertungsmodus),
                       sessionStore.js = Tagebuch im Speicher, editorSession.js = Speichern/Laden/Neu/Löschen,
                       storeLoad.js = Stand aus der Datenbank laden (Start und nach dem Cloud-Abgleich),

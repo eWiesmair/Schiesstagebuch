@@ -44,6 +44,10 @@ export function renderRoundsUI() {
   byId('activeSlotLabel').textContent =
     `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
+  const removable = !isIpscMode && rounds.length > 1;
+  byId('btnRemoveRound').textContent = `${getRowLabel(current).long} löschen`;
+  byId('btnRemoveRound').classList.toggle('hidden', !removable);
+  byId('keypadHint').classList.toggle('hidden', removable);
   renderKeypadUI();
 }
 

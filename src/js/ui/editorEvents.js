@@ -16,6 +16,7 @@ import { renderSetupUI, selectRangeById, selectScoringProfileById, selectWeaponB
 import { keyToken, handleBackspace, handleClearSlot, handleHitInput, handleNextRound, selectSlot, stepBack, stepForward } from './hits.js';
 import { renderCanvas } from './preview.js';
 import { confirmDeleteSession, returnFromEditorToEntry, saveCurrentSession } from './editorSession.js';
+import { handleRemoveRound } from './roundEdit.js';
 import { bindSetupCards } from './setupCards.js';
 import { isShotPlotOpen } from './shotPlot.js';
 import { bindStageEvents, clearStage } from './stageEdit.js';
@@ -43,6 +44,7 @@ export function bindEditorEvents() {
   byId('btnKeyBackspace').addEventListener('click', handleBackspace);
   byId('btnKeyClearSlot').addEventListener('click', handleClearSlot);
   byId('btnKeyNextRound').addEventListener('click', handleNextRound);
+  byId('btnRemoveRound').addEventListener('click', handleRemoveRound);
 
   byId('btnClearAll').addEventListener('click', () => {
     const st = store.state;

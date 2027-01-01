@@ -39,6 +39,31 @@ export function clearRows(rows) {
   return (rows || []).map(row => row.map(() => ''));
 }
 
+/**
+ * Runde r aus dem Eintrag nehmen (Ringe/Punkte, Fallscheiben): Die folgenden rücken samt Lage ihrer Treffer nach, der Ablauf hat eine
+ * Runde weniger. Liefert { fields: neue Werte für den Eintrag, removed: für insertRound } oder null (Runde fehlt oder ist die einzige).
+ */
+export function removeRound({ rounds, shotPlots }, r) {
+  if (!rounds[r] || rounds.length <= MIN_ROUNDS) return null;
+  const plots = shotPlots || [];
+  const rest = rounds.filter((_, i) => i !== r);
+  return {
+    fields: {
+      rounds: rest, roundsCount: rest.length,
+      shotPlots: plots.filter(p => p.r !== r).map(p => (p.r > r ? { ...p, r: p.r - 1 } : p))
+    },
+    removed: { r, row: rounds[r], plots: plots.filter(p => p.r === r) }
+  };
+}
+
+/** Gelöschte Runde an ihrer Stelle wieder einfügen („Rückgängig“); inzwischen geänderte Treffer bleiben. null, wenn sie nicht mehr passt. */
+export function insertRound({ rounds, shotPlots }, { r, row, plots }) {
+  if (rounds.length >= MAX_ROUNDS || r > rounds.length || rounds[0].length !== row.length) return null;
+  const next = [...rounds.slice(0, r), row, ...rounds.slice(r)];
+  const moved = (shotPlots || []).map(p => (p.r >= r ? { ...p, r: p.r + 1 } : p));
+  return { rounds: next, roundsCount: next.length, shotPlots: [...moved, ...plots].sort((a, b) => a.r - b.r || a.s - b.s) };
+}
+
 // Anzahl Treffer, die beim Verkleinern auf rounds × shots wegfallen würden.
 export function countHitsOutside(arr, roundsCount, shotsPerRound) {
   if (!Array.isArray(arr)) return 0;
