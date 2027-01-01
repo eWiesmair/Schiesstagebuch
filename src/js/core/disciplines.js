@@ -1,6 +1,9 @@
 // Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz, Scheibe und gleichem Anschlag (Körperhaltung, Auflage vorne, bewegtes Ziel) gehören zusammen und
 // werden nie mit anderen gemischt (Nutzer 2026-12-25). Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
 // Fallscheiben: Waffe + Kaliber + Distanz + Anschlag · Anschlag nur bei Langwaffen, ohne Angabe eine eigene Disziplin (Nutzer 2026-12-30) · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
+// Innenzone als X bzw. als eigene Zahl (Einstellungen → Analyse, core/analysisOptions.js; Nutzer 2027-01-01): Die Trefferlage zählt immer aus beiden
+// Wertungen derselben Scheibe; auf Wunsch auch alles andere, dann in einer Disziplin mit umgerechneten Ringen (X ↔ höchster Ring + 1).
+import { DEFAULT_ANALYSIS_OPTIONS } from './analysisOptions.js';
 import { normalizeCaliber } from './ammo.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
@@ -13,7 +16,7 @@ import {
 } from './shotPlot.js';
 import { getShotValueForMode } from './stats.js';
 import { resolveSessionScoring } from './scoringSplit.js';
-import { describeScoredTarget, getTargetGeometry } from './targets.js';
+import { describeScoredTarget, describeScoring, getTargetGeometry, resolveScoring } from './targets.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from './trend.js';
 import { getActiveCaliber } from './weapons.js';
 
@@ -50,60 +53,107 @@ function distanceOf(session) {
   return dist ? { key: String(Math.round(dist.meters * 10)), label: dist.label } : { key: raw.toLowerCase(), label: raw || 'ohne Distanz' };
 }
 
-// Merkmale eines Eintrags: Schlüssel der Waffe und der Disziplin samt Beschriftungen
-function identify(session, weapons) {
+// Merkmale eines Eintrags: Schlüssel der Waffe und der Disziplin samt Beschriftungen. plotKey: Einträge mit gemeinsamer Trefferlage
+// (gleiche Disziplin bis auf die Wertung der Innenzone). own: Punkte des Eintrags, innerScoring/ringMax: Punkte der Disziplin.
+function identify(session, weapons, { innerZone }) {
   const mode = normalizeScoringMode(session.scoringMode);
   const name = String(session.weaponName || '').trim();
   const caliber = getActiveCaliber(weapons, session);
   const weaponKey = `${session.weaponId || name.toLowerCase()}|${normalizeCaliber(caliber)}`;
-  const base = { mode, weaponKey, weapon: [name || 'Ohne Waffe', caliber].filter(Boolean).join(' · '), weaponName: name || 'Ohne Waffe', target: null, innerScoring: '', ringMax: 0 };
+  const base = {
+    mode, weaponKey, weapon: [name || 'Ohne Waffe', caliber].filter(Boolean).join(' · '), weaponName: name || 'Ohne Waffe', target: null, innerScoring: '', ringMax: 0, own: null
+  };
   if (mode === 'ipsc') {
     const factor = session.ipscFactor === 'major' ? 'Major' : 'Minor';
-    return { ...base, key: `${weaponKey}|ipsc|${factor}`, title: 'IPSC', subtitle: factor };
+    const key = `${weaponKey}|ipsc|${factor}`;
+    return { ...base, key, plotKey: key, title: 'IPSC', subtitle: factor };
   }
   const dist = distanceOf(session);
   const { position, supportFront, movingTarget } = getStance(session);
   const title = [dist.label, describeStance(session), movingTarget ? 'bewegt' : ''].filter(Boolean).join(' · ');
   // ohne Angabe bleibt der Schlüssel wie früher
   const end = [position, supportFront && `auf:${supportFront}`, movingTarget && 'bewegt'].filter(Boolean).map(k => `|${k}`).join('');
-  if (mode === 'plates') return { ...base, key: `${weaponKey}|plates|${dist.key}${end}`, title, subtitle: 'Fallscheiben' };
-  const scoring = resolveSessionScoring(session);
-  const { target, innerScoring, ringMax } = scoring;
+  if (mode === 'plates') {
+    const key = `${weaponKey}|plates|${dist.key}${end}`;
+    return { ...base, key, plotKey: key, title, subtitle: 'Fallscheiben' };
+  }
+  const own = resolveSessionScoring(session);
+  const { target } = own;
+  const both = Boolean(target && target.innerDiameter > 0); // Innenzone als X oder als eigene Zahl möglich
+  const merged = both && innerZone !== 'plot';
+  const scoring = merged ? resolveScoring(target, { innerScoring: innerZone }) : own;
   const wild = session.targetType === 'wild';
   const sheet = describeScoredTarget(target, scoring);
+  // ohne Zusammenlegen bleibt der Schlüssel wie früher
+  const head = `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}`;
+  const tail = `${wild ? '|wild' : ''}${end}`;
   return {
-    ...base, target, innerScoring, ringMax, key: `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}|${ringMax}${wild ? '|wild' : ''}${end}`,
+    ...base, target, own, innerScoring: scoring.innerScoring, ringMax: scoring.ringMax,
+    key: `${head}|${merged ? 'innen' : own.ringMax}${tail}`, plotKey: `${head}|${both ? 'innen' : own.ringMax}${tail}`,
     title, subtitle: wild ? `${sheet} (Wild)` : sheet
   };
+}
+
+// Innenzone eines Eintrags in der Wertung der Disziplin: X ↔ eigene Zahl (höchster Ring + 1); sonst unverändert
+function tokenMapper(discipline, own) {
+  if (discipline.mode !== 'rings' || !own || !discipline.target || own.innerScoring === discipline.innerScoring) return (t) => t;
+  const top = String(discipline.target.rings + 1);
+  return discipline.innerScoring === 'plus' ? (t) => (t === 'X' ? top : t) : (t) => (t === top ? 'X' : t);
+}
+
+// Ø Ringe je Schuss eines Eintrags in der Wertung der Disziplin (jedes X einen Ring mehr bzw. jede eigene Zahl der Innenzone einen weniger)
+function convertedAvg(discipline, session, own, stats) {
+  if (own.innerScoring === 'x') return (stats.hitPoints + stats.xCount) / stats.totalShots;
+  const top = String(discipline.target.rings + 1);
+  const tops = (session.rounds || []).reduce((a, row) => a + row.filter(t => t === top).length, 0);
+  return (stats.hitPoints - tops) / stats.totalShots;
 }
 
 function toItem(discipline, session) {
   const metric = METRICS[discipline.mode];
   const stats = getSessionSummary(session);
-  return { session, shots: stats.totalShots, value: metric.value(stats), weight: metric.weight(stats) };
+  const converted = discipline.mode === 'rings' && discipline.own && discipline.own.innerScoring !== discipline.innerScoring;
+  const value = converted && stats.totalShots > 0 ? convertedAvg(discipline, session, discipline.own, stats) : metric.value(stats);
+  return { session, shots: stats.totalShots, value, weight: metric.weight(stats), own: discipline.own };
+}
+
+// „inkl. 1–10 + X, umgerechnet“: Einträge der Disziplin mit anderer Wertung der Innenzone ('' = keine)
+function describeConverted(discipline) {
+  const other = discipline.items.find(i => i.own && i.own.innerScoring !== discipline.innerScoring);
+  return other ? `inkl. ${describeScoring(discipline.target, other.own)}, umgerechnet` : '';
 }
 
 /**
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
+ * options: Einstellung analysisOptions (core/analysisOptions.js).
  * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend · Zweibein“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
- *    items: [{ session, shots, value, weight }] (älteste zuerst) }] – Beschriftung und Maße vom neuesten Eintrag.
+ *    converted („inkl. 1–10 + X, umgerechnet“ oder ''), items: [{ session, shots, value, weight, own }] (älteste zuerst),
+ *    pool: Einträge mit gemeinsamer Trefferlage (auch die anderer Wertung der Innenzone), älteste zuerst }] – Beschriftung und Maße vom neuesten Eintrag.
  */
-export function groupByDiscipline(sessions, weapons = []) {
+export function groupByDiscipline(sessions, weapons = [], options = DEFAULT_ANALYSIS_OPTIONS) {
   const map = new Map();
+  const pools = new Map();
   (sessions || []).filter(isShootingSession).sort(chronological).forEach(s => {
-    const id = identify(s, weapons);
+    const id = identify(s, weapons, options || DEFAULT_ANALYSIS_OPTIONS);
     const items = map.get(id.key)?.items || [];
-    items.push(toItem(id, s));
+    const item = toItem(id, s);
+    items.push(item);
     map.set(id.key, { ...id, items });
+    if (!pools.has(id.plotKey)) pools.set(id.plotKey, []);
+    pools.get(id.plotKey).push(item);
   });
   const last = (d) => d.items[d.items.length - 1].session;
-  return [...map.values()].sort((a, b) => chronological(last(b), last(a)));
+  return [...map.values()]
+    .map(({ own, ...d }) => ({ ...d, converted: describeConverted(d), pool: pools.get(d.plotKey) }))
+    .sort((a, b) => chronological(last(b), last(a)));
 }
 
 /** Nur Einträge dieser Art ('training' | 'competition'; leer = alle) */
-export const filterDiscipline = (discipline, type) => (type
-  ? { ...discipline, items: discipline.items.filter(i => getSessionType(i.session) === type) }
-  : discipline);
+export const filterDiscipline = (discipline, type) => {
+  if (!type) return discipline;
+  const keep = (list) => list.filter(i => getSessionType(i.session) === type);
+  return { ...discipline, items: keep(discipline.items), pool: discipline.pool && keep(discipline.pool) };
+};
 
 /** Einträge mit Wert (Treffer bzw. bei IPSC Zeit), älteste zuerst */
 export const measuredItems = (discipline) => discipline.items.filter(i => i.value !== null);
@@ -117,10 +167,10 @@ export function disciplineTrend(discipline) {
 }
 
 /** Für die Startseite: zuletzt geschossene Disziplinen mit Einschätzung (genug Einträge), höchstens max: [{ discipline, trend }] */
-export function recentTrends(sessions, weapons = [], max = 3) {
+export function recentTrends(sessions, weapons = [], max = 3, options = DEFAULT_ANALYSIS_OPTIONS) {
   const out = [];
   if (max < 1) return out;
-  for (const discipline of groupByDiscipline(sessions, weapons)) {
+  for (const discipline of groupByDiscipline(sessions, weapons, options)) {
     const trend = disciplineTrend(discipline);
     if (trend.verdict !== 'insufficient') out.push({ discipline, trend });
     if (out.length === max) break;
@@ -141,25 +191,49 @@ export function averageValue(items) {
 
 const sameFace = (a, b) => Boolean(a) && ['rings', 'topDiameter', 'ringWidth', 'innerDiameter'].every(k => a[k] === b[k]);
 
-/**
- * Treffer mit Lage aus mehreren Einträgen (mm ab Mitte): { face, points: [{ x, y, caliberMm }], groups (je Eintrag ein Treffpunkt),
- * entries (Einträge mit Lage), shots (alle Treffer) } – null ohne Scheibenmaße. Einträge mit anderen Maßen bleiben außen vor.
- */
-export function collectPlot(discipline, items) {
+// Treffer mit Lage genau dieser Einträge (collectPlot ohne die Einträge der anderen Wertung der Innenzone)
+function plotOf(discipline, items) {
   const face = discipline.mode === 'rings' ? getTargetGeometry(discipline.target, discipline.innerScoring) : null;
   if (!face) return null;
   const groups = [];
   const points = [];
+  const others = { points: 0, label: '' };
   items.forEach(({ session }) => {
-    if (!session.shotPlots || !session.shotPlots.length || !sameFace(resolveSessionScoring(session).target, discipline.target)) return;
+    const scoring = resolveSessionScoring(session);
+    if (!session.shotPlots || !session.shotPlots.length || !sameFace(scoring.target, discipline.target)) return;
     const caliberMm = getPlotCaliberMm(session);
     const own = normalizeShotPlots(session.shotPlots, session.rounds).map(({ x, y }) => ({ x, y, caliberMm }));
     if (!own.length) return;
     points.push(...own);
     groups.push(computeGroupCenter(own));
+    if (scoring.innerScoring !== discipline.innerScoring) {
+      others.points += own.length;
+      others.label = describeScoring(discipline.target, scoring);
+    }
   });
-  return { face, points, groups, entries: groups.length, shots: items.reduce((a, i) => a + i.shots, 0), center: computeGroupCenter(points) };
+  return { face, points, groups, entries: groups.length, shots: items.reduce((a, i) => a + i.shots, 0), center: computeGroupCenter(points), others };
 }
+
+// Ausgewählte Einträge der Disziplin samt denen der anderen Wertung der Innenzone aus demselben Zeitraum: ab dem ersten gewählten
+// (beginnt die Auswahl beim ältesten Eintrag: ohne Grenze) bis vor den nächsten nicht gewählten Eintrag der Disziplin (sonst bis heute)
+function withPool(discipline, items) {
+  const pool = (discipline.pool || []).filter(i => i.value !== null);
+  const own = measuredItems(discipline);
+  const first = own.indexOf(items[0]);
+  const last = own.indexOf(items[items.length - 1]);
+  if (!items.length || pool.length <= own.length || first < 0 || last < 0) return items;
+  const from = first > 0 ? items[0].session : null;
+  const next = own[last + 1] ? own[last + 1].session : null;
+  return pool.filter(i => (!from || chronological(i.session, from) >= 0) && (!next || chronological(i.session, next) < 0));
+}
+
+/**
+ * Treffer mit Lage aus mehreren Einträgen (mm ab Mitte): { face, points: [{ x, y, caliberMm }], groups (je Eintrag ein Treffpunkt),
+ * entries (Einträge mit Lage), shots (alle Treffer), others: { points, label } (Treffer aus Einträgen mit anderer Wertung der Innenzone,
+ * etwa „1–11“) } – null ohne Scheibenmaße. Einträge mit anderen Maßen bleiben außen vor. Einträge derselben Scheibe mit der anderen
+ * Wertung der Innenzone aus demselben Zeitraum zählen mit (die Lage hängt nicht von der Wertung ab).
+ */
+export const collectPlot = (discipline, items) => plotOf(discipline, withPool(discipline, items));
 
 // Aussagen zur Lage erst ab so vielen Treffern mit Lage
 export const MIN_PLOT_SHOTS = 15;
@@ -218,9 +292,10 @@ export function centeringGain(plot, ringMax) {
 export function seriesAverages(discipline, items) {
   if (discipline.mode === 'ipsc') return [];
   const series = [];
-  items.forEach(({ session }) => {
+  items.forEach(({ session, own }) => {
+    const token = tokenMapper(discipline, own);
     (session.rounds || []).forEach((row, r) => {
-      const values = row.map(t => getShotValueForMode(t, discipline.mode, '', discipline.ringMax)).filter(v => v !== null);
+      const values = row.map(t => getShotValueForMode(token(t), discipline.mode, '', discipline.ringMax)).filter(v => v !== null);
       if (!values.length) return;
       const s = series[r] || (series[r] = { sum: 0, shots: 0, entries: 0 });
       s.sum += values.reduce((a, v) => a + v, 0);
@@ -235,16 +310,21 @@ export function seriesAverages(discipline, items) {
     .map(({ index, value }) => ({ index, value }));
 }
 
-// Einträge mit Wert nach einem Merkmal zusammenfassen: [{ name, shots, value, meanRadius (mm oder null) }], meiste Schuss zuerst
+// Einträge mit Wert nach einem Merkmal zusammenfassen: [{ name, shots, value, meanRadius (mm oder null) }], meiste Schuss zuerst.
+// Die Streuung zählt auch die Einträge der anderen Wertung der Innenzone mit diesem Merkmal.
 function compareGroups(discipline, keyOf, nameOf) {
-  const map = new Map();
-  measuredItems(discipline).forEach(item => {
-    const key = keyOf(item.session);
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(item);
-  });
-  return [...map.values()].map(items => {
-    const plot = collectPlot(discipline, items);
+  const byKey = (list) => {
+    const map = new Map();
+    list.forEach(item => {
+      const key = keyOf(item.session);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(item);
+    });
+    return map;
+  };
+  const pooled = byKey((discipline.pool || []).filter(i => i.value !== null));
+  return [...byKey(measuredItems(discipline))].map(([key, items]) => {
+    const plot = plotOf(discipline, pooled.get(key) || items);
     return {
       name: nameOf(items[items.length - 1].session) || 'ohne Angabe',
       shots: items.reduce((a, i) => a + i.shots, 0),

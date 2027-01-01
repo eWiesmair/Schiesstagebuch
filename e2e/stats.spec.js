@@ -1,7 +1,7 @@
 import { createNewEditorState } from '../src/js/core/model.js';
 import { scoreShot } from '../src/js/core/shotPlot.js';
 import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
-import { expect, goHome, test, visible } from './helpers.js';
+import { expect, goHome, openSettingsPage, test, visible } from './helpers.js';
 
 const TARGETS = Object.fromEntries(defaultTargets().map(t => [t.id, t]));
 const PATTERN = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.5, 0], [-0.5, 0]];
@@ -11,7 +11,7 @@ function entry(id, date, { x = 0, y = 0, r = 20, target = 'tg_precision', plot =
   const st = createNewEditorState({
     roundsCount: 2, shotsPerRound: 5, target: TARGETS[target], distance: '25m', weaponId: 'w1', weaponName: 'Glock 17', weaponCaliber: '9 mm', ammo: 'S&B', ...rest
   });
-  const face = getTargetGeometry(st.target);
+  const face = getTargetGeometry(st.target, st.innerScoring);
   const pts = PATTERN.map(([a, b], i) => ({ r: Math.floor(i / 5), s: i % 5, x: x + a * r, y: y + b * r }));
   const rounds = [0, 1].map(n => pts.filter(p => p.r === n).map(p => scoreShot(face, p.x, p.y, 9).token));
   return { ...st, id, date, rounds, shotPlots: plot ? pts : [], createdAt: `${date}T10:00:00.000Z`, updatedAt: `${date}T10:00:00.000Z` };
@@ -142,4 +142,47 @@ test('Ohne Trefferbild: Ergebnis und Hinweis statt Trefferlage', async ({ page }
   await page.click('#btnStatsBack');
   await visible(page, 'statsOverview');
   await goHome(page);
+});
+
+test('Innenzone als X und als eigene Zahl: Trefferlage gemeinsam, auf Wunsch alles (Einstellungen → Analyse)', async ({ page }) => {
+  // dazu drei Einträge derselben Scheibe mit 1–11
+  const plus = [7, 8, 9].map(d => entry(`p${d}`, `2026-01-0${d}`, { innerScoring: 'plus', x: -60, y: -60 }));
+  await page.evaluate((items) => new Promise((resolve) => {
+    const req = indexedDB.open('SchiessTagebuchDB');
+    req.onsuccess = () => {
+      const tx = req.result.transaction('sessions', 'readwrite');
+      items.forEach(s => tx.objectStore('sessions').put(s));
+      tx.oncomplete = () => { req.result.close(); resolve(); };
+    };
+  }), plus);
+  await page.reload();
+  await visible(page, 'viewHome');
+  await page.click('#homeTrendsAll');
+  const precision = row(page, '25 m').filter({ hasText: 'Präzision' });
+  await expect(precision).toHaveCount(2);
+  await precision.filter({ hasText: 'Präzision 1–10 + X' }).click();
+  await expect(page.locator('#statsDetailConverted')).toBeHidden();
+  await expect(page.locator('#statsPlotCount')).toHaveText('60 Treffer aus 6 Einträgen, davon 30 aus 1–11');
+  await page.click('#statsSpanSwitch [data-span="all"]');
+  await expect(page.locator('#statsPlotCount')).toHaveText('90 Treffer aus 9 Einträgen, davon 30 aus 1–11');
+
+  // Einstellung: Standard gewählt, dann alles gemeinsam mit Innenzone als eigene Zahl (bleibt nach dem Neuladen)
+  await goHome(page);
+  await openSettingsPage(page, 'analysis');
+  await expect(page.locator('[data-inner-zone="plot"]')).toHaveAttribute('aria-checked', 'true');
+  await page.click('[data-inner-zone="plus"]');
+  await expect(page.locator('[data-inner-zone="plus"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('[data-inner-zone="plot"]')).toHaveAttribute('aria-checked', 'false');
+  await page.reload();
+  await visible(page, 'viewHome');
+  await page.click('#homeTrendsAll');
+  await expect(precision).toHaveCount(1);
+  await expect(precision).toContainText('Präzision 1–11');
+  await expect(precision).toContainText('inkl. 1–10 + X, umgerechnet');
+  await expect(precision).toContainText('9 Einträge');
+  await precision.click();
+  await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–11');
+  await expect(page.locator('#statsDetailConverted')).toHaveText('inkl. 1–10 + X, umgerechnet');
+  await page.click('#statsSpanSwitch [data-span="all"]');
+  await expect(page.locator('#statsPlotCount')).toHaveText('90 Treffer aus 9 Einträgen, davon 60 aus 1–10 + X');
 });

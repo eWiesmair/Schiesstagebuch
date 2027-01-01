@@ -144,7 +144,7 @@ function renderRecent(sessions) {
 // Analyse: Entwicklung der zuletzt geschossenen Disziplinen (nie über Waffen oder Distanzen gemischt)
 function renderTrends(sessions) {
   const max = store.homeOptions.trends;
-  const trends = recentTrends(sessions, store.customWeapons, max);
+  const trends = recentTrends(sessions, store.customWeapons, max, store.analysisOptions);
   if (!trends.length) {
     renderBlock('homeTrends', max > 0 ? [trendsPendingRow()] : []);
     return;

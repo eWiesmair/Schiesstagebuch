@@ -17,6 +17,7 @@ import { feelingLabel } from './feeling.js';
 import { frontSupportLabel, positionLabel, rearSupportLabel } from './position.js';
 import { formatDuration, getDuration } from './stages.js';
 import { HOME_OPTION_LABELS } from './homeOptions.js';
+import { ANALYSIS_OPTION_LABELS, INNER_ZONE_LABELS } from './analysisOptions.js';
 import { SHORT_CODE_LABELS } from './shortCodes.js';
 import { formatCount, formatShortDate, plural } from './format.js';
 import { mergeMantisDeletedIds, SHOOTER_META_KEY, SYNC_LIST_KINDS, SYNC_SETTING_KEYS } from './journal.js';
@@ -266,7 +267,10 @@ const RECORD_OPTION_LABELS = {
   showClubConfirmation: 'Bestätigung des Vereins', excludedClubIds: 'Abgewählte Vereine'
 };
 // Einstellungen aus mehreren Feldern: Bezeichnung je Feld
-const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS, shortCodes: SHORT_CODE_LABELS, calendarSource: { url: 'Link' } };
+const OPTION_LABELS = { recordOptions: RECORD_OPTION_LABELS, homeOptions: HOME_OPTION_LABELS, analysisOptions: ANALYSIS_OPTION_LABELS, shortCodes: SHORT_CODE_LABELS, calendarSource: { url: 'Link' } };
+
+// Werte als Text statt Schlüssel (z. B. „Nur Trefferlage gemeinsam“ statt „plot“)
+const OPTION_VALUE_LABELS = { analysisOptions: { innerZone: INNER_ZONE_LABELS } };
 
 export function settingChanges(key, from, to) {
   const show = (v) => (typeof v === 'boolean' ? (v ? 'ein' : 'aus') : v === null || v === undefined ? 'nicht gesetzt' : v === 0 ? 'aus'
@@ -275,7 +279,10 @@ export function settingChanges(key, from, to) {
   if (!labels || !isObject(to)) return [{ field: key, label: 'Wert', from: show(from), to: show(to) }];
   return Object.keys(labels)
     .filter(k => !same(from?.[k], to[k]))
-    .map(k => ({ field: k, label: labels[k], from: show(from?.[k]), to: show(to[k]) }));
+    .map(k => {
+      const named = (v) => OPTION_VALUE_LABELS[key]?.[k]?.[v] || show(v);
+      return { field: k, label: labels[k], from: named(from?.[k]), to: named(to[k]) };
+    });
 }
 
 function planSettings(stored, incomingRaw, { fileTimes, localTimes }) {

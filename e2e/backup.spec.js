@@ -5,7 +5,7 @@ import { captureHits, expect, expectButtonRule, expectDbCounts, goHome, saveSess
 const PAGE_OF = {
   backupFeatures: 'features', settingsData: 'data', settingsRestore: 'restore', backupTrash: 'trash', backupDevice: 'device',
   backupCloud: 'cloud', settingsGithub: 'github', backupJson: 'file', settingsShare: 'share',
-  settingsConnections: 'connections', connGithub: 'conn-github', connCloud: 'conn-cloud', aboutCard: 'about'
+  settingsConnections: 'connections', connGithub: 'conn-github', connCloud: 'conn-cloud', aboutCard: 'about', settingsAnalysis: 'analysis'
 };
 
 async function openBackup(page) {
@@ -43,7 +43,7 @@ test('Einstellungen: Übersicht mit Kurzinfo, Unterseiten mit Zurück', async ({
   await visible(page, 'settingsHub');
   await expect(page.locator('#settingsPageHeader')).toBeHidden();
   for (const id of Object.keys(PAGE_OF)) await expect(page.locator(`#${id}`)).toBeHidden();
-  await expect(page.locator('#settingsHub [data-settings-page]')).toHaveCount(5); // Funktionen, Startseite, Daten & Sicherung, Verbindungen, Über die App
+  await expect(page.locator('#settingsHub [data-settings-page]')).toHaveCount(6); // Funktionen, Startseite, Analyse, Daten & Sicherung, Verbindungen, Über die App
   await expect(page.locator('#settingsRow-connections [data-hub-summary]')).toBeHidden(); // nichts verbunden
   await expect(page.locator('#settingsRow-about [data-hub-summary]')).toHaveText('Nicht geprüft');
 

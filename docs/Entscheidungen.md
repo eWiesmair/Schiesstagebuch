@@ -120,6 +120,11 @@ welche Datei was macht in der [README](../README.md#struktur).
 - IPSC mit mehreren Stages: ein Wert je Eintrag, alle Punkte ÷ alle Zeiten der Stages mit Hit Factor und Zeit (Nutzer 2026-12-28, E2 A). Verworfen: ein Wert je Stage,
   weil Stages zu verschieden sind.
 - Disziplin = Waffe + Kaliber + Distanz + Scheibe + Punkte (1–10 + X und 1–11 getrennt), beim Anzeigen aus dem Eintrag gebildet, keine eigenen Datenfelder (Nutzer 2026-12-25).
+- Innenzone als X bzw. als eigene Zahl (Nutzer 2027-01-01, E1–E4 je A): Die Lage hängt nicht von der Wertung ab, die Trefferlage zählt deshalb immer beide
+  (gleicher Zeitraum: ab dem ersten gewählten bis vor den nächsten nicht gewählten Eintrag). Einstellungen › App › Analyse (`analysisOptions`, geteilt über Cloud und
+  Backup): „Nur Trefferlage gemeinsam“ (Standard, Zahlen wie auf dem Zettel) · „Alles gemeinsam, Innenzone als eigene Zahl“ · „… als X“ (eine Disziplin,
+  X ↔ höchster Ring + 1 umgerechnet, Hinweis „inkl. …, umgerechnet“). Texte ohne feste Zahlen (es gibt auch 1–11 + X und 1–12). Verworfen: Umschalter auf der
+  Analyse-Seite (Liste springt um), Stufe „ganz getrennt“ (die Lage ist dieselbe).
 - Bei Langwaffen trennt auch der Anschlag die Disziplinen (Nutzer 2026-12-30, E3 A), sonst drückt stehend den Schnitt von liegend. Einträge ohne Angabe bleiben
   eine eigene Disziplin mit dem bisherigen Schlüssel. Verworfen: gemeinsame Disziplin mit Tabelle „Anschlag im Vergleich“.
 - Dazu trennen Auflage vorne und bewegtes Ziel; die Auflage hinten nicht, sie steht als Vergleichstabelle (Nutzer 2026-12-31, E2 A). Verworfen: alle vier Angaben
