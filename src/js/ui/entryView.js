@@ -22,7 +22,7 @@ import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
 import { buildRoundRow } from './roundsGrid.js';
 import { buildStageHead, buildStageRow } from './stageRows.js';
-import { bindEntryDopeEvents, renderEntryDope } from './entryDope.js';
+import { bindEntryDopeEvents, entryCheckMark, renderEntryDope, setEntryCheckListener } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
 import { confirmDeleteSession, duplicateSessionAsTemplate, loadSessionIntoEditor } from './editorSession.js';
 
@@ -130,8 +130,11 @@ function renderPlot(state) {
   byId('entryPlot').classList.toggle('hidden', !plots.length);
   if (!plots.length) return;
   const g = computeGroupStats(plots);
+  // Kontrolle nach dem Drehen (ui/entryDope.js): Sollpunkt im Bild, die Visierkorrektur zur Mitte entfällt dann
+  const aim = entryCheckMark();
   byId('entryPlotSvg').innerHTML = renderTargetSvg(face, {
-    R: getViewRadius(face, plots),
+    R: getViewRadius(face, aim ? [...plots, aim] : plots),
+    aim,
     shots: plots.map(p => ({ x: p.x, y: p.y, kind: 'active' })),
     caliberMm: getPlotCaliberMm(state),
     mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,
@@ -146,7 +149,8 @@ function renderPlot(state) {
     g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : '',
     missing > 0 ? `${missing} ohne Lage` : ''
   ].filter(Boolean).join(' · ');
-  const angles = describeGroupAngles(getGroupAngles(state, g));
+  const groupAngles = getGroupAngles(state, g);
+  const angles = describeGroupAngles(aim && groupAngles ? { ...groupAngles, correction: null } : groupAngles);
   byId('entryPlotAngles').textContent = angles.join(' · ');
   byId('entryPlotAngles').classList.toggle('hidden', !angles.length);
 }
@@ -164,14 +168,15 @@ export function renderEntryView() {
   const shooting = isShootingSession(state);
   byId('entryRoundsSection').classList.toggle('hidden', !shooting);
   if (shooting) renderRounds(state);
-  renderPlot(state);
   renderEntryDope();
+  renderPlot(state);
   renderLaserView(state);
   renderMantisShotsView(state);
 }
 
 export function bindEntryEvents() {
   registerView('entry', { render: renderEntryView });
+  setEntryCheckListener(() => { if (store.viewState) renderPlot(store.viewState); });
   byId('btnEntryBack').addEventListener('click', () => switchView(store.entryBackView || 'logbook'));
   bindMantisShotsEvents();
   bindEntryDopeEvents();

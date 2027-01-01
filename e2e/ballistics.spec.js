@@ -279,7 +279,7 @@ test('Kombination: Auswahl nach Kaliber, Kontrolltabelle, Löschhinweis – blei
 });
 
 // Stammdaten für eine KK-Kombination über die Oberfläche anlegen (Paragon aus dem Katalog, erfundene Munition)
-async function createKkCombo(page, { bullet = false } = {}) {
+async function createKkCombo(page, { bullet = false, zero = '50' } = {}) {
   if (await page.locator('#viewMaster').isHidden()) await openMaster(page);
   await newItem(page, 'weapons');
   await page.fill('#weaponFormName', 'Testbüchse KK');
@@ -313,7 +313,7 @@ async function createKkCombo(page, { bullet = false } = {}) {
   await openMasterPage(page, 'combos');
   await newItem(page, 'combos');
   await page.fill('#comboFormSightHeight', '55');
-  await page.fill('#comboFormZero', '50');
+  await page.fill('#comboFormZero', zero);
   await page.click('#btnComboFormSave');
   await backToList(page);
   await expect(masterSummary(page, 'combos')).toHaveText('1');
@@ -1458,6 +1458,79 @@ test('Messpunkt aus dem Trefferbild: Eintrag › „Für die Ballistik“ übern
   await goHome(page);
   await page.click('#homeTileBallistics');
   await expect(page.locator('#balDopeList li')).toContainText('aus dem Tagebuch');
+});
+
+test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fleck umstellen mit Rückgängig', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await enableBallistics(page);
+  await createKkCombo(page, { zero: '25' });
+  await goHome(page);
+
+  // Rechner: Fleck 25 m, Entfernung startet mit 100 m; Kontrollzeile in den Details (F1 A)
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  await expect(page.locator('#balDistance')).toHaveValue('100');
+  const big = await page.locator('#balOut > div').first().locator('[data-big]').innerText();
+  const clicks = Number(big.match(/▲ (\d+) Klicks/)[1]);
+  expect(clicks).toBeGreaterThan(10);
+  const cm = (clicks * 0.25).toFixed(1).replace('.', ',');
+  await expect(page.locator('#balZeroCheck')).toBeHidden();
+  await page.click('#btnBalDetails');
+  await expect(page.locator('#balZeroCheck')).toContainText(`Kontrolle auf 25 m: nach ▲ ${clicks} Klicks ${cm} cm hoch treffen`);
+  await expect(page.locator('#btnBalZeroSwitch')).toHaveText('Fleck auf 100 m umstellen');
+
+  // Kontrollschüsse auf 25 m: Gruppe 0,7 cm unter dem Soll (in mm)
+  const y = clicks * 2.5 - 7;
+  await goHome(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  await page.fill('#inputDistance', '25 m');
+  await page.locator('#inputDistance').dispatchEvent('change');
+  const shots = [[0, 2], [4, -2], [-4, 0], [2, 3], [-2, -3]].map(([dx, dy]) => `${dx},${y + dy}`).join(';');
+  await page.evaluate((t) => { location.hash = `#treffer?v=1&scheibe=praezision&kal=5.6&t=${t}`; }, shots);
+  await visible(page, 'shotPlotModal');
+  await page.click('#btnPlotApply');
+  await saveSession(page);
+  await goHome(page);
+  await page.locator('#homeRecentList > button').first().click();
+  await visible(page, 'viewEntry');
+  await visible(page, 'entryDope');
+  await expect(page.locator('#entryPlotAngles')).toContainText('Visier (25 m)');
+
+  // Kontrolle nach dem Drehen (F3 A, F4 A): Sollpunkt, Abweichung, Nachdrehen; Visierkorrektur zur Mitte entfällt
+  await page.click('#btnEntryCheck');
+  await expect(page.locator('#btnEntryCheck')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#entryCheckDial')).toHaveValue('100');
+  await expect(page.locator('#entryCheckAim')).toHaveText(new RegExp(`^Gedreht für 100 m: ▲ ${clicks} Klicks · Soll auf 25 m \\d+,\\d cm hoch\\.$`));
+  await expect(page.locator('#entryCheckWhere')).toHaveText(/^Gruppe 0,[67] cm unter dem Soll → auf 100 m etwa 2,[6-9] cm tief\.$/);
+  await expect(page.locator('#entryCheckFix')).toHaveText('Nachdrehen: ▲ 3 Klicks.');
+  await expect(page.locator('#entryPlotSvg svg')).toHaveAttribute('aria-label', 'Trefferbild mit Sollpunkt');
+  await expect(page.locator('#entryPlotAngles')).not.toContainText('Visier');
+  await expect(page.locator('#entryPlotAngles')).toContainText('Streuung');
+  // für den Fleck gedreht: Soll im Haltepunkt
+  await page.fill('#entryCheckDial', '25');
+  await expect(page.locator('#entryCheckAim')).toHaveText('Gedreht für 25 m: 0 Klicks · Soll auf 25 m im Haltepunkt.');
+  // aus: wie vorher; nichts gespeichert
+  await page.click('#btnEntryCheck');
+  await expect(page.locator('#entryCheckBody')).toBeHidden();
+  await expect(page.locator('#entryPlotSvg svg')).toHaveAttribute('aria-label', 'Trefferbild');
+  await expect(page.locator('#entryPlotAngles')).toContainText('Visier (25 m)');
+  expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
+
+  // Fleck umstellen (F2 A): Rückfrage, gespeichert, Rückgängig
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await page.click('#btnBalZeroSwitch');
+  await visible(page, 'confirmModal');
+  await expect(page.locator('#confirmTitle')).toHaveText('Fleck auf 100 m umstellen?');
+  await expect(page.locator('#confirmMessage')).toContainText('Setz dann die Türme auf 0 (Zero Re-set)');
+  await page.click('#btnConfirmOk');
+  await expect(page.locator('#toast')).toContainText('Fleck 100 m gespeichert.');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(100);
+  await expect(page.locator('#balZeroCheck')).toHaveCount(0);
+  await page.click('#toastAction');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(25);
+  await expect(page.locator('#balZeroCheck')).toContainText(`nach ▲ ${clicks} Klicks`);
 });
 
 test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, ohne Distanz ein Hinweis', async ({ page }) => {

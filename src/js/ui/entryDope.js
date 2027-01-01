@@ -7,14 +7,20 @@ import { buildSetup, computeShots } from '../core/ballistics/shots.js';
 import { comboLabel } from '../core/combos.js';
 import { opticUnit, unitMrad, unitShort } from '../core/optics.js';
 import { toNumberOrNull } from '../core/util.js';
-import { isSightCorrectionWeapon, MOA_PER_MRAD } from '../core/shotPlot.js';
+import { computeGroupStats, getPlotFace, isSightCorrectionWeapon, MOA_PER_MRAD, normalizeShotPlots } from '../core/shotPlot.js';
 import { store } from '../store.js';
 import { comboRefs, saveCombo } from './comboStore.js';
 import { showToast } from './dialogs.js';
-import { byId } from './dom.js';
+import { byId, setChipOn } from './dom.js';
 import { formatFixed } from '../core/format.js';
+import { checkAim, checkDeviation } from '../core/ballistics/zeroCheck.js';
+import { checkAimText, checkDeviationText } from '../core/ballistics/text.js';
 
-const ed = { sessionId: null, comboId: null };
+// check: „Kontrolle nach dem Drehen“ (Nutzer 2027-01-01, F3 A, F4 A) – an/aus und „gedreht für … m“, nur solange der
+// Eintrag offen ist (nicht gespeichert); Start 100 m
+const CHECK_START_M = 100;
+const ed = { sessionId: null, comboId: null, check: { on: false, dialM: CHECK_START_M } };
+let onCheckChange = () => {};
 
 function context() {
   const state = store.viewState;
@@ -91,6 +97,7 @@ export function renderEntryDope() {
   box.classList.toggle('hidden', !show);
   if (!show) return;
   if (ed.sessionId !== store.viewEntryId || !store.customCombos.some(c => c.id === ed.comboId)) {
+    if (ed.sessionId !== store.viewEntryId) ed.check = { on: false, dialM: CHECK_START_M };
     ed.sessionId = store.viewEntryId;
     const withPoint = store.customCombos.find(c => entryPointOf(c, ed.sessionId));
     ed.comboId = (withPoint || rankCombosForEntry(store.customCombos, state)[0]).id;
@@ -108,6 +115,7 @@ export function renderEntryDope() {
   const missing = ctx.group.reason;
   byId('entryDopeMissing').classList.toggle('hidden', !missing);
   byId('entryDopeForm').classList.toggle('hidden', !!missing);
+  renderCheck(ctx);
   if (missing) {
     byId('entryDopeMissing').textContent = missing === 'distance'
       ? 'Trage für einen Messpunkt die Distanz des Trainings ein (z. B. „100 m“).'
@@ -117,6 +125,60 @@ export function renderEntryDope() {
   fillForm(ctx);
   renderInfo(ctx);
   updateNeed(ctx);
+}
+
+/* ------------------------- Kontrolle nach dem Drehen ------------------------- */
+// Sollpunkt (mm, + = rechts bzw. hoch) und Lage der Gruppe dazu, oder null (aus, ohne Klickwert, nicht erreichbar)
+function checkOf(ctx) {
+  if (!ctx || ctx.group.reason || !ctx.isClicks) return null;
+  const s = buildSetup(ctx.combo, comboRefs());
+  if (!s.ok) return null;
+  const aim = checkAim(s.setup, { atM: ctx.group.distanceM, dialM: ed.check.dialM });
+  if (!aim) return { aim: null, dev: null };
+  const face = getPlotFace(ctx.state);
+  const g = face ? computeGroupStats(normalizeShotPlots(ctx.state.shotPlots, ctx.state.rounds)) : null;
+  return { aim, dev: checkDeviation(aim, g, ctx.optic) };
+}
+
+/** Sollpunkt fürs Trefferbild des Eintrags ({ x, y } in mm) oder null, wenn die Kontrolle aus ist. */
+export function entryCheckMark() {
+  const show = !!store.viewState && store.ballisticsEnabled && isSightCorrectionWeapon(store.viewState);
+  if (!show || !ed.check.on || ed.sessionId !== store.viewEntryId) return null;
+  const c = checkOf(context());
+  return c && c.aim ? { x: c.aim.rightCm * 10, y: c.aim.upCm * 10 } : null;
+}
+
+/** Trefferbild neu zeichnen, wenn sich die Kontrolle ändert (ui/entryView.js). */
+export function setEntryCheckListener(fn) {
+  onCheckChange = fn;
+}
+
+function renderCheck(ctx) {
+  const avail = Boolean(ctx && !ctx.group.reason && ctx.isClicks);
+  byId('entryCheck').classList.toggle('hidden', !avail);
+  if (!avail) return;
+  const btn = byId('btnEntryCheck');
+  setChipOn(btn, ed.check.on);
+  byId('entryCheckBody').classList.toggle('hidden', !ed.check.on);
+  if (!ed.check.on) return;
+  const input = byId('entryCheckDial');
+  if (document.activeElement !== input) input.value = ed.check.dialM ? String(ed.check.dialM) : '';
+  const c = checkOf(ctx);
+  const aimText = !ed.check.dialM
+    ? 'Bitte gib die Entfernung ein, für die du gedreht hast (z. B. 100).'
+    : c && c.aim ? `${checkAimText(c.aim)}.` : `Keine Rechnung für ${ed.check.dialM} m möglich.`;
+  const d = c && c.aim ? checkDeviationText(c.dev, c.aim) : { where: '', fix: '' };
+  byId('entryCheckAim').textContent = aimText;
+  byId('entryCheckWhere').textContent = d.where;
+  byId('entryCheckWhere').classList.toggle('hidden', !d.where);
+  byId('entryCheckFix').textContent = d.fix;
+  byId('entryCheckFix').classList.toggle('hidden', !d.fix);
+}
+
+function changeCheck(change) {
+  change();
+  renderCheck(context());
+  onCheckChange();
 }
 
 async function saveEntryDope() {
@@ -134,7 +196,13 @@ export function bindEntryDopeEvents() {
   byId('entryDopeCombo').addEventListener('change', (e) => {
     ed.comboId = e.target.value;
     renderEntryDope();
+    onCheckChange();
   });
+  byId('btnEntryCheck').addEventListener('click', () => changeCheck(() => { ed.check.on = !ed.check.on; }));
+  byId('entryCheckDial').addEventListener('input', (e) => changeCheck(() => {
+    const m = toNumberOrNull(e.target.value, 1, 3000);
+    ed.check.dialM = m === null ? null : Math.round(m);
+  }));
   byId('entryDopeValue').addEventListener('input', () => { const ctx = context(); if (ctx && !ctx.group.reason) updateNeed(ctx); });
   byId('btnEntryDope').addEventListener('click', saveEntryDope);
 }

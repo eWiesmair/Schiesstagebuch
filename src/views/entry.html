@@ -65,6 +65,18 @@
                 <p id="entryDopeNeed" class="text-sm font-semibold text-gold-300" aria-live="polite"></p>
                 <p id="entryDopeInfo" class="text-[11px] text-slate-400"></p>
                 <button id="btnEntryDope" type="button" class="w-full min-h-[44px] rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-sm font-bold transition active:scale-95 disabled:opacity-50">Als Messpunkt übernehmen</button>
+                <!-- Kontrolle nach dem Drehen (Nutzer 2027-01-01, F3 A, F4 A): Sollpunkt im Trefferbild, nichts gespeichert -->
+                <div id="entryCheck" class="hidden border-t border-white/10 pt-2 space-y-2">
+                  <button id="btnEntryCheck" type="button" aria-pressed="false" class="chip w-full min-h-[44px] text-sm font-semibold">Kontrolle nach dem Drehen</button>
+                  <div id="entryCheckBody" class="hidden space-y-1.5">
+                    <label for="entryCheckDial" class="field-label">Gedreht für <span class="normal-case font-normal text-slate-500">m</span></label>
+                    <input id="entryCheckDial" type="text" inputmode="numeric" autocomplete="off" maxlength="4" class="w-full px-3 py-2.5 rounded-xl bg-tactical-900 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-medium text-white" />
+                    <p id="entryCheckAim" class="text-xs text-slate-300" aria-live="polite"></p>
+                    <p id="entryCheckWhere" class="text-sm text-white"></p>
+                    <p id="entryCheckFix" class="text-sm font-semibold text-gold-300"></p>
+                    <p class="text-[11px] text-slate-400">Goldener Kreis im Trefferbild = Sollpunkt. Gerechnet mit dem Fleck-Wetter, ohne Wind. Nichts wird gespeichert.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

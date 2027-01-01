@@ -328,3 +328,62 @@ export function geeMakerText(geeM, makerM, off) {
 
 /** Eingetragener Fleck passt nicht mehr (G4 A): „GEE jetzt 165 m, eingetragen 169 m.“ */
 export const geeStaleText = (geeM, zeroM) => `GEE jetzt ${geeM} m, eingetragen ${zeroM ?? '–'} m.`;
+
+/* ------------------------ Kontrolle nach dem Drehen ------------------------ */
+// Nutzer 2027-01-01 (F1–F4 A): auf kurzer Entfernung eingeschossen, Klicks für eine weitere Entfernung gedreht,
+// mit Kontrollschüssen auf der kurzen Entfernung geprüft. Werte aus core/ballistics/zeroCheck.js.
+const cmDir = (cm, side = false) => `${abs(cm)} cm ${side ? (cm < 0 ? 'links' : 'rechts') : (cm < 0 ? 'tief' : 'hoch')}`;
+const clicksDir = (n, side = false) => `${dirMark(n, side)} ${plural(Math.abs(n), 'Klick', 'Klicks')}`;
+
+/** Rechner (F1 A): „Kontrolle auf 25 m: nach ▲ 24 Klicks 6,0 cm hoch treffen“ (Seite nur, wenn sie gedreht wird). */
+export function zeroControlText(c) {
+  if (!c) return '';
+  const turns = [];
+  const hits = [];
+  if (c.upClicks) { turns.push(clicksDir(c.upClicks)); hits.push(cmDir(c.upCm)); }
+  if (c.rightClicks) { turns.push(clicksDir(c.rightClicks, true)); hits.push(cmDir(c.rightCm, true)); }
+  return turns.length ? `Kontrolle auf ${c.zeroM} m: nach ${turns.join(' und ')} ${hits.join(' und ')} treffen` : '';
+}
+
+/** Hinweis unter der Kontrollzeile. */
+export const zeroControlHint = (zeroM) => `Prüf das mit Kontrollschüssen auf ${zeroM} m: Im Eintrag zeigt „Kontrolle nach dem Drehen“ den Sollpunkt im Trefferbild.`;
+
+/** Knopf im Rechner (F2 A): „Fleck auf 100 m umstellen“. */
+export const zeroSwitchLabel = (toM) => `Fleck auf ${toM} m umstellen`;
+
+/** Trefferbild (F4 A): „Gedreht für 100 m: ▲ 24 Klicks · Soll auf 25 m 6,0 cm hoch“. */
+export function checkAimText(aim) {
+  if (!aim) return '';
+  const turns = [aim.upClicks ? clicksDir(aim.upClicks) : '', aim.rightClicks ? clicksDir(aim.rightClicks, true) : ''].filter(Boolean);
+  const soll = [isZero(aim.upCm) ? '' : cmDir(aim.upCm), isZero(aim.rightCm) ? '' : cmDir(aim.rightCm, true)].filter(Boolean);
+  return `Gedreht für ${aim.dialM} m: ${turns.length ? turns.join(', ') : '0 Klicks'} · Soll auf ${aim.atM} m ${soll.length ? soll.join(', ') : 'im Haltepunkt'}`;
+}
+
+/**
+ * Trefferbild (F3 A): Lage der Gruppe zum Soll und was zu drehen ist:
+ * { where: „Gruppe 0,7 cm unter dem Soll → auf 100 m etwa 2,8 cm tief.“, fix: „Nachdrehen: ▲ 3 Klicks.“ }.
+ * Unter einem halben Klick Abweichung: „Gruppe im Soll …“ ohne fix.
+ */
+export function checkDeviationText(dev, aim) {
+  if (!dev || !aim) return { where: '', fix: '' };
+  const up = dev.upClicks !== 0;
+  const right = dev.rightClicks !== 0;
+  if (!up && !right) return { where: `Gruppe im Soll (weniger als ein halber Klick daneben) – auf ${aim.dialM} m rechnerisch im Fleck.`, fix: '' };
+  const v = `${abs(dev.upCm)} cm ${dev.upCm > 0 ? 'über' : 'unter'}`;
+  const s = `${abs(dev.rightCm)} cm ${dev.rightCm > 0 ? 'rechts' : 'links'}`;
+  const lies = up && right ? `${v}, ${s} vom Soll` : up ? `${v} dem Soll` : `${s} vom Soll`;
+  const far = [up ? cmDir(dev.dialUpCm) : '', right ? cmDir(dev.dialRightCm, true) : ''].filter(Boolean).join(' und ');
+  const fix = [up ? clicksDir(dev.upClicks) : '', right ? clicksDir(dev.rightClicks, true) : ''].filter(Boolean).join(' · ');
+  return { where: `Gruppe ${lies} → auf ${aim.dialM} m etwa ${far}.`, fix: `Nachdrehen: ${fix}.` };
+}
+
+/** Rückfrage „Fleck umstellen“ (F2 A): { title, message }; points = Zahl der Messpunkte, die zum alten Fleck gehören. */
+export function zeroSwitchText({ fromM, toM, points = 0 }) {
+  const dope = points > 0
+    ? ` ${points === 1 ? 'Der Messpunkt gehört' : `Die ${points} Messpunkte gehören`} zum Fleck ${fromM} m: Der Abgleich nutzt ${points === 1 ? 'ihn' : 'sie'} danach nicht mehr (unter „Messpunkte“ wieder einschaltbar).`
+    : '';
+  return {
+    title: `Fleck auf ${toM} m umstellen?`,
+    message: `Erst umstellen, wenn die Klicks für ${toM} m gedreht sind und die Kontrolle auf ${fromM} m passt. Setz dann die Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach rechnet der Rechner ab Fleck ${toM} m.${dope}`
+  };
+}
