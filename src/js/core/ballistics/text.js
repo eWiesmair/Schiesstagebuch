@@ -2,6 +2,7 @@
 // Haltewerte, die Ergebnis-Kästen, Schilder am X sowie Messpunkte und Abgleich.
 import { formatFixed, formatShortDate, plural } from '../format.js';
 import { unitShort } from '../optics.js';
+import { azimuthText, latitudeText } from './direction.js';
 import { dopeSourceLabel } from './entryDope.js';
 import { reticleMark } from './reticleDraw.js';
 
@@ -10,8 +11,22 @@ const isZero = (v) => Math.abs(v) < 0.05;
 const abs = (v, digits = 1) => formatFixed(Math.abs(v), digits);
 
 /* ------------------------------ Formatierer ------------------------------ */
-/** Wind kurz für die zugeklappte Leiste: „Wind 0“ bzw. „Wind 3,0 m/s von 3 Uhr“. */
-export const windShortText = (speed, clock) => (Number.isFinite(speed) && speed > 0 ? `Wind ${formatFixed(speed)} m/s von ${clock} Uhr` : 'Wind 0');
+/**
+ * Wetter-Tabelle unter „Wetter“ im Rechner (Nutzer 2027-01-02): [Name, Wert] je Zeile. Wind, Temperatur und Luftdruck immer,
+ * Luftfeuchte nur gesetzt, Winkel nur ≠ 0, Richtung und Breite nur mit Wert.
+ * weather: { tempC, pressureHpa, humidity, humiditySet }
+ */
+export function weatherRows({ weather: w, windSpeed = 0, windClock = 12, lookAngleDeg = 0, azimuthDeg = null, latitudeDeg = null }) {
+  return [
+    ['Wind', Number.isFinite(windSpeed) && windSpeed > 0 ? `${formatFixed(windSpeed)} m/s von ${windClock} Uhr` : '0'],
+    ['Temperatur', `${formatFixed(w.tempC, 0)} °C`],
+    ['Luftdruck', `${formatFixed(w.pressureHpa, 0)} hPa`],
+    w.humiditySet ? ['Luftfeuchte', `${formatFixed(w.humidity, 0)} %`] : null,
+    lookAngleDeg ? ['Winkel', `${formatFixed(lookAngleDeg, 0)}°`] : null,
+    azimuthText(azimuthDeg) ? ['Richtung', azimuthText(azimuthDeg)] : null,
+    latitudeText(latitudeDeg) ? ['Breite', latitudeText(latitudeDeg)] : null
+  ].filter(Boolean);
+}
 
 /** Richtung: Höhe ▲/▼, Seite R/L (0 zählt als ▲ bzw. R – „keine Richtung“ entscheidet der Aufrufer). */
 export const dirMark = (v, side = false) => (side ? (v < 0 ? 'L' : 'R') : (v < 0 ? '▼' : '▲'));
@@ -187,15 +202,6 @@ export function combinedHoldText(o, mag = null, scale = { div: 1, real: false })
     sub: [reading, `${cmText(e.cm)} ${e.value > 0 ? 'höher' : 'tiefer'} halten`].filter(Boolean).join(' · '),
     bdc: bdcText(e.bdc)
   };
-}
-
-/**
- * Wind je 1 m/s Seitenwind (von 3 Uhr) auf der Entfernung, für Böen: „Wind je 1 m/s ≈ 1,4 Kl. (0,14 mrad)“; ohne
- * Klickwert nur der Winkel. value = Winkel in der Einheit des Turms, click = Klickwert (null = keiner).
- */
-export function windPerMsText(value, unit, click = null) {
-  const angle = `${formatFixed(value, 2)} ${unitShort(unit)}`;
-  return click ? `Wind je 1 m/s ≈ ${formatFixed(value / click)} Kl. (${angle})` : `Wind je 1 m/s ≈ ${angle}`;
 }
 
 /** Absehen „nur halten“ (Prisma, Entscheidung E1): „X 4,2 MOA tief · 3,3 L“, darunter in cm halten. */

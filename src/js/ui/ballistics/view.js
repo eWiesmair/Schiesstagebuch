@@ -2,21 +2,21 @@
 // Oben Kombination und Entfernung, darunter Wind/Wetter/Erddrehung als eine zugeklappte Zeile, dann Ausgabe, Ergebnis und Absehen.
 import { dopeTableRow } from '../../core/ballistics/dopeCard.js';
 import {
-  availableModes, elevationMarks, gridRanges, holdLimitRange, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, usableClick, windText
+  availableModes, elevationMarks, gridRanges, holdLimitRange, holdOutput, magRange, OUTPUT_MODE_LABELS, opticReticle, sfpMags, sfpTable, windText
 } from '../../core/ballistics/hold.js';
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
-import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
+import { resultNotes } from '../../core/ballistics/shots.js';
 import {
-  causeText, combinedHoldText, combinedTurretPart, heightCauses, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauses, truingValueText, turretBoxText, windPerMsText, windShortText
+  causeText, combinedHoldText, combinedTurretPart, heightCauses, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauses, truingValueText, turretBoxText, weatherRows
 } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
-import { mradToUnit, unitShort } from '../../core/optics.js';
+import { unitShort } from '../../core/optics.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { addLine, byId, setChipOn } from '../dom.js';
-import { combos, compute, currentCombo, directionLine, distanceOf, gridOf, holdLimitOf, magOf, modeOf, opticOf, scaleOf, sfpOf, shotConditions, state, weatherLine, weatherOf, weatherText } from './calcState.js';
+import { combos, compute, currentCombo, directionLine, distanceOf, gridOf, holdLimitOf, magOf, modeOf, opticOf, scaleOf, sfpOf, state, weatherLine, weatherOf, weatherSource } from './calcState.js';
 import { renderDirectionInputs } from './direction.js';
 import { renderDope } from './dope.js';
 import { geeLine, renderGeeStale } from './gee.js';
@@ -69,15 +69,11 @@ function renderInputs(combo) {
   byId('balPressure').value = formatFixed(w.pressureHpa, 0);
   byId('balHumidity').value = formatFixed(w.humidity, 0);
   byId('balAngle').value = formatFixed(state.lookAngleDeg, 0);
-  const direction = directionLine();
-  byId('balWeatherSummary').textContent = `Wetter ${weatherText(w)}`
-    + (state.lookAngleDeg ? ` · Winkel ${formatFixed(state.lookAngleDeg, 0)}°` : '')
-    + (direction ? ` · ${direction}` : '');
-  // Zeile gold, sobald Wind oder Winkel vom Startwert 0 abweichen: dann rechnet der Rechner mehr als die Entfernung
+  // Zugeklappt: „Wetter · Fleck“ bzw. „· online 14:30“, darunter die Werte als Tabelle in zwei Spalten (Nutzer 2027-01-02, E3 A)
+  byId('balWeatherOrigin').textContent = weatherSource(w) ? `· ${weatherSource(w)}` : '';
+  renderWeatherRows(w);
+  // Rahmen gold, sobald Wind oder Winkel vom Startwert 0 abweichen: dann rechnet der Rechner mehr als die Entfernung
   const changed = state.windSpeed > 0 || state.lookAngleDeg !== 0;
-  byId('balWindSummary').textContent = windShortText(state.windSpeed, state.windClock);
-  byId('balWindSummary').classList.toggle('text-gold-300', state.windSpeed > 0);
-  byId('balWindSummary').classList.toggle('text-white', !(state.windSpeed > 0));
   byId('balWeather').classList.toggle('border-gold-500/50', changed);
   byId('balWeather').classList.toggle('border-white/10', !changed);
   renderDirectionInputs();
@@ -216,17 +212,6 @@ function renderClock() {
     + hours;
 }
 
-// Seitenwinkel von 1 m/s Wind von 3 Uhr auf der Entfernung (ohne Drall und Erddrehung: Differenz zu ohne Wind)
-function windPerMs(setup, combo, dist, optic) {
-  const calm = computeShots(setup, shotConditions(combo, [dist], null));
-  const one = computeShots(setup, shotConditions(combo, [dist], { speed: 1, clock: 3 }));
-  const [a] = calm.ok ? calm.rows : [];
-  const [b] = one.ok ? one.rows : [];
-  if (!a || !b) return null;
-  const unit = optic.unit || 'mrad';
-  return windPerMsText(mradToUnit(Math.abs(b.rightMrad - a.rightMrad), unit), unit, usableClick(optic));
-}
-
 function renderResult(combo) {
   const optic = opticOf(combo);
   const dist = distanceOf(combo);
@@ -268,9 +253,6 @@ function renderResult(combo) {
         resultBox(combinedHoldText(o, mark, scaleOf(optic, o)), o, { wide: true }));
     } else if (ret.holdOnly || ret.freeHold) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
     else out.append(resultBox(holdBoxText(o, mark, scaleOf(optic, o)), o, { wide: true }));
-    // Kombiniert: Seite am Turm → für Böen immer sichtbar, wie viel 1 m/s Seitenwind ausmacht (Nutzer 2026-12-29)
-    const perMs = o.mode === 'combined' ? windPerMs(setup, combo, dist, optic) : null;
-    if (perMs) addLine(split ? out.children[1] : out.lastElementChild, perMs, 'text-xs text-gold-200 leading-snug');
     // Gründe für Höhe (Flugbahn, Sprung, Erddrehung) und Seite (Wind, Drall, Erddrehung) als Liste mit Pfeilen, in den Details
     // (Nutzer 2027-01-02): bei Turm und Kombiniert je im eigenen Turm-Kasten, sonst zwei Spalten im breiten Kasten
     const height = heightCauses(row);
@@ -374,36 +356,55 @@ function detailLine(parent, text, cls) {
   return el;
 }
 
-// Knopf „Details ▾“ rechts oben im (letzten) Kasten, nur wenn es Details gibt; Tippen auf einen Kasten klappt auch
+// Pfeil ▾/▴ rechts oben in jedem Kasten mit Details (Nutzer 2027-01-02): jeder Pfeil und Tippen auf einen Kasten klappt
+// alle Kästen zugleich (E1 B); ohne Details kein Pfeil
 function addDetailsToggle(out) {
-  if (!out.querySelector('[data-detail]')) return;
-  const boxes = out.querySelectorAll('[data-result]');
-  boxes.forEach(box => box.classList.add('cursor-pointer'));
-  const head = boxes[boxes.length - 1].firstChild;
-  const compact = !('wide' in boxes[boxes.length - 1].dataset);
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.id = 'btnBalDetails';
-  b.className = `shrink-0 -mr-1 h-7 ${compact ? 'min-w-[28px] px-1.5' : 'px-2.5'} rounded-lg bg-gold-500/10 border border-gold-500/25 text-xs font-semibold text-gold-400 active:scale-95`;
-  head.appendChild(b);
+  out.querySelectorAll('[data-result]').forEach(box => {
+    if (!box.querySelector('[data-detail]')) return;
+    box.classList.add('cursor-pointer');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.detailsToggle = '';
+    b.className = 'shrink-0 -mr-1 h-7 min-w-[28px] px-1.5 rounded-lg bg-gold-500/10 border border-gold-500/25 text-xs font-semibold text-gold-400 active:scale-95';
+    box.firstChild.appendChild(b);
+  });
   renderDetailsToggle();
 }
 
 function renderDetailsToggle() {
-  const b = byId('btnBalDetails');
-  if (!b) return;
-  const boxes = byId('balOut').querySelectorAll('[data-result]');
-  const compact = !('wide' in boxes[boxes.length - 1].dataset);
-  b.textContent = compact ? (detailsOpen ? '▴' : '▾') : `Details ${detailsOpen ? '▴' : '▾'}`;
-  b.setAttribute('aria-expanded', String(detailsOpen));
-  if (compact) b.setAttribute('aria-label', detailsOpen ? 'Details ausblenden' : 'Details zeigen');
+  byId('balOut').querySelectorAll('[data-details-toggle]').forEach(b => {
+    b.textContent = detailsOpen ? '▴' : '▾';
+    b.setAttribute('aria-expanded', String(detailsOpen));
+    b.setAttribute('aria-label', detailsOpen ? 'Details ausblenden' : 'Details zeigen');
+  });
 }
 
-/** Details im Ergebnis auf- bzw. zuklappen (Knopf oder Tippen auf einen Ergebnis-Kasten). */
+/** Details im Ergebnis auf- bzw. zuklappen (Pfeil oder Tippen auf einen Ergebnis-Kasten mit Details). */
 export function toggleResultDetails() {
   detailsOpen = !detailsOpen;
   byId('balOut').querySelectorAll('[data-detail]').forEach(el => el.classList.toggle('hidden', !detailsOpen));
   renderDetailsToggle();
+}
+
+// Wetter-Tabelle in der zugeklappten Leiste: Name grau, Wert rechtsbündig; Wind gold, sobald nicht 0 (dann über beide Spalten)
+function renderWeatherRows(w) {
+  const rows = weatherRows({
+    weather: w, windSpeed: state.windSpeed, windClock: state.windClock, lookAngleDeg: state.lookAngleDeg,
+    azimuthDeg: state.azimuthDeg, latitudeDeg: state.latitudeDeg
+  });
+  const wrap = byId('balWeatherSummary');
+  wrap.innerHTML = '';
+  rows.forEach(([name, value]) => {
+    const row = document.createElement('div');
+    const wind = name === 'Wind' && state.windSpeed > 0;
+    row.className = `flex justify-between gap-2 min-w-0${wind ? ' col-span-2' : ''}`;
+    row.dataset.row = name;
+    row.innerHTML = '<dt class="text-slate-400"></dt><dd class="font-medium tabular-nums text-right"></dd>';
+    row.firstChild.textContent = name;
+    row.lastChild.textContent = value;
+    row.lastChild.classList.add(wind ? 'text-gold-300' : 'text-slate-100');
+    wrap.appendChild(row);
+  });
 }
 
 function renderTable(combo, rows, ranges, dist, optic = null) {

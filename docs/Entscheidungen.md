@@ -397,6 +397,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   (Name und „Groß ›“ unter dem Bild) · Wetter-Zeile · Vergrößerung · Hinweise; am PC zwei Spalten wie bisher. Entfernung in einer Zeile,
   Knöpfe 36 px wie Turm/Absehen/Kombiniert (44 px und zwei Zeilen verworfen). Zeile „X aufs Ziel legen …“ unter dem Absehen entfällt
   auch im Vollbild (Angaben stehen in großer Zeile und Schild am X; Warnung „außerhalb der Teilung“ unter den Kästen).
+- Ergebnis-Kästen einheitlich (Nutzer 2027-01-02): Pfeil ▾/▴ statt „Details ▾“ in jedem Kasten mit Details, jeder klappt alle (E1 B; nur den
+  eigenen Kasten verworfen). „Wind je 1 m/s“ bei Kombiniert entfällt (E2 B, steht in der Schusstafel). Wetter zugeklappt als Kasten „Wetter · Quelle“
+  mit Tabelle in zwei Spalten (E3 A; eine Spalte verworfen, Quelle neben der Überschrift statt eigener Zeile). Reihenfolge am Handy: Absehen ·
+  Vergrößerung · Absehen bis · Warnungen · Wetter · V0/Hinweise (E4 A), damit Absehen und Vergrößerung beisammen bleiben.
 - Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.

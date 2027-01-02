@@ -4,7 +4,7 @@ import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
   baseValueText, bdcText, causeText, clickText, combinedHoldText, combinedTurretPart, dirMark, dopeCalcText, dopePointText, heightCauses, holdBoxText, holdOnlyText, holdTag,
-  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauses, signed, truingValueText, turretBoxText, turretTag, windPerMsText, windShortText, huntMagText
+  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauses, signed, truingValueText, turretBoxText, turretTag, weatherRows, huntMagText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -131,10 +131,13 @@ describe('Ergebnis-Kästen', () => {
     expect(group(0, null)).toBeNull();
   });
 
-  it('Wind kurz für die zugeklappte Leiste', () => {
-    expect(windShortText(0, 12)).toBe('Wind 0');
-    expect(windShortText(3, 3)).toBe('Wind 3,0 m/s von 3 Uhr');
-    expect(windShortText(null, 3)).toBe('Wind 0');
+  it('Wetter-Tabelle: Wind, Temperatur, Luftdruck immer; Luftfeuchte, Winkel, Richtung, Breite nur mit Wert', () => {
+    const weather = { tempC: 8, pressureHpa: 983, humidity: 71, humiditySet: false };
+    expect(weatherRows({ weather, windSpeed: 0 })).toEqual([['Wind', '0'], ['Temperatur', '8 °C'], ['Luftdruck', '983 hPa']]);
+    expect(weatherRows({ weather: { ...weather, humiditySet: true }, windSpeed: 3, windClock: 9, lookAngleDeg: -5, azimuthDeg: 278, latitudeDeg: 48 }))
+      .toEqual([['Wind', '3,0 m/s von 9 Uhr'], ['Temperatur', '8 °C'], ['Luftdruck', '983 hPa'], ['Luftfeuchte', '71 %'], ['Winkel', '−5°'],
+        ['Richtung', 'W 278°'], ['Breite', '48° N']]);
+    expect(weatherRows({ weather, windSpeed: null, latitudeDeg: -33 }).at(-1)).toEqual(['Breite', '33° S']);
   });
 
   it('Grund Seite mit Erddrehung; Grund Höhe immer: Flugbahn, Sprung und Coriolis mit ▲/▼, zusammen = Treffer ohne Korrektur', () => {
@@ -169,8 +172,6 @@ describe('Ergebnis-Kästen', () => {
     expect(holdLimitText(6)).toBe('Strich 6,0');
     expect(holdLimitText(20, 1)).toBe('Strich 20');
     expect(holdLimitText(0)).toBe('0 – alles am Turm');
-    expect(windPerMsText(0.14, 'mrad', 0.1)).toBe('Wind je 1 m/s ≈ 1,4 Kl. (0,14 mrad)');
-    expect(windPerMsText(0.5, 'moa')).toBe('Wind je 1 m/s ≈ 0,50 MOA');
   });
 
   it('Kombiniert mit Fallpunkten: Zeile zum Fallpunkt', () => {
