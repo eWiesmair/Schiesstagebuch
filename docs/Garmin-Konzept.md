@@ -111,7 +111,6 @@ flowchart LR
 | 3 | Hochladen | per Knopf im Eintrag | automatisch nach dem Speichern | – |
 
 Dazu noch offen:
-- Welche Garmin-Uhr ist im Einsatz?
 - Mehrere Einträge an einem Tag, aber nur eine Aktivität: alle Bilder anhängen oder eines wählen?
 - Hat die Aktivität schon einen eigenen Namen oder eine Beschreibung: ergänzen, ersetzen oder fragen?
 - Wohin mit dem erneuerten Token? Der Lauf kann sein eigenes Secret nicht ohne Weiteres ändern.
