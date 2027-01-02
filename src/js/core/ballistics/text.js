@@ -433,7 +433,57 @@ export const wizardSwitchText = (toM) => `Setz jetzt beide Türme auf 0 (Zero Re
 
 /** Warum der Assistent nicht startet (zeroWizard.js wizardBlocker). */
 export const WIZARD_BLOCKED = {
-  gee: 'Diese Kombination ist auf GEE eingeschossen: Die GEE bestimmt den Fleck.',
-  zero: 'Trag an der Kombination zuerst die Fleck-Entfernung ein.',
+  combo: 'Leg zuerst eine Kombination an (Stammdaten › Kombinationen).',
   clicks: 'Der Fleck-Assistent braucht eine Optik mit Klickwert (Türme zum Drehen).'
 };
+
+/* ------------------------- Fleck-Assistent: neu einschießen ------------------------- */
+// Nutzer 2027-01-02 (E1–E7 A): Werte aus core/ballistics/zeroWizard.js (zeroInAim, wizardDeviation).
+
+/** Kopfzeile: „Schritt 2 von 3 · Serie auf 25 m“. */
+export function zeroInStepTitle(step, atM, gee = false) {
+  const names = ['Entfernung', `Serie auf ${atM || '…'} m`, gee ? 'GEE speichern' : 'Fleck speichern'];
+  return `Neu einschießen · Schritt ${step} von ${names.length} · ${names[step - 1]}`;
+}
+
+/** Schritt 1: was zu tun ist. aim = zeroInAim (null: nicht rechenbar). */
+export function zeroInPlanText(aim, atM) {
+  if (!(atM > 0)) return 'Bitte gib die Entfernung ein, auf die du einschießt (z. B. 25).';
+  if (!aim) return `Für ${atM} m lässt sich die GEE nicht rechnen. Prüf die Munitions- und Optikdaten der Kombination.`;
+  const series = 'Schieß dann eine Serie (3–10 Schuss) und markiere die Treffer.';
+  if (aim.gee) {
+    return `Auf GEE eingeschossen: GEE ${aim.gee} m. Halte auf die Mitte, auf ${atM} m sollen die Treffer ${isZero(aim.upCm) ? 'genau im Haltepunkt' : cmDir(aim.upCm)} sitzen. ${series}`;
+  }
+  return `Halte auf die Mitte der Scheibe: Dort sollen die Treffer auf ${atM} m sitzen. ${series}`;
+}
+
+/** Schild am Sollpunkt: [„Soll (GEE 169 m)“, „4,0 cm hoch“] bzw. [„Soll (Fleck 25 m)“, „im Haltepunkt“]. */
+export const zeroInLabel = (aim) => (aim ? [aim.gee ? `Soll (GEE ${aim.gee} m)` : `Soll (Fleck ${aim.atM} m)`, aimOffsetText(aim)] : null);
+
+/**
+ * Lage der Serie (E2 A): { where: „Gruppe 1,9 cm unter, 0,9 cm links vom Soll.“, fix: „Drehen: ▲ 7 Klicks · R 4 Klicks.“ };
+ * unter einem halben Klick je Richtung: „Sitzt …“ ohne fix.
+ */
+export function zeroInDeviationText(dev) {
+  if (!dev) return { where: '', fix: '' };
+  const up = dev.upClicks !== 0;
+  const right = dev.rightClicks !== 0;
+  if (!up && !right) return { where: 'Sitzt: Die Gruppe liegt weniger als einen halben Klick neben dem Soll.', fix: '' };
+  const v = `${abs(dev.upCm)} cm ${dev.upCm > 0 ? 'über' : 'unter'}`;
+  const s = `${abs(dev.rightCm)} cm ${dev.rightCm > 0 ? 'rechts' : 'links'}`;
+  const lies = up && right ? `${v}, ${s} vom Soll` : up ? `${v} dem Soll` : `${s} vom Soll`;
+  return { where: `Gruppe ${lies}.`, fix: `Drehen: ${clicksDirText(dev.upClicks, dev.rightClicks)}.` };
+}
+
+/** Schritt 3: { big: „▲ 7 Klicks · R 4 Klicks“ | „nichts gedreht“, detail: „in 2 Serien“ }. */
+export function zeroInTotalText(extra, series) {
+  const turned = extra.up || extra.right;
+  return { big: turned ? clicksDirText(extra.up, extra.right) : 'nichts gedreht', detail: `${plural(series, 'Serie', 'Serien')} geschossen` };
+}
+
+/** Schritt 3: Erklärung vor dem Häkchen; saveM = zeroInTarget (null = steht schon so). */
+export function zeroInSaveText(aim, saveM) {
+  const what = aim.gee ? `GEE ${aim.gee} m` : `Fleck ${aim.atM} m`;
+  const then = saveM ? `Danach speichert der Assistent ${what} an der Kombination.` : `${what} steht schon an der Kombination.`;
+  return `Setz jetzt beide Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. ${then}`;
+}

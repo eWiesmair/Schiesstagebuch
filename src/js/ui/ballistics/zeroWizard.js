@@ -2,15 +2,21 @@
 // eine weitere Entfernung: 1 Höhe drehen, 2 Seite drehen, 3 Kontrollschüsse auf dem kurzen Fleck – Treffer auf einer Scheibe
 // aus den Stammdaten antippen (Bedienung wie im Trefferbild, ui/plotGestures.js), nichts wird gespeichert; daneben:
 // nachdrehen und neue Serie –, 4 Türme auf 0 und Fleck umstellen (ui/ballistics/zeroSwitch.js, mit „Rückgängig“).
+// Zweiter Weg „Neu einschießen“ (Nutzer 2027-01-02, E1–E7 A): Entfernung, Serien auf die Mitte (bei GEE auf den Hochschuss)
+// mit Korrektur in Klicks bis „Sitzt“, dann Türme auf 0 und Fleck bzw. GEE speichern; danach auf Wunsch gleich umstellen.
+// Ohne Fleck und bei GEE startet der Assistent gleich mit „Neu einschießen“, sonst mit der Wahl des Wegs.
 // Rechnung: core/ballistics/zeroWizard.js, Texte: core/ballistics/text.js.
 import {
   aimLabel, checkDeviationText, clicksDirText, WIZARD_BLOCKED, wizardShotHint, wizardStepTitle, wizardSwitchText, wizardTotalText,
-  wizardTurn, wizardTurnHint, zeroSwitchDopeText
+  wizardTurn, wizardTurnHint, zeroInDeviationText, zeroInLabel, zeroInPlanText, zeroInSaveText, zeroInStepTitle, zeroInTotalText,
+  zeroSwitchDopeText
 } from '../../core/ballistics/text.js';
+import { geeInfo } from '../../core/ballistics/zeroCompare.js';
 import { buildSetup } from '../../core/ballistics/shots.js';
 import { usedDopeCount } from '../../core/ballistics/zeroCheck.js';
 import {
-  addFix, WIZARD_MAX_SHOTS, WIZARD_STEPS, wizardAim, wizardBlocker, wizardDeviation, wizardStartDistance, wizardTotal
+  addFix, WIZARD_MAX_SHOTS, WIZARD_MIN_SHOTS, wizardAim, wizardBlocker, wizardDeviation, wizardModes, wizardStartDistance, wizardSteps,
+  wizardTotal, zeroInAim, zeroInStartDistance, zeroInTarget
 } from '../../core/ballistics/zeroWizard.js';
 import { comboLabel } from '../../core/combos.js';
 import { createPlotView, MAX_PLOT_ZOOM, stepZoom, viewHalf, zoomText } from '../../core/plotView.js';
@@ -25,14 +31,16 @@ import { hideModal, showModal } from '../modal.js';
 import { bindPlotGestures } from '../plotGestures.js';
 import { renderTargetSvg } from '../targetSvg.js';
 import { currentCombo, distanceOf, opticOf, saveSoon, state } from './calcState.js';
+import { geeOf } from './gee.js';
 import { switchZero } from './zeroSwitch.js';
 import { newTarget } from '../master/targets.js';
 
 const NEW_TARGET = '__new';
 const MODAL = 'zeroWizardModal';
 
-// Arbeitsstand (null = zu): { comboId, toM, step, shots: [{ x, y }] (aktuelle Serie, mm), past: frühere Serien, selected,
-// extra: { up, right } (nachgedrehte Klicks), zeroReset, full }
+// Arbeitsstand (null = zu): { comboId, mode: null (Wahl) | 'new' | 'switch', step, toM (Umstellen: Ziel), atM (Neu: Entfernung),
+// shots: [{ x, y }] (aktuelle Serie, mm), past: frühere Serien, selected, extra: { up, right } (nachgedrehte Klicks), zeroReset,
+// full, saved (Neu: gespeicherte Entfernung bzw. GEE, sonst null) }
 let wz = null;
 // „+ Neue Rasterscheibe …“: Stand, mit dem der Assistent nach dem Anlegen weitergeht, und die Scheiben davor
 let resume = null;
@@ -41,16 +49,22 @@ let gestures = null;
 let armed = false; // „+ Neuer Treffer“: der nächste Tipp setzt immer einen neuen Treffer (wie im Trefferbild)
 
 /* --------------------------------- Daten --------------------------------- */
+// shootM = Entfernung, auf die geschossen wird (Umstellen: der Fleck, Neu: die gewählte); label = Schild am Sollpunkt
 function context() {
   const combo = wz ? store.customCombos.find(c => c.id === wz.comboId) || null : null;
   if (!combo) return null;
   const optic = opticOf(combo);
   const zeroM = combo.zeroDistanceM;
-  const aim = aimOf(combo, wz.toM);
+  const aim = wz.mode === 'switch' ? aimOf(combo, wz.toM) : wz.mode === 'new' ? zeroInAimOf(combo, wz.atM) : null;
   const target = store.targets.find(t => t.id === state.wizardTargetId) || store.targets.find(isGridTarget) || store.targets[0] || null;
   const face = target ? getFaceOf(target) : null;
-  return { combo, optic, zeroM, aim, target, face, caliber: parseCaliberMm(combo.caliber) || (face && face.caliber) || 5.6 };
+  return {
+    combo, optic, zeroM, aim, target, face, caliber: parseCaliberMm(combo.caliber) || (face && face.caliber) || 5.6,
+    shootM: wz.mode === 'new' ? wz.atM : zeroM, label: wz.mode === 'new' ? zeroInLabel(aim) : aimLabel(aim)
+  };
 }
+
+const onTarget = () => Boolean(wz) && ((wz.mode === 'switch' && wz.step === 3) || (wz.mode === 'new' && wz.step === 2));
 
 // Rechnung nur neu, wenn sich Kombination, Stammdaten oder Ziel-Entfernung ändern (Ziehen zeichnet sehr oft)
 let aimCache = null;
@@ -63,14 +77,43 @@ function aimOf(combo, toM) {
   return aim;
 }
 
-const freshRun = (combo) => ({
-  comboId: combo.id, toM: wizardStartDistance(combo.zeroDistanceM, distanceOf(combo)), step: 1,
-  shots: [], past: [], selected: null, extra: { up: 0, right: 0 }, zeroReset: false, full: false
-});
+// Neu einschießen: Sollpunkt auf atM (Mitte; bei GEE der Hochschuss, gerechnet wie in zeroCompare.js geeInfo)
+let newAimCache = null;
+function zeroInAimOf(combo, atM) {
+  const keys = [combo, atM, store.customWeapons, store.customOptics, store.customAmmo, store.customReticles];
+  if (newAimCache && newAimCache.keys.every((k, i) => k === keys[i])) return newAimCache.aim;
+  let aim = null;
+  if (!combo.zeroGee) aim = zeroInAim(atM);
+  else if (atM > 0) {
+    const s = buildSetup({ ...combo, zeroDistanceM: combo.zeroDistanceM ?? 100 }, comboRefs());
+    const info = s.ok ? geeInfo(s.setup, { checkM: atM }) : null;
+    aim = info && info.checkM === atM ? zeroInAim(atM, info) : null;
+  }
+  newAimCache = { keys, aim };
+  return aim;
+}
+
+function freshRun(combo, mode = null) {
+  const modes = wizardModes(combo);
+  const m = mode || (modes.length === 1 ? modes[0] : null);
+  const g = combo.zeroGee ? geeOf(combo) : null;
+  return {
+    comboId: combo.id, mode: m, step: m ? 1 : 0,
+    toM: combo.zeroDistanceM > 0 ? wizardStartDistance(combo.zeroDistanceM, distanceOf(combo)) : null,
+    atM: zeroInStartDistance(combo, g && g.ok ? g.checkM : null),
+    shots: [], past: [], selected: null, extra: { up: 0, right: 0 }, zeroReset: false, full: false, saved: null
+  };
+}
 
 // Serie und Nachgedrehtes gelten nur für die Ziel-Entfernung, mit der geschossen wurde
 function resetSeries() {
-  Object.assign(wz, { shots: [], past: [], selected: null, extra: { up: 0, right: 0 } });
+  Object.assign(wz, { shots: [], past: [], selected: null, extra: { up: 0, right: 0 }, zeroReset: false, saved: null });
+}
+
+function chooseMode(mode) {
+  wz.mode = mode;
+  wz.step = mode ? 1 : 0;
+  resetSeries();
 }
 
 /* ------------------------------- Öffnen/Schließen ------------------------------- */
@@ -91,7 +134,6 @@ export function openZeroWizard() {
   resume = null;
   armed = false;
   view = createPlotView();
-  byId('zwZeroReset').checked = wz.zeroReset;
   showModal(MODAL, { dismiss: closeZeroWizard });
   render();
 }
@@ -109,25 +151,97 @@ const HINT_ARMED = 'Tippe auf die Stelle. Der neue Treffer wird immer gesetzt, a
 function render() {
   const ctx = context();
   if (!ctx) return closeZeroWizard();
-  const { combo, zeroM, aim } = ctx;
-  byId('zwStepTitle').textContent = wizardStepTitle(wz.step, zeroM);
-  byId('zwDots').querySelectorAll('span').forEach((d, i) => { d.className = `h-1.5 rounded-full ${i < wz.step ? 'bg-gold-500' : 'bg-tactical-700'}`; });
-  byId('zwCombo').textContent = `${comboLabel(combo, comboRefs())} · Fleck ${zeroM} m → ${wz.toM ? `${wz.toM} m` : '…'}`;
-  document.querySelectorAll('[data-zw-step]').forEach(el => el.classList.toggle('hidden', Number(el.dataset.zwStep) !== wz.step));
-  [renderStep1, renderStep2, renderStep3, renderStep4][wz.step - 1](ctx);
+  const { combo, zeroM } = ctx;
+  const steps = wz.mode ? wizardSteps(wz.mode) : 0;
+  byId('zwStepTitle').textContent = !wz.mode ? 'Was hast du vor?'
+    : wz.mode === 'new' ? zeroInStepTitle(wz.step, wz.atM, combo.zeroGee) : wizardStepTitle(wz.step, zeroM);
+  const dots = byId('zwDots');
+  dots.className = `grid ${steps === 3 ? 'grid-cols-3' : 'grid-cols-4'} gap-1.5`;
+  dots.classList.toggle('hidden', !steps);
+  dots.replaceChildren(...Array.from({ length: steps }, (_, i) => Object.assign(document.createElement('span'), {
+    className: `h-1.5 rounded-full ${i < wz.step ? 'bg-gold-500' : 'bg-tactical-700'}`
+  })));
+  byId('zwCombo').textContent = comboLine(ctx);
+  const section = !wz.mode ? '0' : wz.mode === 'switch' ? String(wz.step) : ['n1', '3', 'n3'][wz.step - 1];
+  document.querySelectorAll('[data-zw-step]').forEach(el => el.classList.toggle('hidden', el.dataset.zwStep !== section));
+  ({ 0: renderChoice, 1: renderStep1, 2: renderStep2, 3: renderStep3, 4: renderStep4, n1: renderNew1, n3: renderNew3 })[section](ctx);
+  byId('zwZeroReset').checked = wz.zeroReset;
+  byId('zwNewZeroReset').checked = wz.zeroReset;
   const back = byId('btnZwBack');
-  back.textContent = wz.step === 1 ? 'Abbrechen' : '‹ Zurück';
+  back.textContent = !wz.mode || (wz.step === 1 && wizardModes(combo).length === 1) ? 'Abbrechen' : '‹ Zurück';
+  // gespeichert: nur noch „Fertig“ (bzw. „Weiter: umstellen“)
+  back.classList.toggle('hidden', Boolean(wz.saved));
   const next = byId('btnZwNext');
-  next.disabled = !aim || (wz.step === 4 && !wz.zeroReset);
+  next.classList.toggle('col-span-2', Boolean(wz.saved));
+  next.classList.toggle('hidden', !wz.mode);
+  next.disabled = !nextEnabled(ctx);
   next.textContent = nextLabel(ctx);
 }
 
-function nextLabel({ aim, optic }) {
+function comboLine({ combo, zeroM }) {
+  const name = comboLabel(combo, comboRefs());
+  if (wz.mode === 'switch') return `${name} · Fleck ${zeroM} m → ${wz.toM ? `${wz.toM} m` : '…'}`;
+  if (combo.zeroGee) return `${name} · auf GEE eingeschossen`;
+  if (wz.saved) return `${name} · Fleck ${zeroM} m`;
+  return `${name} · ${zeroM ? `Fleck bisher ${zeroM} m` : 'noch kein Fleck'}`;
+}
+
+function nextEnabled({ aim }) {
+  if (!wz.mode || !aim) return false;
+  if (wz.mode === 'switch') return wz.step !== 4 || wz.zeroReset;
+  if (wz.step === 2) return wz.shots.length >= WIZARD_MIN_SHOTS || wz.past.length > 0;
+  if (wz.step === 3) return Boolean(wz.saved) || wz.zeroReset;
+  return true;
+}
+
+function nextLabel(ctx) {
+  const { aim, optic } = ctx;
+  if (wz.mode === 'new') {
+    if (wz.step === 3) {
+      const saveM = zeroInTarget(ctx.combo, aim);
+      if (wz.saved) return 'Fertig';
+      if (!saveM) return 'Abschließen';
+      return aim.gee ? `GEE ${saveM} m speichern` : `Fleck ${saveM} m speichern`;
+    }
+    const dev = wz.step === 2 ? wizardDeviation(aim, wz.shots, optic) : null;
+    return dev && !dev.upClicks && !dev.rightClicks ? 'Sitzt ›' : 'Weiter ›';
+  }
   if (wz.step === 4) return `Fleck auf ${wz.toM} m umstellen`;
   if (wz.step === 1) return aim && aim.upClicks ? 'Gedreht ›' : 'Weiter ›';
   if (wz.step === 2) return aim && aim.rightClicks ? 'Gedreht ›' : 'Weiter ›';
   const dev = wizardDeviation(aim, wz.shots, optic);
   return dev && !dev.upClicks && !dev.rightClicks ? 'Passt ›' : 'Weiter ›';
+}
+
+function renderChoice({ zeroM }) {
+  byId('zwModeSwitchSub').textContent = `Vom Fleck ${zeroM} m auf eine weitere Entfernung: Höhe, Seite, Kontrollschüsse, Fleck umstellen`;
+}
+
+function renderNew1({ aim }) {
+  const input = byId('zwAtDistance');
+  if (document.activeElement !== input) input.value = wz.atM ? String(wz.atM) : '';
+  byId('zwPlanText').textContent = zeroInPlanText(aim, wz.atM);
+}
+
+function renderNew3(ctx) {
+  const { combo, zeroM, aim, optic } = ctx;
+  const t = zeroInTotalText(wz.extra, wz.past.length + (wz.shots.length ? 1 : 0));
+  byId('zwNewTotal').textContent = t.big;
+  byId('zwNewDetail').textContent = t.detail;
+  const dev = wizardDeviation(aim, wz.shots, optic);
+  byId('zwNewOpen').classList.toggle('hidden', !dev || (!dev.upClicks && !dev.rightClicks) || Boolean(wz.saved));
+  const saveM = zeroInTarget(combo, aim);
+  byId('zwNewSaveText').textContent = wz.saved ? '' : zeroInSaveText(aim, saveM);
+  const dope = !wz.saved && saveM && zeroM ? zeroSwitchDopeText(zeroM, usedDopeCount(combo)) : '';
+  byId('zwNewDopeText').textContent = dope;
+  byId('zwNewDopeText').classList.toggle('hidden', !dope);
+  byId('zwNewZeroReset').closest('label').classList.toggle('hidden', Boolean(wz.saved));
+  byId('zwNewDone').classList.toggle('hidden', !wz.saved);
+  if (!wz.saved) return;
+  byId('zwNewDoneText').textContent = aim.gee ? `Eingeschossen auf GEE ${wz.saved} m.` : `Eingeschossen: Fleck ${wz.saved} m.`;
+  const then = byId('btnZwThenSwitch');
+  then.classList.toggle('hidden', Boolean(combo.zeroGee));
+  then.textContent = `Weiter: auf ${wizardStartDistance(wz.saved, distanceOf(combo))} m umstellen ›`;
 }
 
 function renderTurn(prefix, clicks, side, ctx) {
@@ -164,12 +278,15 @@ function renderStep3(ctx) {
   del.textContent = wz.selected !== null ? 'Treffer löschen' : 'Letzten löschen';
   del.disabled = !wz.shots.length;
   const dev = wizardDeviation(ctx.aim, wz.shots, ctx.optic);
-  const d = dev ? checkDeviationText(dev, ctx.aim) : { where: wizardShotHint(ctx.zeroM, wz.shots.length), fix: '' };
+  const text = wz.mode === 'new' ? zeroInDeviationText : checkDeviationText;
+  const d = dev ? text(dev, ctx.aim) : { where: wizardShotHint(ctx.shootM, wz.shots.length), fix: '' };
   byId('zwWhere').textContent = d.where;
   byId('zwFix').textContent = d.fix;
   byId('zwFix').classList.toggle('hidden', !d.fix);
   byId('zwResult').className = `rounded-xl border px-3 py-2 space-y-0.5 ${!dev ? 'border-white/10' : d.fix ? 'border-gold-500/60 bg-gold-500/10' : 'border-emerald-500/60 bg-emerald-500/10'}`;
-  byId('btnZwAgain').classList.toggle('hidden', !d.fix);
+  const again = byId('btnZwAgain');
+  again.classList.toggle('hidden', !d.fix);
+  again.textContent = wz.mode === 'new' ? 'Gedreht – neue Serie' : 'Nachgedreht – neue Serie';
 }
 
 // Scheibe mit Sollpunkt, früheren Serien (blass) und der aktuellen Serie; gezoomt bleibt der Ausschnitt stehen
@@ -187,7 +304,7 @@ function renderTarget(ctx = context()) {
   }
   const dev = wizardDeviation(ctx.aim, wz.shots, ctx.optic);
   wrap.innerHTML = renderTargetSvg(ctx.face, {
-    R: viewHalf(view), cx: view.cx, cy: view.cy, caliberMm: ctx.caliber, aim, aimLabel: aimLabel(ctx.aim),
+    R: viewHalf(view), cx: view.cx, cy: view.cy, caliberMm: ctx.caliber, aim, aimLabel: ctx.label,
     shots: [
       ...wz.past.flat().map(p => ({ ...p, kind: 'other' })),
       ...wz.shots.map((p, i) => ({ ...p, kind: 'active', selected: i === wz.selected, label: String(i + 1) }))
@@ -234,7 +351,7 @@ function shotAt(p, half, preferSelected = false) {
 }
 
 const GESTURES = {
-  active: () => Boolean(wz && wz.step === 3 && context()?.face),
+  active: () => onTarget() && Boolean(context()?.face),
   view: () => view,
   grab: (p, half) => (armed ? null : shotAt(p, half, true)),
   pick: (p, half) => (armed ? null : shotAt(p, half)),
@@ -265,22 +382,31 @@ const act = (fn) => () => {
 
 async function next() {
   const ctx = context();
-  if (!ctx || !ctx.aim) return;
-  if (wz.step < WIZARD_STEPS) {
+  if (!ctx || !ctx.aim || !nextEnabled(ctx)) return;
+  if (wz.step < wizardSteps(wz.mode)) {
     wz.step += 1;
-    if (wz.step === 3) view = createPlotView();
+    if (onTarget()) view = createPlotView();
     byId(MODAL).firstElementChild.scrollTop = 0;
     return render();
   }
-  if (!wz.zeroReset) return;
-  if (await switchZero(ctx.combo, wz.toM)) closeZeroWizard();
+  if (wz.mode === 'switch') {
+    if (await switchZero(ctx.combo, wz.toM)) closeZeroWizard();
+    return;
+  }
+  // Neu einschießen: speichern (mit „Rückgängig“ im Hinweis), danach bleibt der Assistent für „Weiter: umstellen“ offen
+  if (wz.saved) return closeZeroWizard();
+  const saveM = zeroInTarget(ctx.combo, ctx.aim);
+  if (saveM && !(await switchZero(ctx.combo, saveM))) return;
+  if (!wz) return;
+  wz.saved = ctx.aim.gee || ctx.aim.atM;
+  render();
 }
 
 function leaveForNewTarget() {
   resume = { run: wz, targetIds: store.targets.map(t => t.id) };
   hideModal(MODAL);
   wz = null;
-  showToast('Leg die Scheibe an und öffne danach den Fleck-Assistenten wieder: Er macht bei den Kontrollschüssen weiter.');
+  showToast('Leg die Scheibe an und öffne danach den Fleck-Assistenten wieder: Er macht bei den Treffern weiter.');
   newTarget('grid');
 }
 
@@ -289,10 +415,25 @@ export function bindZeroWizardEvents() {
   onClick('btnZwClose', closeZeroWizard);
   onClick('btnZwBack', () => {
     if (!wz) return;
-    if (wz.step === 1) return closeZeroWizard();
+    const ctx = context();
+    if (!wz.mode || !ctx) return closeZeroWizard();
+    if (wz.step === 1) return wizardModes(ctx.combo).length > 1 ? act(() => chooseMode(null))() : closeZeroWizard();
     wz.step -= 1;
     render();
   });
+  onClick('btnZwModeNew', act(() => chooseMode('new')));
+  onClick('btnZwModeSwitch', act(() => chooseMode('switch')));
+  onClick('btnZwThenSwitch', act(() => {
+    const ctx = context();
+    if (ctx) wz = freshRun(ctx.combo, 'switch');
+  }));
+  byId('zwAtDistance').addEventListener('input', act(() => {
+    const m = toNumberOrNull(byId('zwAtDistance').value, 5, 1000);
+    const atM = m === null ? null : Math.round(m);
+    if (atM === wz.atM) return;
+    wz.atM = atM;
+    resetSeries();
+  }));
   onClick('btnZwNext', next);
   byId('zwDistance').addEventListener('input', act(() => {
     const m = toNumberOrNull(byId('zwDistance').value, 5, 2000);
@@ -326,8 +467,8 @@ export function bindZeroWizardEvents() {
     wz.past.push(wz.shots);
     wz.shots = [];
     wz.selected = null;
-    showToast(`Nachgedreht: ${clicksDirText(dev.upClicks, dev.rightClicks)}. Schieß jetzt die nächste Serie.`);
+    showToast(`${wz.mode === 'new' ? 'Gedreht' : 'Nachgedreht'}: ${clicksDirText(dev.upClicks, dev.rightClicks)}. Schieß jetzt die nächste Serie.`);
   }));
-  byId('zwZeroReset').addEventListener('change', act(() => { wz.zeroReset = byId('zwZeroReset').checked; }));
+  ['zwZeroReset', 'zwNewZeroReset'].forEach(id => byId(id).addEventListener('change', act(() => { wz.zeroReset = byId(id).checked; })));
   gestures = bindPlotGestures(byId('zwTargetWrap'), GESTURES);
 }

@@ -437,6 +437,14 @@ welche Datei was macht in der [README](../README.md#struktur).
   Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf Ringscheiben); die letzte Ringscheibe lässt sich nicht löschen.
   Datenformat 23: ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen
   (verworfen: Rasterscheibe als Ringscheibe ohne Maße tarnen, damit ältere sie verwerfen – verwirrt die Umwandlung alter Scheiben).
+- **Fleck-Assistent „Neu einschießen“** (Nutzer 2027-01-02, E1–E7 A): Der Assistent beginnt mit der Wahl „Neu einschießen“ oder „Für
+  eine weitere Entfernung umstellen“; ohne Fleck und bei „Auf GEE eingeschossen“ gleich „Neu einschießen“ (es sperren nur fehlende
+  Kombination und fehlender Klickwert). Drei Schritte: Entfernung (vorbelegt: Fleck, bei GEE die Einschieß-Entfernung, sonst 25 m),
+  Serien auf dieselbe Scheibe wie beim Umstellen, Speichern. Korrektur = Klicks zur Mitte (Winkel der Abweichung ÷ Klickwert, gerundet),
+  „Sitzt“ unter einem halben Klick je Richtung (E2); gedrehte Klicks zählen mit, frühere Serien blass. Bei GEE liegt der Sollpunkt um den
+  Hochschuss auf der Einschieß-Entfernung höher (`geeInfo` mit `checkM`), gespeichert wird die GEE, steht sie schon: „Abschließen“ (E3).
+  Nur der Fleck wird gespeichert (`switchZero`, mit „Rückgängig“; Messpunkte des alten Flecks aus), die Treffer nicht (E6); danach „Weiter:
+  auf … m umstellen“ (nicht bei GEE). Datenstruktur unverändert. Treffer per KI-Foto-Link einfügen: eigener PR (E7).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

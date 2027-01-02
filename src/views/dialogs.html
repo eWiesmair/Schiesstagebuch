@@ -228,7 +228,8 @@
   </div>
 
   <!-- ================= FLECK-ASSISTENT (ui/ballistics/zeroWizard.js, Nutzer 2027-01-02) ================= -->
-  <!-- Vom kurzen Fleck auf eine weitere Entfernung: 1 Höhe, 2 Seite, 3 Kontrollschüsse (nichts gespeichert), 4 Fleck umstellen -->
+  <!-- Zwei Wege (data-zw-step): „Umstellen“ vom kurzen Fleck auf eine weitere Entfernung: 1 Höhe, 2 Seite, 3 Kontrollschüsse
+       (nichts gespeichert), 4 Fleck umstellen; „Neu einschießen“: n1 Entfernung, 3 Serien (dieselbe Scheibe), n3 speichern -->
   <div id="zeroWizardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-3" role="dialog" aria-labelledby="zwHeading">
       <div class="flex items-start justify-between gap-2">
@@ -238,8 +239,27 @@
         </div>
         <button id="btnZwClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
       </div>
-      <div id="zwDots" class="grid grid-cols-4 gap-1.5" aria-hidden="true"><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span></div>
+      <div id="zwDots" class="grid grid-cols-4 gap-1.5" aria-hidden="true"></div>
       <p id="zwCombo" class="text-xs text-slate-400"></p>
+
+      <section data-zw-step="0" class="hidden space-y-2.5">
+        <button id="btnZwModeNew" type="button" class="w-full text-left rounded-xl bg-tactical-950 hover:bg-tactical-800 border border-gold-500/40 p-3 transition active:scale-[0.99]">
+          <span class="block text-base font-bold text-white">Neu einschießen</span>
+          <span class="block text-sm text-slate-300">Serie auf die Mitte, Treffer markieren, Korrektur-Klicks drehen, Fleck speichern</span>
+        </button>
+        <button id="btnZwModeSwitch" type="button" class="w-full text-left rounded-xl bg-tactical-950 hover:bg-tactical-800 border border-white/10 p-3 transition active:scale-[0.99]">
+          <span class="block text-base font-bold text-white">Für eine weitere Entfernung umstellen</span>
+          <span id="zwModeSwitchSub" class="block text-sm text-slate-300"></span>
+        </button>
+      </section>
+
+      <section data-zw-step="n1" class="hidden space-y-3">
+        <div class="space-y-1">
+          <label for="zwAtDistance" class="field-label">Einschießen auf (m)</label>
+          <input id="zwAtDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="5" class="h-11 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-bold text-white" />
+        </div>
+        <p id="zwPlanText" class="rounded-xl bg-tactical-950 border border-white/10 p-3 text-sm text-slate-200"></p>
+      </section>
 
       <section data-zw-step="1" class="space-y-3">
         <div class="space-y-1">
@@ -304,6 +324,25 @@
           <span>Türme stehen auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen</span>
         </label>
         <p id="zwDopeText" class="hidden text-xs text-slate-400"></p>
+      </section>
+
+      <section data-zw-step="n3" class="hidden space-y-3">
+        <div class="rounded-xl bg-tactical-950 border border-white/10 p-3">
+          <div class="field-label">Insgesamt gedreht</div>
+          <div id="zwNewTotal" class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>
+          <div id="zwNewDetail" class="text-sm text-slate-300"></div>
+        </div>
+        <p id="zwNewOpen" class="hidden rounded-xl border border-amber-400/40 bg-amber-400/10 p-2.5 text-xs text-amber-200">Die letzte Serie liegt noch neben dem Soll. Du kannst trotzdem speichern.</p>
+        <p id="zwNewSaveText" class="text-sm text-slate-300"></p>
+        <label class="flex items-start gap-3 min-h-[44px] cursor-pointer text-sm text-white">
+          <input id="zwNewZeroReset" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-[#D8B46E]" />
+          <span>Türme stehen auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen</span>
+        </label>
+        <p id="zwNewDopeText" class="hidden text-xs text-slate-400"></p>
+        <div id="zwNewDone" class="hidden space-y-2">
+          <p id="zwNewDoneText" class="rounded-xl border border-emerald-500/60 bg-emerald-500/10 p-2.5 text-sm text-emerald-200" role="status"></p>
+          <button id="btnZwThenSwitch" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 text-sm font-semibold text-gold-300 transition active:scale-[0.98]"></button>
+        </div>
       </section>
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">

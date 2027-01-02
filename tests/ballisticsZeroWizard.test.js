@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { normalizeWeather } from '../src/js/core/ballistics/atmosphere.js';
 import {
   aimLabel, aimOffsetText, checkDeviationText, WIZARD_BLOCKED, wizardShotHint, wizardStepTitle, wizardSwitchText, wizardTotalText,
-  wizardTurn, wizardTurnHint
+  wizardTurn, wizardTurnHint, zeroInDeviationText, zeroInLabel, zeroInPlanText, zeroInSaveText, zeroInStepTitle, zeroInTotalText
 } from '../src/js/core/ballistics/text.js';
-import { addFix, wizardAim, wizardBlocker, wizardDeviation, wizardStartDistance, wizardTotal } from '../src/js/core/ballistics/zeroWizard.js';
+import { geeInfo } from '../src/js/core/ballistics/zeroCompare.js';
+import {
+  addFix, wizardAim, wizardBlocker, wizardDeviation, wizardModes, wizardStartDistance, wizardSteps, wizardTotal, zeroInAim,
+  zeroInStartDistance, zeroInTarget
+} from '../src/js/core/ballistics/zeroWizard.js';
 
 const MRAD = { unit: 'mrad', clickValue: 0.1 };
 const KK = {
@@ -15,14 +19,19 @@ const KK = {
 };
 
 describe('Start', () => {
-  it('startet nicht bei GEE, ohne Fleck oder ohne Klickwert', () => {
+  it('startet ohne Kombination oder ohne Klickwert nicht; GEE und fehlender Fleck nur „Neu einschießen“ (E1 A)', () => {
     expect(wizardBlocker({ zeroDistanceM: 25 }, MRAD)).toBeNull();
-    expect(wizardBlocker({ zeroDistanceM: 100, zeroGee: true }, MRAD)).toBe('gee');
-    expect(wizardBlocker({ zeroDistanceM: null }, MRAD)).toBe('zero');
-    expect(wizardBlocker(null, MRAD)).toBe('zero');
+    expect(wizardBlocker({ zeroDistanceM: 100, zeroGee: true }, MRAD)).toBeNull();
+    expect(wizardBlocker({ zeroDistanceM: null }, MRAD)).toBeNull();
+    expect(wizardBlocker(null, MRAD)).toBe('combo');
     expect(wizardBlocker({ zeroDistanceM: 25 }, { unit: 'mrad', clickValue: null })).toBe('clicks');
     expect(wizardBlocker({ zeroDistanceM: 25 }, null)).toBe('clicks');
-    expect(WIZARD_BLOCKED.gee).toContain('GEE');
+    expect(WIZARD_BLOCKED.combo).toContain('Kombination');
+    expect(wizardModes({ zeroDistanceM: 25 })).toEqual(['new', 'switch']);
+    expect(wizardModes({ zeroDistanceM: 169, zeroGee: true })).toEqual(['new']);
+    expect(wizardModes({ zeroDistanceM: null })).toEqual(['new']);
+    expect(wizardSteps('new')).toBe(3);
+    expect(wizardSteps('switch')).toBe(4);
   });
 
   it('Ziel-Entfernung: Rechner-Entfernung, auf dem Fleck ein Vorschlag (E7 A, E8 A)', () => {
@@ -92,5 +101,60 @@ describe('Schritt 4: Umstellen', () => {
       detail: 'Höhe: ▲ 24 Klicks aus dem Rechner, ▲ 3 Klicks nachgedreht · Seite: 0 Klicks aus dem Rechner, L 1 Klick nachgedreht'
     });
     expect(wizardSwitchText(100)).toBe('Setz jetzt beide Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach rechnet der Rechner ab Fleck 100 m.');
+  });
+});
+
+describe('Neu einschießen (Nutzer 2027-01-02, E1–E7 A)', () => {
+  it('Entfernung beim Öffnen: Fleck, bei GEE die Einschieß-Entfernung, ohne Fleck 25 m', () => {
+    expect(zeroInStartDistance({ zeroDistanceM: 50 })).toBe(50);
+    expect(zeroInStartDistance({ zeroDistanceM: null })).toBe(25);
+    expect(zeroInStartDistance(null)).toBe(25);
+    expect(zeroInStartDistance({ zeroDistanceM: 169, zeroGee: true, geeCheckM: 50 }, 100)).toBe(50);
+    expect(zeroInStartDistance({ zeroDistanceM: 169, zeroGee: true }, 100)).toBe(100);
+  });
+
+  it('Sollpunkt in der Mitte; Klicks zur Mitte, „Sitzt“ unter einem halben Klick (E2 A)', () => {
+    const aim = zeroInAim(25);
+    expect(aim).toEqual({ atM: 25, dialM: 25, upClicks: 0, rightClicks: 0, upCm: 0, rightCm: 0, gee: null });
+    expect(zeroInAim(null)).toBeNull();
+    // 0,1 mrad auf 25 m = 2,5 mm: 18,6 mm tief → ▲ 7, 9 mm links → R 4 (Rechenbeispiel der Konzept-Karte)
+    const shots = [{ x: -9, y: -18.6 }, { x: -7, y: -20.6 }, { x: -11, y: -16.6 }];
+    const dev = wizardDeviation(aim, shots, MRAD);
+    expect(dev).toMatchObject({ upClicks: 7, rightClicks: 4 });
+    expect(zeroInDeviationText(dev)).toEqual({ where: 'Gruppe 1,9 cm unter, 0,9 cm links vom Soll.', fix: 'Drehen: ▲ 7 Klicks · R 4 Klicks.' });
+    const near = wizardDeviation(aim, [{ x: 1, y: -1 }, { x: 0, y: 1 }, { x: -0.5, y: 0.5 }], MRAD);
+    expect(near).toMatchObject({ upClicks: 0, rightClicks: 0 });
+    expect(zeroInDeviationText(near).fix).toBe('');
+    expect(zeroInDeviationText(near).where).toContain('Sitzt');
+    expect(zeroInLabel(aim)).toEqual(['Soll (Fleck 25 m)', 'im Haltepunkt']);
+  });
+
+  it('GEE: Sollpunkt um den Hochschuss höher, gespeichert wird die GEE (E3 A)', () => {
+    const info = geeInfo(KK, { checkM: 25 });
+    expect(info.checkM).toBe(25);
+    const aim = zeroInAim(25, info);
+    expect(aim.upCm).toBeCloseTo(info.checkCm, 6);
+    expect(aim.gee).toBe(info.gee);
+    expect(zeroInLabel(aim)[0]).toBe(`Soll (GEE ${info.gee} m)`);
+    expect(zeroInAim(25, { gee: 100, checkCm: null })).toBeNull();
+    expect(zeroInTarget({ zeroDistanceM: null, zeroGee: true }, aim)).toBe(info.gee);
+    expect(zeroInTarget({ zeroDistanceM: info.gee, zeroGee: true }, aim)).toBeNull();
+    expect(zeroInPlanText(zeroInAim(100, { gee: 169, checkCm: 4 }), 100)).toBe(
+      'Auf GEE eingeschossen: GEE 169 m. Halte auf die Mitte, auf 100 m sollen die Treffer 4,0 cm hoch sitzen. Schieß dann eine Serie (3–10 Schuss) und markiere die Treffer.'
+    );
+  });
+
+  it('Texte und was gespeichert wird', () => {
+    expect(zeroInStepTitle(2, 25)).toBe('Neu einschießen · Schritt 2 von 3 · Serie auf 25 m');
+    expect(zeroInStepTitle(3, 100, true)).toBe('Neu einschießen · Schritt 3 von 3 · GEE speichern');
+    expect(zeroInPlanText(zeroInAim(25), 25)).toBe('Halte auf die Mitte der Scheibe: Dort sollen die Treffer auf 25 m sitzen. Schieß dann eine Serie (3–10 Schuss) und markiere die Treffer.');
+    expect(zeroInPlanText(null, null)).toContain('Bitte gib die Entfernung ein');
+    expect(zeroInTotalText({ up: 7, right: 4 }, 2)).toEqual({ big: '▲ 7 Klicks · R 4 Klicks', detail: '2 Serien geschossen' });
+    expect(zeroInTotalText({ up: 0, right: 0 }, 1)).toEqual({ big: 'nichts gedreht', detail: '1 Serie geschossen' });
+    expect(zeroInTarget({ zeroDistanceM: 25 }, zeroInAim(25))).toBeNull();
+    expect(zeroInTarget({ zeroDistanceM: 100 }, zeroInAim(25))).toBe(25);
+    expect(zeroInTarget({ zeroDistanceM: null }, zeroInAim(50))).toBe(50);
+    expect(zeroInSaveText(zeroInAim(25), 25)).toBe('Setz jetzt beide Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach speichert der Assistent Fleck 25 m an der Kombination.');
+    expect(zeroInSaveText(zeroInAim(25), null)).toContain('Fleck 25 m steht schon an der Kombination.');
   });
 });

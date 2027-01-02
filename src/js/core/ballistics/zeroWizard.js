@@ -2,6 +2,8 @@
 // Entfernung (z. B. 100 m): 1 Höhe drehen, 2 Seite drehen, 3 Kontrollschüsse auf dem kurzen Fleck (Treffer nur im
 // Assistenten, nichts gespeichert; liegt die Gruppe daneben: nachdrehen und neue Serie), 4 Türme auf 0 und Fleck umstellen.
 // Rechnung wie „Kontrolle nach dem Drehen“ (zeroCheck.js): Fleck-Wetter, ohne Wind.
+// Zweiter Weg „Neu einschießen“ (Nutzer 2027-01-02, E1–E7 A): 1 Entfernung, 2 Serien auf die Mitte (bei GEE auf den
+// Hochschuss) mit Korrektur in Klicks, bis es sitzt, 3 Türme auf 0 und Fleck bzw. GEE speichern.
 import { computeGroupStats } from '../shotPlot.js';
 import { checkAim, checkDeviation, clickMradOf } from './zeroCheck.js';
 
@@ -10,12 +12,46 @@ export const WIZARD_STEPS = 4;
 export const WIZARD_MIN_SHOTS = 3;
 export const WIZARD_MAX_SHOTS = 10;
 
-/** Warum der Assistent nicht startet (oder null): 'gee' (Fleck = GEE), 'zero' (ohne Fleck), 'clicks' (ohne Klickwert, Prisma). */
+/** Warum der Assistent nicht startet (oder null): 'combo' (keine Kombination), 'clicks' (ohne Klickwert, Prisma). */
 export function wizardBlocker(combo, optic) {
-  if (!combo) return 'zero';
-  if (combo.zeroGee) return 'gee';
-  if (!(combo.zeroDistanceM > 0)) return 'zero';
+  if (!combo) return 'combo';
   return optic && clickMradOf(optic) !== null ? null : 'clicks';
+}
+
+/**
+ * Wege des Assistenten (E1 A): 'new' = neu einschießen, 'switch' = vom Fleck auf eine weitere Entfernung umstellen.
+ * Ohne Fleck und bei „Auf GEE eingeschossen“ (die GEE bestimmt den Fleck) nur 'new'.
+ */
+export const wizardModes = (combo) => (combo && !combo.zeroGee && combo.zeroDistanceM > 0 ? ['new', 'switch'] : ['new']);
+
+/** Schritte je Weg. */
+export const wizardSteps = (mode) => (mode === 'new' ? ZERO_IN_STEPS : WIZARD_STEPS);
+export const ZERO_IN_STEPS = 3;
+
+/**
+ * Neu einschießen, Entfernung beim Öffnen: bei GEE die Einschieß-Entfernung (geeCheckM, sonst checkM aus der GEE-Rechnung),
+ * sonst der eingetragene Fleck, ohne Fleck 25 m.
+ */
+export function zeroInStartDistance(combo, geeCheckM = null) {
+  if (combo && combo.zeroGee) return combo.geeCheckM || geeCheckM || 100;
+  return combo && combo.zeroDistanceM > 0 ? combo.zeroDistanceM : 25;
+}
+
+/**
+ * Sollpunkt beim Neu-Einschießen auf atM (E3 A): die Mitte; bei GEE (gee = geeInfo mit checkM = atM aus zeroCompare.js)
+ * so hoch, wie die GEE auf atM verlangt. Form wie checkAim (dialM = atM, nichts gedreht), dazu gee (m) bzw. null.
+ */
+export function zeroInAim(atM, gee = null) {
+  if (!(atM > 0)) return null;
+  if (gee && (gee.checkCm === null || gee.checkCm === undefined)) return null;
+  return { atM, dialM: atM, upClicks: 0, rightClicks: 0, upCm: gee ? gee.checkCm : 0, rightCm: 0, gee: gee ? gee.gee : null };
+}
+
+/** Was nach dem Einschießen gespeichert wird: die GEE bzw. die Entfernung; null = steht schon so an der Kombination. */
+export function zeroInTarget(combo, aim) {
+  if (!combo || !aim) return null;
+  const m = aim.gee || aim.atM;
+  return combo.zeroDistanceM === m ? null : m;
 }
 
 /**
