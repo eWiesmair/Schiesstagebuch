@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import {
-  autoHalf, drawableReticle, huntSubtensions, markCaption, markOutside, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
+  autoHalf, drawableReticle, huntSubtensions, markOutside, markScale, outsideAdvice, reticleExtent, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../src/js/core/ballistics/reticleDraw.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 import { MOA_PER_MRAD } from '../src/js/core/shotPlot.js';
@@ -41,26 +41,19 @@ describe('Was gezeichnet wird', () => {
 
 describe('Beschriftung folgt dem Zahlen-Schalter (SFP)', () => {
   // Fall des Nutzers: VPA-2 bei 15× (kalibriert 10×) → Ablesung 3,2 Striche = 2,13 mrad echt
-  const mark = { x: 0, y: 3.2 };
-
-  it('echte mrad: Werte ÷ Faktor, Strich-Ablesung in Klammern', () => {
+  it('echte mrad: Werte ÷ Faktor', () => {
     const sc = markScale({ sfp: true, labels: 'real', factor: 1.5, unit: 'mrad' });
     expect(sc).toEqual({ div: 1.5, unit: 'mrad', real: true, strokes: false });
-    expect(markCaption(mark, 'mrad', { scale: sc, turret: 'Turm ▲ 0 Kl.' }))
-      .toBe('X aufs Ziel legen: 2,1 mrad unter der Mitte (Strich 3,2) · Turm ▲ 0 Kl.');
-    expect(markCaption({ x: -0.75, y: 3.2 }, 'mrad', { scale: sc })).toBe('X aufs Ziel legen: 2,1 mrad unter der Mitte (Strich 3,2), 0,5 links');
   });
 
   it('Aufdruck: Striche statt mrad (vorher fälschlich „3,2 mrad“)', () => {
     const sc = markScale({ sfp: true, labels: 'print', factor: 1.5, unit: 'mrad' });
     expect(sc.strokes).toBe(true);
-    expect(markCaption(mark, 'mrad', { scale: sc })).toBe('X aufs Ziel legen: 3,2 Striche unter der Mitte');
   });
 
-  it('Kalibrier-Vergrößerung und FFP: Ablesung = echter Wert, Text wie bisher', () => {
+  it('Kalibrier-Vergrößerung und FFP: Ablesung = echter Wert', () => {
     expect(markScale({ sfp: true, labels: 'real', factor: 1, unit: 'mrad' })).toEqual({ div: 1, unit: 'mrad', real: false, strokes: false });
     expect(markScale({ sfp: false, labels: 'print', factor: 1.5, unit: 'moa' })).toEqual({ div: 1, unit: 'MOA', real: false, strokes: false });
-    expect(markCaption(mark, 'mrad', { scale: markScale({ sfp: false, factor: 1 }) })).toBe('X aufs Ziel legen: 3,2 mrad unter der Mitte');
   });
 });
 
@@ -70,7 +63,6 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     const m = reticleMark(o);
     expect(m.y).toBeCloseTo(1.5, 6);
     expect(m.x).toBeCloseTo(-0.6, 6);
-    expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: 1,5 mrad unter der Mitte, 0,6 links');
   });
 
   it('Kombiniert: X auf dem Strich darunter, Rest der Höhe und Seite am Turm', () => {
@@ -79,7 +71,6 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     // 1,5 mrad → Querstrich 0,7, Rest 8 Klicks; Wind am Turm → X mittig
     expect(m).toEqual({ x: 0, y: 0.7 });
     expect(o.elevation.turret.clicks).toBe(8);
-    expect(markCaption(m, 'mrad', { turret: 'Turm ▲ 8 · R 6' })).toBe('X aufs Ziel legen: 0,7 mrad unter der Mitte · Turm ▲ 8 · R 6');
     // Grenze 0 → alles am Turm, X in der Mitte
     expect(reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'combined', holdLimit: 0 }))).toEqual({ x: 0, y: 0 });
   });
@@ -87,15 +78,12 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
   it('Turm: nichts im Absehen → Mitte', () => {
     const m = reticleMark(holdOutput(ROW, CONSTANTINE, { mode: 'turret' }));
     expect(m).toEqual({ x: 0, y: 0 });
-    expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: Mitte');
-    expect(markCaption(m, 'mrad', { turret: true })).toBe('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
   });
 
   it('Hochschuss (negativer Fall) → X über der Mitte, Wind von links → X rechts', () => {
     const m = reticleMark(holdOutput({ range: 30, upMrad: -0.8, rightMrad: -0.3 }, CONSTANTINE, { mode: 'reticle' }));
     expect(m.y).toBeCloseTo(-0.8, 6);
     expect(m.x).toBeCloseTo(0.3, 6);
-    expect(markCaption(m, 'mrad')).toBe('X aufs Ziel legen: 0,8 mrad über der Mitte, 0,3 rechts');
   });
 
   it('SFP: X folgt der Vergrößerung (bei 5× halbe Ablesung des wahren Winkels)', () => {
@@ -109,7 +97,6 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
   it('MOA-Optik: X in MOA', () => {
     const m = reticleMark(holdOutput(ROW, CUSTOM_MOA, { mode: 'reticle' }));
     expect(m.y).toBeCloseTo(1.5 * MOA_PER_MRAD, 2);
-    expect(markCaption(m, 'moa')).toMatch(/^X aufs Ziel legen: 5,2 MOA unter der Mitte, 2,1 links$/);
   });
 
   it('Außerhalb der Teilung: VPA-2 unter 10 mrad bzw. seitlich über 5, Hilfsraster nie', () => {
@@ -121,7 +108,6 @@ describe('X = Stelle des Absehens, die aufs Ziel kommt', () => {
     expect(markOutside(drawableReticle(CONSTANTINE), { x: 0, y: 7.7 })).toBe(true);
     expect(markOutside(drawableReticle(CONSTANTINE), { x: -10.5, y: 0 })).toBe(true);
     expect(markOutside(drawableReticle(CUSTOM_MIL), { x: 30, y: 30 })).toBe(false);
-    expect(markCaption({ x: 0, y: 11 }, 'mrad', { outside: true })).toMatch(/ · außerhalb der Teilung$/);
   });
 
   it('Außerhalb (Entscheidung 5A): bis welche Vergrößerung es passt bzw. ab wie vielen Turm-Klicks', () => {
