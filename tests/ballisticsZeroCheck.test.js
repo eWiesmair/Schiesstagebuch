@@ -3,14 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeWeather } from '../src/js/core/ballistics/atmosphere.js';
 import { computeShots } from '../src/js/core/ballistics/shots.js';
-import { checkAimText, checkDeviationText, zeroControlText, zeroSwitchDopeText } from '../src/js/core/ballistics/text.js';
-import { checkAim, checkDeviation, clickMradOf, clickShiftCm, zeroControl } from '../src/js/core/ballistics/zeroCheck.js';
+import { checkAimText, checkDeviationText, zeroSwitchDopeText } from '../src/js/core/ballistics/text.js';
+import { checkAim, checkDeviation, clickMradOf, clickShiftCm } from '../src/js/core/ballistics/zeroCheck.js';
 
 const MRAD = { unit: 'mrad', clickValue: 0.1 };
 const base = { dragModel: 'g1', v0RefTempC: 15, tempCoef: 0, zeroRange: 25, zeroWeather: normalizeWeather({}), spin: null, optic: MRAD };
-// KK .22 lr: 327 m/s, BC 0,12, Visierhöhe 55 mm; .223: 884 m/s, BC 0,243, Visierhöhe 65 mm
+// KK .22 lr: 327 m/s, BC 0,12, Visierhöhe 55 mm
 const KK = { ...base, massGr: 40, bc: 0.12, v0Ref: 327, sightHeight: 0.055 };
-const AR = { ...base, massGr: 55, bc: 0.243, v0Ref: 884, sightHeight: 0.065 };
 
 describe('Klicks als Weg', () => {
   it('0,1 mrad je Klick: 0,25 cm auf 25 m; MOA umgerechnet; ohne Klickwert null', () => {
@@ -19,31 +18,6 @@ describe('Klicks als Weg', () => {
     expect(clickShiftCm(4, { unit: 'moa', clickValue: 0.25 }, 100)).toBeCloseTo(2.909, 3);
     expect(clickMradOf({ unit: 'mrad', clickValue: null })).toBeNull();
     expect(clickShiftCm(4, null, 25)).toBeNull();
-  });
-});
-
-describe('Kontrollzeile im Rechner (F1 A)', () => {
-  it('KK: Fleck 25 m, 100 m ▲ 24 Klicks → auf 25 m 6,0 cm hoch', () => {
-    const [row] = computeShots(KK, { ranges: [100], weather: KK.zeroWeather }).rows;
-    expect(row.upClicks).toBe(24);
-    const c = zeroControl({ upClicks: row.upClicks, rightClicks: 0 }, MRAD, 25);
-    expect(c.upCm).toBeCloseTo(6, 6);
-    expect(zeroControlText(c)).toBe('Kontrolle auf 25 m: nach ▲ 24 Klicks 6,0 cm hoch treffen');
-  });
-
-  it('.223: 100 m ▼ 14 Klicks → 3,5 cm tief; Seite nur, wenn gedreht', () => {
-    const [row] = computeShots(AR, { ranges: [100], weather: AR.zeroWeather }).rows;
-    expect(row.upClicks).toBe(-14);
-    expect(zeroControlText(zeroControl({ upClicks: -14, rightClicks: 0 }, MRAD, 25))).toBe('Kontrolle auf 25 m: nach ▼ 14 Klicks 3,5 cm tief treffen');
-    expect(zeroControlText(zeroControl({ upClicks: -14, rightClicks: -1 }, MRAD, 25)))
-      .toBe('Kontrolle auf 25 m: nach ▼ 14 Klicks und L 1 Klick 3,5 cm tief und 0,3 cm links treffen');
-  });
-
-  it('nichts gedreht, ohne Fleck oder ohne Klickwert: keine Zeile', () => {
-    expect(zeroControl({ upClicks: 0, rightClicks: 0 }, MRAD, 25)).toBeNull();
-    expect(zeroControl({ upClicks: 5, rightClicks: 0 }, MRAD, null)).toBeNull();
-    expect(zeroControl({ upClicks: 5, rightClicks: 0 }, { unit: 'moa', clickValue: 1, reticle: { holdOnly: true } }, 25)).toBeNull();
-    expect(zeroControlText(null)).toBe('');
   });
 });
 
@@ -109,12 +83,5 @@ describe('Fleck umstellen: Kombination', () => {
     expect(usedDopeCount(next)).toBe(0);
     expect(combo.zeroDistanceM).toBe(25);
     expect(comboWithZero({ id: 'x', zeroDistanceM: 25 }, 50).dope).toEqual([]);
-  });
-});
-
-describe('Texte im Rechner', () => {
-  it('Hinweis auf den Fleck-Assistenten', async () => {
-    const { zeroControlHint } = await import('../src/js/core/ballistics/text.js');
-    expect(zeroControlHint()).toBe('Der Fleck-Assistent (Symbol neben „Kombination“) führt Schritt für Schritt durch Drehen, Kontrollschüsse und Umstellen.');
   });
 });

@@ -23,19 +23,6 @@ export function clickShiftCm(clicks, optic, atM) {
 }
 
 /**
- * Kontrollzeile im Rechner (F1 A): nach den gedrehten Klicks { upClicks, rightClicks } trifft die Waffe auf dem Fleck
- * zeroM so weit daneben. Liefert { zeroM, upClicks, rightClicks, upCm, rightCm } oder null (ohne Klickwert, ohne Fleck,
- * nichts gedreht).
- */
-export function zeroControl({ upClicks, rightClicks }, optic, zeroM) {
-  if (!(zeroM > 0) || clickMradOf(optic) === null) return null;
-  const up = finite(upClicks) ? upClicks : 0;
-  const right = finite(rightClicks) ? rightClicks : 0;
-  if (!up && !right) return null;
-  return { zeroM, upClicks: up, rightClicks: right, upCm: clickShiftCm(up, optic, zeroM), rightCm: clickShiftCm(right, optic, zeroM) };
-}
-
-/**
  * Sollpunkt der Kontrollschüsse (F3 A, F4 A): auf atM geschossen, nachdem die Klicks für dialM gedreht wurden.
  * Gerechnet wie „Fleck vergleichen“: Fleck-Wetter, ohne Wind, Winkel und Erddrehung. Liefert { atM, dialM, upClicks,
  * rightClicks, upCm, rightCm } (Treffer über bzw. rechts vom Haltepunkt, cm) oder null (ohne Klickwert, Entfernung

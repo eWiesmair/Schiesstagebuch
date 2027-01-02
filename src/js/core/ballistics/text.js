@@ -335,18 +335,6 @@ export const geeStaleText = (geeM, zeroM) => `GEE jetzt ${geeM} m, eingetragen $
 const cmDir = (cm, side = false) => `${abs(cm)} cm ${side ? (cm < 0 ? 'links' : 'rechts') : (cm < 0 ? 'tief' : 'hoch')}`;
 const clicksDir = (n, side = false) => `${dirMark(n, side)} ${plural(Math.abs(n), 'Klick', 'Klicks')}`;
 
-/** Rechner (F1 A): „Kontrolle auf 25 m: nach ▲ 24 Klicks 6,0 cm hoch treffen“ (Seite nur, wenn sie gedreht wird). */
-export function zeroControlText(c) {
-  if (!c) return '';
-  const turns = [];
-  const hits = [];
-  if (c.upClicks) { turns.push(clicksDir(c.upClicks)); hits.push(cmDir(c.upCm)); }
-  if (c.rightClicks) { turns.push(clicksDir(c.rightClicks, true)); hits.push(cmDir(c.rightCm, true)); }
-  return turns.length ? `Kontrolle auf ${c.zeroM} m: nach ${turns.join(' und ')} ${hits.join(' und ')} treffen` : '';
-}
-
-/** Hinweis unter der Kontrollzeile: Der Fleck-Assistent führt durch Drehen, Kontrolle und Umstellen (Nutzer 2027-01-02). */
-export const zeroControlHint = () => 'Der Fleck-Assistent (Symbol neben „Kombination“) führt Schritt für Schritt durch Drehen, Kontrollschüsse und Umstellen.';
 
 /** Trefferbild (F4 A): „Gedreht für 100 m: ▲ 24 Klicks · Soll auf 25 m 6,0 cm hoch“. */
 export function checkAimText(aim) {

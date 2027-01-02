@@ -413,8 +413,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   Rechnung; kein Feld); KI-Munitionslink `gee`. Fleck vergleichen: GEE-Kasten nur mit Häkchen, folgt der Zielgröße, Start dann ±4 cm.
   Datenformat 21 (ältere Versionen verwerfen die neuen Felder; der eingetragene Fleck bleibt richtig).
 - **Kurz einschießen, weit treffen** (Nutzer 2027-01-01, F1–F4 A): Fleck bleibt die kurze Entfernung (z. B. 25 m), der Rechner zeigt die
-  Klicks für die weite. Kontrollzeile nur im Modus „Turm“ in den Details, sobald die Entfernung nicht der Fleck ist: gedrehte (gerundete)
-  Klicks × Klickwert × Fleck, Seite nur, wenn gedreht (verworfen: nur bei Fleck bis 50 m, nur auf „Fleck vergleichen“). „Fleck auf … m
+  Klicks für die weite. Die Kontrollzeile in den Rechner-Details („Kontrolle auf 25 m: nach ▲ 24 Klicks …“) hat der Nutzer am 2027-01-02
+  wieder entfernen lassen: Der Fleck-Assistent zeigt dasselbe Schritt für Schritt. „Fleck auf … m
   umstellen“ mit Rückfrage (Türme auf 0) und „Rückgängig“, nicht bei „Auf GEE eingeschossen“; die Messpunkte gelten gegenüber dem alten Fleck
   und werden ausgeschaltet (`use: false`), der Abgleich bleibt; die Entfernung des Rechners bleibt stehen (verworfen: kein Knopf). Im Eintrag
   „Kontrolle nach dem Drehen“ unter „Für die Ballistik“: Sollpunkt im Trefferbild (gold), Lage der Gruppe und Nachdrehen in Klicks, die
