@@ -374,7 +374,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   `refreshView('ballistics')`.
 - `shotConditions` (`ui/ballistics/calcState.js`) liefert die Grundlage; die Abgleich-Vorschau rechnet mit zwei eigenen Grundlagen.
 - Texte zur Seite nennen beim Absehen die Lage des **Treffers**, nicht die Korrektur der Waffe (Nutzer 2026-12-27): Marke, „Ohne Korrektur …“ und
-  „Grund seitlich …“ zeigen in dieselbe Richtung. Verworfen: „wahr … hoch, … links“ neben „Marke … rechts“ (verwirrte), Drall-Abdrift abschaltbar.
+  „Grund Seite“ zeigen in dieselbe Richtung. Verworfen: „wahr … hoch, … links“ neben „Marke … rechts“ (verwirrte), Drall-Abdrift abschaltbar.
+- Gründe für Höhe und Seite als Liste (Nutzer 2027-01-02, E1–E4 A): je Grund eine Zeile „Name … Wert Pfeil“, Pfeile im Stil der App (▲ ▼ ◀ ▶),
+  Grund mit Wert 0 ohne Pfeil; Turm: je im eigenen Kasten, Absehen/Kombiniert: zwei Spalten; bleibt in den Details (zugeklappt). Verworfen: Emoji-Pfeile
+  (sehen je Handy anders aus), Fließtext unter den Kästen. Daten: `sideCauses`/`heightCauses` in `core/ballistics/text.js`, Anzeige `causeBlock` in `ui/ballistics/view.js`.
 - Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.
