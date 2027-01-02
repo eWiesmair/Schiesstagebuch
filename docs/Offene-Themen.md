@@ -3,10 +3,10 @@
 Die eine Liste für alles, was offen ist: testen, entscheiden, bauen. Der aktuelle Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md),
 was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen (es steht in den PRs).
 
-Stand: 2027-01-02, nach #337 Punkt für Punkt am Code abgeglichen. Es ist kein konkreter Fehler der App bekannt.
+Stand: 2027-01-02, nach #338 Punkt für Punkt am Code abgeglichen. Es ist kein konkreter Fehler der App bekannt.
 
 - **Als Nächstes am Stand:** „Kurz einschießen“, „KI-Auftrag mit Rasterscheibe“ und „Rasterscheibe im Tagebuch“ (Abschnitt 1).
-- **Als Nächstes zu bauen:** „Ballistik ohne Scrollen“ (Abschnitt 2), zuerst Konzept-Karte.
+- **Als Nächstes zu bauen:** Ballistik-Rechner auf der Garmin-Uhr (Abschnitt 2), zuerst Konzept-Karte.
 - Themen aus Abschnitt 2 sind sichtbar: zuerst Konzept-Bild mit Auswahl A/B/C, gebaut wird erst nach „ok“ (`CLAUDE.md`).
 
 ## 1. Zu testen (nur am echten Gerät möglich)
@@ -38,6 +38,8 @@ Stand: 2027-01-02, nach #337 Punkt für Punkt am Code abgeglichen. Es ist kein k
 - [ ] **KI-Absehen (#320):** Maßzeichnung an die KI, beide Links aus einer Antwort (Tippen und „Antwort einfügen“), Vorschau mit der Zeichnung vergleichen.
 
 ### Am Handy, ohne Stand
+- [ ] **Ballistik ohne Scrollen (#338):** Ergebnis und ganzes Absehen am eigenen Handy ohne Scrollen sichtbar (Wetter darunter, Entfernung in einer Zeile,
+  kleineres App-Symbol)?
 - [ ] **Ballistik-Rechner (#300, #304):** „Details“ und die Knöpfe im Vollbild.
 - [ ] **Kompass und „Wetter abrufen“ mit Windrichtung:** auf Android und iPhone.
 - [ ] **Fleck vergleichen (#323):** Link neben „Kombination“ gut treffbar, Tippen in die Kurve, Zurück-Taste führt zum Rechner; mit eigener Kombination plausibel?
@@ -83,11 +85,6 @@ Verbinden mit echtem Schlüssel und Abholen des Kalenders klappen (2026-12-25).
   (seit #334 als Liste mit Pfeilen); Steiner 4A-I.
 
 ## 2. Mögliche nächste Themen
-
-### Ballistik ohne Scrollen (vom Nutzer gewünscht, 2027-01-02)
-- Wetter unter das Absehen, Kopf des Absehens nach unten, Abstand unter dem App-Kopf bei Ballistik und Startseite wie bei Erfassen. Heute steht die Zeile
-  Wind/Wetter in `src/views/ballistics.html` noch über Ausgabe und Absehen.
-- Einstieg: Konzept-Karte.
 
 ### Garmin Connect (zurückgestellt)
 - Konzept vom 2026-12-28: [Garmin-Konzept.md](Garmin-Konzept.md). Bild hochladen und Puls/Dauer holen sind kostenlos möglich, Schreiben nur inoffiziell.

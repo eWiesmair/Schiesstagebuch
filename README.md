@@ -352,8 +352,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Mitglied seit, Verband, Lizenz-Nr.) für den Trainingsnachweis (Nachweis) – Formulare einspaltig (eine Zeile je Feld).
   Reihenfolge: Munition, Waffen, Scheiben, Wertungsmodi, Schütze, Vereine, Schießstände.
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
-  Kombinationen) – **Rechner** (kompakt: oben Kombination und Entfernung, gleich darunter Ausgabe, Ergebnis und Absehen):
-  Kombination wählen, Entfernung (Zahl mit − / + im Schritt des Tafel-Raster, Zahl eintippbar). Darunter eine zugeklappte Zeile
+  Kombinationen) – **Rechner** (kompakt: oben Kombination und Entfernung, gleich darunter Ausgabe, Ergebnis und Absehen, am Handy
+  ohne Scrollen): Kombination wählen, Entfernung in einer Zeile (Zahl mit − / + im Schritt des Tafel-Raster, Zahl eintippbar).
+  Am Handy unter dem Absehen (am PC rechts bei den Eingaben) eine zugeklappte Zeile
   „Wind 0 · Wetter 15 °C · 980 hPa (Fleck)“ mit **Ändern** (gold, sobald Wind oder Winkel nicht 0 sind); aufgeklappt mit den
   Überschriften Wind, Wetter und Winkel, Erddrehung: Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter
   (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem Fleck-Wetter) und Schusswinkel. Wind und Winkel beginnen bei jedem
@@ -396,9 +397,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   (Fall → unter der Mitte, Wind von rechts → links); Kombiniert = grüner Kreis „Turm ▲ 2 · R 14“ in der Mitte, X auf dem
   Strich (ohne „ohne Korrektur“, es läge dicht am X); Turm = X in der Mitte mit den Klicks und grau „ohne Korrektur“. VPA-2 schreibt
   an die Striche wahlweise die **echten mrad** bei der eingestellten Vergrößerung oder den **Aufdruck** (2, 4 … 10);
-  die Beschriftung folgt diesem Schalter: bei „echte mrad“ nennen große Zeile, Schild am X und Bildunterschrift die
+  die Beschriftung folgt diesem Schalter: bei „echte mrad“ nennen große Zeile und Schild am X die
   Marke in echten mrad (Strich-Ablesung dazu, z. B. „Marke 2,1 mrad“ · „Strich 3,2“), bei „Aufdruck“ in Strichen
-  („Marke 3,2“ · „3,2 Striche unter der Mitte“); die Zahlen stehen mittig neben ihrem Strich und über dem X, das X liegt hinter den Strichen, das Schild steht links der Achse.
+  („Marke 3,2“); eine Zeile unter dem Bild gibt es nicht (Name und „Groß ›“ stehen dort); die Zahlen stehen mittig neben ihrem Strich und über dem X, das X liegt hinter den Strichen, das Schild steht links der Achse.
   Im Rechner steht das Absehen immer im Haltebereich und in **Nacht** (dunkles Glas, helle Striche), ohne Knöpfe; die Knöpfe
   gibt es im Vollbild „Groß“: Zahlen echte mrad/Aufdruck (gilt auch im Rechner), Nacht/Tag (nur Vollbild, Standard Nacht,
   beides gemerkt auf dem Gerät) und die Ansicht VPA-2: **Haltebereich** (ganzer Vorhalte-Baum), **Strichplatte**, **Gesamt**, **Mitte**. Liegt der Haltepunkt außerhalb der Teilung: X rot am

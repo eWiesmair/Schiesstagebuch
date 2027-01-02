@@ -2,7 +2,7 @@
 // Nacht ohne Knöpfe; Ansicht, Zahlen und Nacht/Tag wählt man im Vollbild „Groß“ (Nutzer 2026-12-29, E3 A).
 import { fieldOfView, magRange, opticReticle, viewMags } from '../../core/ballistics/hold.js';
 import {
-  drawableReticle, markCaption, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
+  drawableReticle, outsideAdvice, reticleMark, reticleSvg, reticleViews, viewFrame
 } from '../../core/ballistics/reticleDraw.js';
 import { combinedTurretTag, holdTag, magText, markTag, turretTag } from '../../core/ballistics/text.js';
 import { formatFixed } from '../../core/format.js';
@@ -139,10 +139,8 @@ export function renderReticle(combo, optic, o) {
   const scale = scaleOf(optic, o);
   const t = o.elevation.turret;
   let marks;
-  let caption;
   if (o.mode === 'turret') {
     marks = { ghost, tag: turretTag(o), line: null };
-    caption = markCaption(mark, drawable.unit, { turret: true });
   } else {
     const turned = t ? combinedTurretTag(o) : null;
     marks = {
@@ -155,7 +153,6 @@ export function renderReticle(combo, optic, o) {
       outside: Boolean(advice),
       line: 'center'
     };
-    caption = markCaption(mark, drawable.unit, { turret: turned, outside: Boolean(advice), scale });
   }
   const focus = o.mode === 'turret' ? ghost : mark;
   const miniFrame = frameOf(drawable, ffp, 'auto', focus);
@@ -169,7 +166,6 @@ export function renderReticle(combo, optic, o) {
     labels: drawable.kind === 'vpa2' && sfp ? { mode: state.retLabels, factor: o.factor } : null,
     frame: frameOf(drawable, ffp, view, focus),
     label: grid ? 'Hilfsraster – nicht dein Absehen' : '',
-    caption,
     title: `${name}${ffp && view !== 'auto' ? ` · Ansicht ${magText(view)}` : ''}${opticReticle(optic).unverified ? ' · ungeprüft' : ''}`,
     sfp,
     magBox: (sfp && o.mode !== 'turret') || hunt,
@@ -184,7 +180,6 @@ export function renderReticle(combo, optic, o) {
     half: miniFrame.half, cx: miniFrame.cx, cy: miniFrame.cy, glass: miniFrame.glass, id: 'balRetMiniSvg', label: retView.label,
     smallMark: smallMarkOf(drawable, miniFrame.half), night: true
   }));
-  byId('balRetCap').textContent = caption;
   if (isReticleModalOpen()) renderReticleModal();
   return advice;
 }
@@ -206,7 +201,6 @@ function renderReticleModal() {
   }));
   renderViewChips();
   renderReticleOpts();
-  byId('balRetModalCap').textContent = retView.caption;
   byId('btnBalRetZoomIn').disabled = retZoom.z >= MAX_RET_ZOOM;
   byId('btnBalRetZoomOut').disabled = retZoom.z <= 1;
   const combo = currentCombo();

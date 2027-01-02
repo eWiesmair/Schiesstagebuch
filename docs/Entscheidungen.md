@@ -29,6 +29,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - App-Kopf (Nutzer 2026-12-25): Cloud-Status als Wolke, Zustand nur über die Farbe (grün/gelb/rot, offline grau durchgestrichen, weil das am Stand
   ohne Netz normal ist). Keine Zahlen und keine Zeichen in den Symbolen, „klein und kompakt“; Einzelheiten stehen im Titel. Stil
   `.header-icon` (`styles.css`). Verworfen: Zeichen in der Wolke.
+- App-Symbol im Kopf 32 px wie das Cloud-Symbol (Nutzer 2027-01-02). Erste Karte 12 px unter dem Kopf: Ansichten mit ausgeblendeten
+  Kästen vor der ersten Karte (Startseite, Ballistik) nutzen `flex flex-col gap-4` statt `space-y-4`, sonst zählt der Abstand des
+  ausgeblendeten Kastens mit.
 - Neuer Hinweis im App-Kopf = `registerHeaderHint` im `bind…Events` des Bereichs, nur solange etwas ansteht; `ui/headerHints.js` importiert keinen
   Bereich. Hinweise erscheinen erst nach dem Start (`startHeaderHints`), sonst schaltet der Start nach dem Antippen auf die Startseite zurück.
 - Rechtliches (Nutzer 2026-12-26): Alle Rechte vorbehalten, private Nutzung kostenlos. Im Vermerk steht nur „eWiesmair“, Kontakt über GitHub, kein Name oder
@@ -390,6 +393,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   „Absehen · Rest der Höhe“ wie im Modus Absehen (Zahlen nach dem Schalter „Zahlen“, „… cm höher halten“). Verworfen: eine große Zeile
   („▲ 37 Kl. + Marke 4,0 mrad · L 2 Kl.“, brach um und war schwer lesbar), ein Kasten mit drei Schritten.
 - Richtungszeichen am Turm (▲/▼ und L/R) bleiben vorerst (Nutzer 2027-01-02): ◀/▶ für die Seite verworfen, Buchstaben U/D wie auf den Türmen zurückgestellt.
+- Rechner am Handy ohne Scrollen (Nutzer 2027-01-02, E1–E6): Reihenfolge Kombination · Entfernung · Ausgabe · Ergebnis · Absehen
+  (Name und „Groß ›“ unter dem Bild) · Wetter-Zeile · Vergrößerung · Hinweise; am PC zwei Spalten wie bisher. Entfernung in einer Zeile,
+  Knöpfe 36 px wie Turm/Absehen/Kombiniert (44 px und zwei Zeilen verworfen). Zeile „X aufs Ziel legen …“ unter dem Absehen entfällt
+  auch im Vollbild (Angaben stehen in großer Zeile und Schild am X; Warnung „außerhalb der Teilung“ unter den Kästen).
 - Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.

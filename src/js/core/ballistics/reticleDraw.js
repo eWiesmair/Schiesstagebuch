@@ -132,25 +132,6 @@ export function markScale({ sfp = false, labels = 'print', factor = 1, unit = 'm
   return { div: 1, unit: 'Striche', real: false, strokes: true };
 }
 
-/**
- * Beschriftung unter der Grafik, z. B. „X aufs Ziel legen: 1,2 mrad unter der Mitte, 0,8 links“.
- * mark in Absehen-Strichen (Ablesung); scale aus markScale: echte Werte mit „= Strich …“ bzw. „… Striche“.
- * opts: { turret: Text der Turm-Klicks (Kombiniert) bzw. true im Modus Turm, outside: Hinweis-Text bzw. true, scale }
- */
-export function markCaption(mark, unit, { turret = null, outside = false, scale = null } = {}) {
-  if (turret === true) return 'Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht';
-  const sc = scale || markScale({ unit });
-  const parts = [];
-  if (Math.abs(mark.y) >= 0.05) {
-    parts.push(`${formatFixed(Math.abs(mark.y) / sc.div)} ${sc.unit} ${mark.y > 0 ? 'unter' : 'über'} der Mitte${sc.real ? ` (Strich ${formatFixed(Math.abs(mark.y))})` : ''}`);
-  }
-  if (Math.abs(mark.x) >= 0.05) parts.push(`${formatFixed(Math.abs(mark.x) / sc.div)} ${mark.x < 0 ? 'links' : 'rechts'}`);
-  let text = `X aufs Ziel legen: ${parts.length ? parts.join(', ') : 'Mitte'}`;
-  if (turret) text += ` · ${turret}`;
-  if (outside) text += ` · ${typeof outside === 'string' ? outside : 'außerhalb der Teilung'}`;
-  return text;
-}
-
 // Ansicht-Knöpfe (Entscheidung 4A) für Absehen mit fester Zeichnung; FFP mit Sehfeld hat eigene Knöpfe (1×–8×)
 const VPA2_VIEWS = [['auto', 'Haltebereich'], ['ret', 'Strichplatte'], ['all', 'Gesamt'], ['mid', 'Mitte']];
 const OWN_VIEWS = [['auto', 'Haltebereich'], ['all', 'Gesamt']];
