@@ -72,21 +72,22 @@ function identify(session, weapons, { innerZone }) {
   if (mode === 'ipsc') {
     const factor = session.ipscFactor === 'major' ? 'Major' : 'Minor';
     const key = `${weaponKey}|ipsc|${factor}`;
-    return { ...base, key, plotKey: key, title: 'IPSC', subtitle: factor };
+    return { ...base, key, plotKey: key, title: 'IPSC', heading: 'IPSC', stance: '', subtitle: factor };
   }
   const dist = distanceOf(session);
   const { position, supportFront, movingTarget } = getStance(session);
-  const title = [dist.label, describeStance(session), movingTarget ? 'bewegt' : ''].filter(Boolean).join(' · ');
+  const stance = [describeStance(session), movingTarget ? 'bewegt' : ''].filter(Boolean).join(' · ');
+  const names = { heading: dist.label, stance, title: [dist.label, stance].filter(Boolean).join(' · ') };
   // ohne Angabe bleibt der Schlüssel wie früher
   const end = [position, supportFront && `auf:${supportFront}`, movingTarget && 'bewegt'].filter(Boolean).map(k => `|${k}`).join('');
   if (mode === 'plates') {
     const key = `${weaponKey}|plates|${dist.key}${end}`;
-    return { ...base, key, plotKey: key, title, subtitle: 'Fallscheiben' };
+    return { ...base, ...names, key, plotKey: key, subtitle: 'Fallscheiben' };
   }
   if (mode === 'group') {
     const target = gridTargetOrDefault(session.target);
     const key = `${weaponKey}|group|${dist.key}|${target.id}${end}`;
-    return { ...base, target, key, plotKey: key, title, subtitle: `${target.name}, Streuung` };
+    return { ...base, ...names, target, key, plotKey: key, subtitle: `${target.name}, Streuung` };
   }
   const own = resolveSessionScoring(session);
   const { target } = own;
@@ -99,9 +100,9 @@ function identify(session, weapons, { innerZone }) {
   const head = `${weaponKey}|rings|${dist.key}|${target ? target.id : ''}`;
   const tail = `${wild ? '|wild' : ''}${end}`;
   return {
-    ...base, target, own, innerScoring: scoring.innerScoring, ringMax: scoring.ringMax,
+    ...base, ...names, target, own, innerScoring: scoring.innerScoring, ringMax: scoring.ringMax,
     key: `${head}|${merged ? 'innen' : own.ringMax}${tail}`, plotKey: `${head}|${both ? 'innen' : own.ringMax}${tail}`,
-    title, subtitle: wild ? `${sheet} (Wild)` : sheet
+    subtitle: wild ? `${sheet} (Wild)` : sheet
   };
 }
 
@@ -132,16 +133,22 @@ function toItem(discipline, session) {
   return { session, shots: stats.totalShots, value, weight: metric.weight(stats), own: discipline.own };
 }
 
-// „inkl. 1–10 + X, umgerechnet“: Einträge der Disziplin mit anderer Wertung der Innenzone ('' = keine)
-function describeConverted(discipline) {
+// „1–10 + X“: andere Wertung der Innenzone unter den Einträgen der Disziplin ('' = keine)
+function otherScoringOf(discipline) {
   const other = discipline.items.find(i => i.own && i.own.innerScoring !== discipline.innerScoring);
-  return other ? `inkl. ${describeScoring(discipline.target, other.own)}, umgerechnet` : '';
+  return other ? describeScoring(discipline.target, other.own) : '';
+}
+
+function finishDiscipline({ own, ...discipline }, pool) {
+  const otherScoring = otherScoringOf(discipline);
+  return { ...discipline, otherScoring, converted: otherScoring && `inkl. ${otherScoring}, umgerechnet`, pool };
 }
 
 /**
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
  * options: Einstellung analysisOptions (core/analysisOptions.js).
  * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend · Zweibein“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
+ *    heading („100 m“ bzw. „IPSC“) und stance („Liegend · Zweibein · bewegt“ oder '') – Titel in Teilen für die Übersicht, otherScoring („1–10 + X“ oder ''),
  *    converted („inkl. 1–10 + X, umgerechnet“ oder ''), items: [{ session, shots, value, weight, own, rounds (nur Streuung: measureRounds) }] (älteste zuerst),
  *    pool: Einträge mit gemeinsamer Trefferlage (auch die anderer Wertung der Innenzone), älteste zuerst }] – Beschriftung und Maße vom neuesten Eintrag.
  */
@@ -159,8 +166,15 @@ export function groupByDiscipline(sessions, weapons = [], options = DEFAULT_ANAL
   });
   const last = (d) => d.items[d.items.length - 1].session;
   return [...map.values()]
-    .map(({ own, ...d }) => ({ ...d, converted: describeConverted(d), pool: pools.get(d.plotKey) }))
+    .map(d => finishDiscipline(d, pools.get(d.plotKey)))
     .sort((a, b) => chronological(last(b), last(a)));
+}
+
+/** Auswahl „Waffe + Kaliber“ der Übersicht (wie die Überschriften), alphabetisch: [[weaponKey, „Glock 17 · 9 mm“]] */
+export function weaponOptions(disciplines) {
+  const byKey = new Map();
+  disciplines.forEach(d => { if (!byKey.has(d.weaponKey)) byKey.set(d.weaponKey, d.weapon); });
+  return [...byKey].sort((a, b) => a[1].localeCompare(b[1], 'de'));
 }
 
 /** Nur Einträge dieser Art ('training' | 'competition'; leer = alle) */

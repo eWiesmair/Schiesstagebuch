@@ -141,6 +141,10 @@ welche Datei was macht in der [README](../README.md#struktur).
   Backup): „Nur Trefferlage gemeinsam“ (Standard, Zahlen wie auf dem Zettel) · „Alles gemeinsam, Innenzone als eigene Zahl“ · „… als X“ (eine Disziplin,
   X ↔ höchster Ring + 1 umgerechnet, Hinweis „inkl. …, umgerechnet“). Texte ohne feste Zahlen (es gibt auch 1–11 + X und 1–12). Verworfen: Umschalter auf der
   Analyse-Seite (Liste springt um), Stufe „ganz getrennt“ (die Lage ist dieselbe).
+- Übersicht (Nutzer 2027-01-02): Kacheln „Einträge“ und „Schüsse“ entfallen (zu viel Platz für wenig Info), dort steht eine Auswahl „Waffe + Kaliber“ wie die
+  Überschriften (gerätebezogen nur bis zum Neustart, nicht gespeichert; „Schüsse je Waffe“ zeigt immer alle). Zeile: Distanz mit Anzahl, Anschlag, Scheibe mit beiden
+  Wertungen „Präzision 1–11 | 1–10 + X“ (E1 C); „inkl. …, umgerechnet“ nur auf der Detailseite. Verworfen: eine kompakte Karte je Waffe, Titel über die volle Breite,
+  Filter für Distanz und Scheibe, Waffen zum Antippen, Filter-Knopf wie im Tagebuch, Filter nach Kombination (die Optik steht nicht im Eintrag).
 - Bei Langwaffen trennt auch der Anschlag die Disziplinen (Nutzer 2026-12-30, E3 A), sonst drückt stehend den Schnitt von liegend. Einträge ohne Angabe bleiben
   eine eigene Disziplin mit dem bisherigen Schlüssel. Verworfen: gemeinsame Disziplin mit Tabelle „Anschlag im Vergleich“.
 - Dazu trennen Auflage vorne und bewegtes Ziel; die Auflage hinten nicht, sie steht als Vergleichstabelle (Nutzer 2026-12-31, E2 A). Verworfen: alle vier Angaben

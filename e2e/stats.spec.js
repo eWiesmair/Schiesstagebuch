@@ -57,13 +57,39 @@ test('Übersicht trennt Waffe, Kaliber, Distanz und Scheibe; Startseite zeigt di
   await visible(page, 'viewHome');
   await page.click('#homeTrendsAll');
   await visible(page, 'statsOverview');
-  await expect(page.locator('#kpiSessions')).toHaveText('13');
-  await expect(page.locator('#kpiShots')).toHaveText('130');
   await expect(page.locator('#disciplineList h2')).toHaveText(['Büchse · .308', 'Glock 17 · 9 mm']);
   await expect(page.locator('#disciplineList button')).toHaveCount(3);
   await expect(row(page, 'Schnellfeuer')).toContainText('● gleich');
   await expect(row(page, '25 m').filter({ hasText: 'Präzision' })).toContainText('▼ schwächer');
   await expect(page.locator('#viewStats')).not.toContainText('%'); // kein Gesamtwert über alle Disziplinen
+});
+
+test('Auswahl „Waffe + Kaliber“: zeigt nur diese Waffe, bleibt nach der Detailseite, fällt auf „Alle Waffen“ zurück', async ({ page }) => {
+  await page.click('#homeTrendsAll');
+  const weapon = page.locator('#statsWeapon');
+  const titles = page.locator('#disciplineList h2');
+  await expect(weapon.locator('option')).toHaveText(['Alle Waffen', 'Büchse · .308', 'Glock 17 · 9 mm']);
+  await weapon.selectOption({ label: 'Glock 17 · 9 mm' });
+  await expect(titles).toHaveText(['Glock 17 · 9 mm']);
+  await expect(page.locator('#disciplineList button')).toHaveCount(2);
+  await expect(weapon).toHaveClass(/chip-on/);
+  await expect(page.locator('#weaponStatsTableBody tr')).toHaveCount(2); // Schüsse je Waffe: immer alle
+  await row(page, 'Schnellfeuer').click();
+  await visible(page, 'statsDetail');
+  await page.click('#btnStatsBack');
+  await expect(titles).toHaveText(['Glock 17 · 9 mm']);
+
+  // einziger Eintrag der gewählten Waffe gelöscht: wieder alle, bei nur einer Waffe ohne Auswahl
+  await weapon.selectOption({ label: 'Büchse · .308' });
+  await row(page, '100 m').click();
+  await page.locator('#trendChartContainer .chart-point circle[r="5"]').click();
+  await visible(page, 'viewEntry');
+  await page.click('#btnEntryDelete');
+  await page.click('#btnConfirmOk');
+  await goHome(page);
+  await page.click('#homeTrendsAll');
+  await expect(titles).toHaveText(['Glock 17 · 9 mm']);
+  await expect(weapon).toBeHidden();
 });
 
 test('Detailseite: Einschätzung, Trefferlage, Auswahl, Art, Munition; Zurück führt schrittweise heraus', async ({ page }) => {
@@ -178,7 +204,8 @@ test('Innenzone als X und als eigene Zahl: Trefferlage gemeinsam, auf Wunsch all
   await page.click('#homeTrendsAll');
   await expect(precision).toHaveCount(1);
   await expect(precision).toContainText('Präzision 1–11');
-  await expect(precision).toContainText('inkl. 1–10 + X, umgerechnet');
+  await expect(precision).toContainText('Präzision 1–11 | 1–10 + X');
+  await expect(precision).not.toContainText('umgerechnet'); // steht auf der Detailseite
   await expect(precision).toContainText('9 Einträge');
   await precision.click();
   await expect(page.locator('#statsDetailTitle')).toHaveText('25 m · Präzision 1–11');

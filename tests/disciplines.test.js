@@ -242,7 +242,7 @@ describe('Innenzone als X und als eigene Zahl (Einstellungen → Analyse)', () =
     const list = [session({ rounds: [['X', '9'], ['X', '10']] }), session({ ...PLUS, rounds: [['11', '9'], ['10', '10']] })];
     const [d] = groups(list, 'plus');
     expect(groups(list, 'plus')).toHaveLength(1);
-    expect(d).toMatchObject({ subtitle: 'Präzision 1–11', converted: 'inkl. 1–10 + X, umgerechnet', innerScoring: 'plus', ringMax: 11 });
+    expect(d).toMatchObject({ subtitle: 'Präzision 1–11', converted: 'inkl. 1–10 + X, umgerechnet', otherScoring: '1–10 + X', innerScoring: 'plus', ringMax: 11 });
     expect(d.items.map(i => i.value)).toEqual([10.25, 10]);
     expect(seriesAverages(d, d.items)).toEqual([{ index: 1, value: 10 }, { index: 2, value: 10.25 }]);
   });
@@ -255,7 +255,7 @@ describe('Innenzone als X und als eigene Zahl (Einstellungen → Analyse)', () =
     expect(d.items.map(i => i.value)).toEqual([9.75, 9.75]);
     expect(seriesAverages(d, d.items)).toEqual([{ index: 1, value: 9.5 }, { index: 2, value: 10 }]);
     // nur eine Wertung: nichts umgerechnet
-    expect(groups([list[0]], 'x')[0].converted).toBe('');
+    expect(groups([list[0]], 'x')[0]).toMatchObject({ converted: '', otherScoring: '' });
     const [both] = groups([plotted(0, 0), plotted(0, 0, 20, PLUS)], 'x');
     expect(collectPlot(both, both.items).others).toMatchObject({ points: 10, label: '1–11' });
   });

@@ -5,14 +5,14 @@ import { getCompetitionName } from '../core/competition.js';
 import { aggregateByWeapon } from '../core/analysis.js';
 import {
   averageSpread, averageValue, collectPlot, compareAmmo, compareFeelings, compareRearSupport, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
-  measuredItems, seriesAverages, shortVerdict
+  measuredItems, seriesAverages, shortVerdict, weaponOptions
 } from '../core/disciplines.js';
 import { feelingLabel, getFeeling } from '../core/feeling.js';
 import { getSessionType } from '../core/sessionType.js';
 import { getViewRadius, missText, ringRadius } from '../core/shotPlot.js';
 import { aggregateYearly, TREND_CHART_YEARLY_FROM } from '../core/trend.js';
 import { store } from '../store.js';
-import { addLine, byId, setChipOn } from './dom.js';
+import { addLine, byId, fillSelect, setChipOn } from './dom.js';
 import { openEntryView } from './entryView.js';
 import { feelingFace } from './feelingFace.js';
 import { renderLineChart } from './lineChart.js';
@@ -41,6 +41,10 @@ function thumbnail(discipline, trend) {
   return `<span class="flex h-full items-center justify-center bg-tactical-950 px-1 text-center text-xs font-bold text-gold-400">${discipline.mode === 'ipsc' ? 'IPSC' : 'Platten'}</span>`;
 }
 
+// „Liegend · Zweibein · bewegt“ nur zwischen den Angaben umbrechen
+const stanceHtml = (stance) => stance.split(' · ').map(part => `<span class="whitespace-nowrap">${escapeHtml(part)}</span>`).join(' · ');
+
+// Zeile: Distanz mit Anzahl, darunter der Anschlag, darunter die Scheibe mit den Wertungen „Präzision 1–11 | 1–10 + X“ (Nutzer 2027-01-02, E1 C)
 function disciplineRow(discipline) {
   const trend = disciplineTrend(discipline);
   const value = averageValue(trend.recent);
@@ -51,10 +55,12 @@ function disciplineRow(discipline) {
   btn.innerHTML = `
     <span class="block w-16 h-16 shrink-0 overflow-hidden rounded-xl" aria-hidden="true">${thumbnail(discipline, trend)}</span>
     <span class="min-w-0 flex-1">
-      <span class="block text-base font-bold text-white">${escapeHtml(discipline.title)}</span>
-      <span class="block truncate text-xs text-slate-300">${escapeHtml(discipline.subtitle)}</span>
-      ${discipline.converted ? `<span class="block truncate text-xs text-gold-400">${escapeHtml(discipline.converted)}</span>` : ''}
-      <span class="block text-xs text-slate-400">${plural(discipline.items.length, 'Eintrag', 'Einträge')}</span>
+      <span class="flex flex-wrap items-baseline gap-x-2">
+        <span class="text-base font-bold text-white">${escapeHtml(discipline.heading)}</span>
+        <span class="whitespace-nowrap text-xs text-slate-400">${plural(discipline.items.length, 'Eintrag', 'Einträge')}</span>
+      </span>
+      ${discipline.stance ? `<span class="block text-[13px] font-semibold leading-snug text-slate-200">${stanceHtml(discipline.stance)}</span>` : ''}
+      <span class="block text-xs text-slate-300">${escapeHtml(discipline.subtitle)}${discipline.otherScoring ? ` <span class="whitespace-nowrap"><span class="text-slate-500">|</span> ${escapeHtml(discipline.otherScoring)}</span>` : ''}</span>
     </span>
     <span class="shrink-0 text-right">
       <span class="block font-condensed text-2xl font-bold leading-tight text-white">${value === null ? '–' : getMetric(discipline).short(value)}</span>
@@ -63,11 +69,21 @@ function disciplineRow(discipline) {
   return btn;
 }
 
+// Auswahl „Waffe + Kaliber“, ab zwei Waffen sichtbar. Gibt es die gewählte nicht mehr (z. B. Eintrag gelöscht): wieder alle
+function renderWeaponFilter(disciplines) {
+  const options = weaponOptions(disciplines);
+  if (options.length < 2 || !options.some(([key]) => key === store.statsWeapon)) store.statsWeapon = '';
+  const select = byId('statsWeapon');
+  fillSelect(select, options, { first: ['', 'Alle Waffen'] });
+  select.value = store.statsWeapon;
+  select.classList.toggle('hidden', options.length < 2);
+  select.classList.toggle('chip-on', Boolean(store.statsWeapon));
+}
+
 function renderOverview() {
-  const disciplines = getDisciplines();
-  const items = disciplines.flatMap(d => d.items);
-  byId('kpiSessions').textContent = formatCount(items.length);
-  byId('kpiShots').textContent = formatCount(items.reduce((a, i) => a + i.shots, 0));
+  const all = getDisciplines();
+  renderWeaponFilter(all);
+  const disciplines = store.statsWeapon ? all.filter(d => d.weaponKey === store.statsWeapon) : all;
   byId('disciplineHint').classList.toggle('hidden', !disciplines.length);
 
   const list = byId('disciplineList');
@@ -297,6 +313,7 @@ export function bindStatsEvents() {
     page: name => (name === 'detail' ? name : null),
     open: page => { store.statsDetail.key = page === 'detail' ? lastKey : null; renderStatsView(); }
   });
+  byId('statsWeapon').addEventListener('change', (e) => { store.statsWeapon = e.target.value; renderStatsView(); });
   byId('disciplineList').addEventListener('click', (e) => {
     const row = e.target.closest('[data-discipline]');
     if (row) openDiscipline(row.dataset.discipline);
