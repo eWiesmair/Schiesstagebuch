@@ -34,9 +34,6 @@ export const magText = (m) => `${formatFixed(m, m % 1 ? 1 : 0)}×`;
 /** Grenze „Absehen bis“ im Modus „Kombiniert“: „Strich 6,0“ (Schritt 0,5) bzw. „Strich 20“ (MOA, Schritt 1); 0 = alles am Turm. */
 export const holdLimitText = (limit, step = 0.5) => (limit > 0 ? `Strich ${formatFixed(limit, step % 1 ? 1 : 0)}` : '0 – alles am Turm');
 
-/** Gedrehter Anteil im Modus „Kombiniert“ (elevation.turret): „▲ 30 Kl.“. */
-export const turretClicksText = (t) => `${dirMark(t.clicks)} ${Math.abs(t.clicks)} Kl.`;
-
 /** Nächste Haltemarke (nearestBdc): „Fallpunkt 5 genau“ bzw. „Fallpunkt 5, Ziel 0,3 unter den Punkt“; sonst null. */
 export function bdcText(bdc) {
   if (!bdc) return null;
@@ -84,14 +81,14 @@ export function combinedTurretTag({ elevation: e, windage: w }) {
 const cmText = (cm) => `${abs(cm, Math.abs(cm) < 0.95 ? 1 : 0)} cm`;
 
 /* Gründe für den Versatz als Liste (Nutzer 2027-01-02, E1–E4 A): je Grund Name, Strecke und Pfeil in Richtung des Treffers
- * (▲ ▼ ◀ ▶ wie am Turm), ohne Versatz „0“ ohne Pfeil. Die Anzeige steht in den Details. */
+ * (▲ ▼ ◀ ▶ wie am Turm), ohne Versatz „0 cm“ ohne Pfeil. Die Anzeige steht in den Details. */
 const CAUSE_DIRS = {
   right: { arrow: '▶', word: 'rechts' }, left: { arrow: '◀', word: 'links' },
   up: { arrow: '▲', word: 'hoch' }, down: { arrow: '▼', word: 'tief' }
 };
 
 function causeItem(name, m, pos, neg) {
-  if (isZero(m * 100)) return { name, value: '0', dir: null, arrow: '', label: `${name} 0` };
+  if (isZero(m * 100)) return { name, value: '0 cm', dir: null, arrow: '', label: `${name} 0 cm` };
   const dir = m > 0 ? pos : neg;
   const value = cmText(m * 100);
   return { name, value, dir, arrow: CAUSE_DIRS[dir].arrow, label: `${name} ${value} ${CAUSE_DIRS[dir].word}` };
@@ -113,54 +110,35 @@ export function sideCauses(row, o) {
 }
 
 /**
- * Was die Höhe außer dem Fall verschiebt: { title: 'Grund Höhe', items } mit Sprung und Coriolis (Lage des Treffers).
- * Nur, wenn beides zusammen mindestens 0,05 mrad ausmacht; sonst bzw. ohne Angaben null.
+ * Warum der Treffer in der Höhe liegt, wo er liegt: { title: 'Grund Höhe', items } mit Flugbahn (Fall gegenüber der
+ * Visierlinie, mit Fleck und Montagehöhe), Sprung und Coriolis (Lage des Treffers); zusammen = Treffer ohne Korrektur.
+ * Steht immer da (Nutzer 2027-01-02), ohne Angaben fehlen Sprung bzw. Coriolis.
  */
 export function heightCauses(row) {
-  const causes = [['Sprung', row.jumpM], ['Coriolis', row.coriolisUpM]].filter(([, m]) => Number.isFinite(m));
-  const total = causes.reduce((sum, [, m]) => sum + Math.abs((m / row.range) * 1000), 0);
-  if (!causes.length || total < 0.05) return null;
+  if (!Number.isFinite(row.dropM)) return null;
+  const part = (m) => (Number.isFinite(m) ? m : 0);
+  const causes = [['Flugbahn', row.dropM - part(row.jumpM) - part(row.coriolisUpM)], ['Sprung', row.jumpM], ['Coriolis', row.coriolisUpM]]
+    .filter(([, m]) => Number.isFinite(m));
   return { title: 'Grund Höhe', items: causes.map(([name, m]) => causeItem(name, m, 'up', 'down')) };
 }
 
 // Jeder Kasten: { title, big, sub, bdc } – bdc = Zeile zur Haltemarke oder null
 
-/** Seite am Turm kurz: „R 6 Kl.“, ohne Klickwert „R 0,6 mrad“; nichts zu drehen → null. */
-export function sideTurretText(w) {
-  if (w.clicks !== null && w.clicks !== undefined) return w.clicks === 0 ? null : `${dirMark(w.clicks, true)} ${Math.abs(w.clicks)} Kl.`;
-  return isZero(w.value) ? null : `${dirMark(w.value, true)} ${abs(w.value)} ${unitShort(w.unit)}`;
-}
-
 /**
- * Absehen bzw. Kombiniert als eine Zeile: „Marke 5,4 · 0,9 links“ bzw. „▲ 4 Kl. + Marke 4,0 · R 6 Kl.“.
+ * Absehen als eine Zeile: „Marke 5,4 · 0,9 links“.
  * Marke = Ablesung an der Skala (SFP bei der eingestellten Vergrößerung mag, sonst null). Unterzeile = wo der Treffer
  * ohne Korrektur läge, also in dieselbe Richtung wie die Marke; „wahr“ (Winkel unabhängig von der Vergrößerung) nur,
  * wenn er von der Marke abweicht. scale (markScale) folgt dem Zahlen-Schalter: „echte mrad“ → Marke in echten mrad,
- * Strich-Ablesung in der Unterzeile. Kombiniert (Nutzer 2026-12-29): Höhe auf einem Strich + Rest am Turm, Seite am Turm.
+ * Strich-Ablesung in der Unterzeile.
  */
 export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
   const u = unitShort(o.elevation.unit);
   const y = o.elevation.value;
   const right = o.windage.value;
-  const t = o.elevation.turret;
   const f = o.factor || 1;
   const k = scale.div || 1;
   const upTrue = o.full.up / f;
   const rightTrue = o.full.right / f;
-  const trueUp = `wahr ${abs(upTrue)} ${u} ${upTrue >= 0 ? 'hoch' : 'tief'}`;
-  if (t) {
-    const w = o.windage;
-    const mark = isZero(y) ? 'Mitte' : `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}`;
-    const side = sideTurretText(w);
-    const held = scale.real ? `Strich ${formatFixed(y)} auf der Strichplatte` : `${formatFixed(y / f)} ${u} im Absehen`;
-    const sideSub = isZero(w.value) ? 'Seite 0' : `Seite ${abs(w.value)} ${unitShort(w.unit)} ${w.value > 0 ? 'rechts' : 'links'}`;
-    return {
-      title: `Turm + Absehen${mag !== null ? ` bei ${magText(mag)}` : ''}`,
-      big: `${[t.clicks ? turretClicksText(t) : null, mark].filter(Boolean).join(' + ')}${side ? ` · ${side}` : ''}`,
-      sub: `Turm ${abs(t.value)} ${unitShort(t.unit)} · ${held} · ${sideSub} · ${trueUp}`,
-      bdc: bdcText(o.elevation.bdc)
-    };
-  }
   // Seite der Marke im Absehen: nach rechts halten → Marke links der Mitte
   const sideOf = (v) => (isZero(right) ? '' : ` · ${abs(v)} ${right > 0 ? 'links' : 'rechts'}`);
   const markText = `Marke ${formatFixed(y / k)}${scale.real ? ` ${u}` : ''}${sideOf(right / k)}`;
@@ -179,6 +157,35 @@ export function holdBoxText(o, mag = null, scale = { div: 1, real: false }) {
     big: markText,
     sub,
     bdc: bdcText(o.elevation.bdc)
+  };
+}
+
+/* Kombiniert in drei Kästen (Nutzer 2027-01-02): Höhe und Seite am Turm wie im Modus „Turm“, darunter das Absehen
+ * wie im Modus „Absehen“, aber nur für den Rest der Höhe (auf einem Strich; Nutzer 2026-12-29). */
+
+/** Gedrehter Anteil der Höhe als Turm-Teil für turretBoxText: { kind, unit, value, clicks, cm }. */
+export function combinedTurretPart(o) {
+  const t = o.elevation.turret;
+  return { kind: 'turret', unit: t.unit, value: t.value, clicks: t.clicks, cm: t.cm };
+}
+
+/**
+ * Rest der Höhe im Absehen: „Marke 4,0“ (Zahlen: Aufdruck) bzw. „Marke 2,7 mrad“ (echte mrad, darunter „Strich 4,0 auf der
+ * Strichplatte“), dazu „40 cm höher halten“; ohne Rest „Mitte“. scale: markScale, wie im Modus „Absehen“.
+ */
+export function combinedHoldText(o, mag = null, scale = { div: 1, real: false }) {
+  const e = o.elevation;
+  const u = unitShort(e.unit);
+  const f = o.factor || 1;
+  const k = scale.div || 1;
+  const title = `Absehen${mag !== null ? ` bei ${magText(mag)}` : ''} · Rest der Höhe`;
+  if (isZero(e.value)) return { title, big: 'Mitte', sub: 'Höhe ganz am Turm', bdc: null };
+  const reading = scale.real ? `Strich ${formatFixed(e.value)} auf der Strichplatte` : (f === 1 ? null : `wahr ${abs(e.value / f)} ${u}`);
+  return {
+    title,
+    big: `Marke ${formatFixed(e.value / k)}${scale.real ? ` ${u}` : ''}`,
+    sub: [reading, `${cmText(e.cm)} ${e.value > 0 ? 'höher' : 'tiefer'} halten`].filter(Boolean).join(' · '),
+    bdc: bdcText(e.bdc)
   };
 }
 

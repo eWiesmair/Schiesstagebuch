@@ -7,7 +7,7 @@ import {
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import {
-  causeText, heightCauses, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauses, truingValueText, turretBoxText, windPerMsText, windShortText
+  causeText, combinedHoldText, combinedTurretPart, heightCauses, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauses, truingValueText, turretBoxText, windPerMsText, windShortText
 } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
@@ -257,19 +257,25 @@ function renderResult(combo) {
     const mode = modeOf(combo, optic);
     const mag = magOf(combo, optic);
     const o = holdOutput(row, optic, { mode, mag, holdLimit: holdLimitOf(combo, optic) });
-    // Turm: zwei Kästen; Absehen/Kombiniert: eine große Zeile über dem Absehen (Entscheidung 3A)
+    // Turm: zwei Kästen; Absehen: eine große Zeile über dem Absehen (Entscheidung 3A); Kombiniert (Nutzer 2027-01-02):
+    // die zwei Turm-Kästen wie bei „Turm“, darunter das Absehen wie bei „Absehen“ für den Rest der Höhe
     const ret = opticReticle(optic);
+    const split = o.mode === 'turret' || Boolean(o.mode === 'combined' && o.elevation.turret);
+    const mark = sfpOf(optic) ? mag : null;
     if (o.mode === 'turret') out.append(resultBox(turretBoxText('Höhe', o.elevation), o), resultBox(turretBoxText('Seite', o.windage, true), o));
-    else if (ret.holdOnly || ret.freeHold) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
-    else out.append(resultBox(holdBoxText(o, sfpOf(optic) ? mag : null, scaleOf(optic, o)), o, { wide: true, small: Boolean(o.elevation.turret) }));
+    else if (split) {
+      out.append(resultBox(turretBoxText('Höhe', combinedTurretPart(o)), o), resultBox(turretBoxText('Seite', o.windage, true), o),
+        resultBox(combinedHoldText(o, mark, scaleOf(optic, o)), o, { wide: true }));
+    } else if (ret.holdOnly || ret.freeHold) out.append(resultBox(holdOnlyText(o, drawableReticle(optic)), o, { wide: true }));
+    else out.append(resultBox(holdBoxText(o, mark, scaleOf(optic, o)), o, { wide: true }));
     // Kombiniert: Seite am Turm → für Böen immer sichtbar, wie viel 1 m/s Seitenwind ausmacht (Nutzer 2026-12-29)
     const perMs = o.mode === 'combined' ? windPerMs(setup, combo, dist, optic) : null;
-    if (perMs) addLine(out.lastElementChild, perMs, 'text-xs text-gold-200 leading-snug');
-    // Gründe für Höhe (Sprung, Erddrehung) und Seite (Wind, Drall, Erddrehung) als Liste mit Pfeilen, in den Details
-    // (Nutzer 2027-01-02, E2/E3 A): im Modus „Turm“ je im eigenen Kasten, sonst zwei Spalten im breiten Kasten
+    if (perMs) addLine(split ? out.children[1] : out.lastElementChild, perMs, 'text-xs text-gold-200 leading-snug');
+    // Gründe für Höhe (Flugbahn, Sprung, Erddrehung) und Seite (Wind, Drall, Erddrehung) als Liste mit Pfeilen, in den Details
+    // (Nutzer 2027-01-02): bei Turm und Kombiniert je im eigenen Turm-Kasten, sonst zwei Spalten im breiten Kasten
     const height = heightCauses(row);
     const side = sideCauses(row, o);
-    if (o.mode === 'turret') {
+    if (split) {
       if (height) out.children[0].appendChild(causeBlock([height], true));
       if (side) out.children[1].appendChild(causeBlock([side], true));
     } else if (height || side) out.lastElementChild.appendChild(causeBlock([height, side].filter(Boolean)));
@@ -297,13 +303,13 @@ function renderResult(combo) {
 }
 
 // Ergebnis-Kasten (Texte: core/ballistics/text.js). wide: eine Zeile über die ganze Breite (Absehen, Kombiniert),
-// dazu der Haltepunkt als data-up/data-right (Ablesung); small: kleinere große Zeile (Turm + Absehen).
+// dazu der Haltepunkt als data-up/data-right (Ablesung), data-wide.
 // Überschrift und große Zeile stehen immer da; sub und bdc sind Details (Nutzer 2026-12-29, E1 A), keep: sub bleibt stehen.
-function resultBox({ title, big, sub, bdc, keep = false }, o, { wide = false, small = false } = {}) {
+function resultBox({ title, big, sub, bdc, keep = false }, o, { wide = false } = {}) {
   const box = document.createElement('div');
   box.className = `${wide ? 'col-span-2 ' : ''}rounded-xl bg-tactical-950 border ${wide ? 'border-gold-500/30' : 'border-white/10'} px-3 py-2.5 min-w-0`;
   box.innerHTML = '<div class="flex items-center justify-between gap-2 min-h-[28px]"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 min-w-0"></div></div>'
-    + `<div class="${small ? 'text-[26px]' : 'text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`;
+    + `<div class="${wide ? 'text-3xl' : 'text-[26px] min-[400px]:text-3xl'} font-condensed font-bold text-gold-300 leading-tight"></div>`;
   box.firstChild.firstChild.textContent = title;
   box.children[1].textContent = big;
   box.children[1].dataset.big = '';
@@ -315,6 +321,7 @@ function resultBox({ title, big, sub, bdc, keep = false }, o, { wide = false, sm
   box.dataset.mode = o.mode;
   box.dataset.result = 'box';
   if (wide) {
+    box.dataset.wide = '';
     box.dataset.up = String(Math.round(o.elevation.value * 100) / 100);
     box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
   }
@@ -373,7 +380,7 @@ function addDetailsToggle(out) {
   const boxes = out.querySelectorAll('[data-result]');
   boxes.forEach(box => box.classList.add('cursor-pointer'));
   const head = boxes[boxes.length - 1].firstChild;
-  const compact = boxes.length > 1;
+  const compact = !('wide' in boxes[boxes.length - 1].dataset);
   const b = document.createElement('button');
   b.type = 'button';
   b.id = 'btnBalDetails';
@@ -385,7 +392,8 @@ function addDetailsToggle(out) {
 function renderDetailsToggle() {
   const b = byId('btnBalDetails');
   if (!b) return;
-  const compact = byId('balOut').querySelectorAll('[data-result]').length > 1;
+  const boxes = byId('balOut').querySelectorAll('[data-result]');
+  const compact = !('wide' in boxes[boxes.length - 1].dataset);
   b.textContent = compact ? (detailsOpen ? '▴' : '▾') : `Details ${detailsOpen ? '▴' : '▾'}`;
   b.setAttribute('aria-expanded', String(detailsOpen));
   if (compact) b.setAttribute('aria-label', detailsOpen ? 'Details ausblenden' : 'Details zeigen');

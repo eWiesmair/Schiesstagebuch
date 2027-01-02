@@ -163,7 +163,7 @@ function reticlePart(mrad, optic, factor, range, withBdc) {
  * Liefert { mode, elevation, windage, warnings[], factor, full };
  * elevation/windage je { kind, unit, value, clicks?, cm, bdc? };
  * elevation.stop = { value, clicks, rest, restCm }, wenn der Zero-Stop-Weg nicht reicht (Anschlag, Rest halten);
- * elevation.turret (combined) = { clicks, value, unit, need, limit, onMark }: gedrehter Anteil der Höhe, Klicks für alles,
+ * elevation.turret (combined) = { clicks, value, unit, need, limit, onMark, cm }: gedrehter Anteil der Höhe, Klicks für alles,
  * Grenze im Absehen, gehalten genau auf einem Strich.
  * full = ganze Korrektur als Ablesung im Absehen ({ up, right }, Absehen-Einheit) – „ohne Korrektur“ in der Grafik.
  * Vorzeichen: elevation.value + = höher (Turm hoch drehen bzw. höher halten), windage.value + = nach rechts.
@@ -270,7 +270,7 @@ function combinedElevation(row, optic, factor, turret, holdLimit) {
   const holdMrad = onMark ? unitToMrad((sign * hold) / factor, ret.unit) : row.upMrad - unitToMrad(value, turret.unit);
   const part = reticlePart(holdMrad, optic, factor, row.range, true);
   if (onMark) part.value = r4(sign * hold);
-  part.turret = { clicks: signedClicks, value, unit: turret.unit, need: turret.clicks, limit, onMark };
+  part.turret = { clicks: signedClicks, value, unit: turret.unit, need: turret.clicks, limit, onMark, cm: (Math.abs(unitToMrad(value, turret.unit)) * row.range) / 10 };
   return part;
 }
 
