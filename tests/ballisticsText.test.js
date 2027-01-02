@@ -3,8 +3,8 @@ import { dopeTableRow } from '../src/js/core/ballistics/dopeCard.js';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
-  baseValueText, bdcText, clickText, dirMark, dopeCalcText, dopePointText, heightCauseText, holdBoxText, holdOnlyText, holdTag,
-  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauseText, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windPerMsText, windShortText, huntMagText
+  baseValueText, bdcText, causeText, clickText, dirMark, dopeCalcText, dopePointText, heightCauses, holdBoxText, holdOnlyText, holdTag,
+  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauses, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windPerMsText, windShortText, huntMagText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -108,20 +108,28 @@ describe('Ergebnis-Kästen', () => {
     expect(holdBoxText(o, 15)).toMatchObject({ big: 'Marke 3,0 · 1,5 rechts', sub: 'Ohne Korrektur: 20 cm zu tief, 10 cm zu weit rechts · wahr 2,0 mrad tief, 1,0 rechts' });
   });
 
-  it('Grund seitlich: Wind und Drall als Lage des Treffers, ohne Versatz keine Zeile', () => {
+  it('Grund Seite: Wind und Drall als Lage des Treffers, ohne Versatz keine Gruppe', () => {
     // Korrektur wie im Rechenkern: Gegenrichtung zum Treffer
-    const cause = (windM, spinM, range = 200, mode = 'reticle') => {
+    const group = (windM, spinM, range = 200, mode = 'reticle') => {
       const r = { ...row(5.6, -((windM + (spinM || 0)) / range) * 1000, range), windM, spinM };
-      return sideCauseText(r, holdOutput(r, PARAGON, { mode, mag: 10 }));
+      return sideCauses(r, holdOutput(r, PARAGON, { mode, mag: 10 }));
     };
-    expect(cause(0, 0.022)).toBe('Grund seitlich: Wind 0, Drall 2 cm rechts');
-    expect(cause(-0.2215, 0.0223)).toBe('Grund seitlich: Wind 22 cm links, Drall 2 cm rechts');
-    expect(cause(0, -0.022, 200, 'turret')).toBe('Grund seitlich: Wind 0, Drall 2 cm links');
-    expect(cause(0.0042, -0.0019, 25)).toBe('Grund seitlich: Wind 0,4 cm rechts, Drall 0,2 cm links');
-    expect(cause(0.1, null)).toBe('Grund seitlich: Wind 10 cm rechts');
-    expect(cause(0.02, -0.02)).toBe('Grund seitlich: Wind 2 cm rechts, Drall 2 cm links');
-    expect(cause(0, 0.005)).toBeNull();
-    expect(cause(0, null)).toBeNull();
+    const cause = (...args) => { const g = group(...args); return g && causeText(g); };
+    expect(group(-0.2215, 0.0223)).toEqual({
+      title: 'Grund Seite',
+      items: [
+        { name: 'Wind', value: '22 cm', dir: 'left', arrow: '◀', label: 'Wind 22 cm links' },
+        { name: 'Drall', value: '2 cm', dir: 'right', arrow: '▶', label: 'Drall 2 cm rechts' }
+      ]
+    });
+    expect(group(0, 0.022).items[0]).toEqual({ name: 'Wind', value: '0', dir: null, arrow: '', label: 'Wind 0' });
+    expect(cause(0, 0.022)).toBe('Grund Seite: Wind 0, Drall 2 cm rechts');
+    expect(cause(0, -0.022, 200, 'turret')).toBe('Grund Seite: Wind 0, Drall 2 cm links');
+    expect(cause(0.0042, -0.0019, 25)).toBe('Grund Seite: Wind 0,4 cm rechts, Drall 0,2 cm links');
+    expect(cause(0.1, null)).toBe('Grund Seite: Wind 10 cm rechts');
+    expect(cause(0.02, -0.02)).toBe('Grund Seite: Wind 2 cm rechts, Drall 2 cm links');
+    expect(group(0, 0.005)).toBeNull();
+    expect(group(0, null)).toBeNull();
   });
 
   it('Wind kurz für die zugeklappte Leiste', () => {
@@ -130,15 +138,17 @@ describe('Ergebnis-Kästen', () => {
     expect(windShortText(null, 3)).toBe('Wind 0');
   });
 
-  it('Grund seitlich mit Erddrehung; Grund Höhe: Sprung und Coriolis, unter 0,05 mrad keine Zeile', () => {
+  it('Grund Seite mit Erddrehung; Grund Höhe: Sprung und Coriolis mit ▲/▼, unter 0,05 mrad keine Gruppe', () => {
     const r = { ...row(5.8, 1.07, 600), windM: -0.758, spinM: 0.09, coriolisRightM: 0.026 };
-    expect(sideCauseText(r, holdOutput(r, PARAGON, { mode: 'turret' }))).toBe('Grund seitlich: Wind 76 cm links, Drall 9 cm rechts, Coriolis 3 cm rechts');
-    expect(heightCauseText({ range: 600, jumpM: -0.05, coriolisUpM: 0.023 })).toBe('Grund Höhe: Sprung 5 cm tief, Coriolis 2 cm hoch');
-    expect(heightCauseText({ range: 100, jumpM: -0.004, coriolisUpM: null })).toBeNull(); // 0,04 mrad
-    expect(heightCauseText({ range: 100, jumpM: 0.006, coriolisUpM: null })).toBe('Grund Höhe: Sprung 0,6 cm hoch');
-    expect(heightCauseText({ range: 600, jumpM: null, coriolisUpM: 0.04 })).toBe('Grund Höhe: Coriolis 4 cm hoch');
-    expect(heightCauseText({ range: 600, jumpM: 0, coriolisUpM: 0.04 })).toBe('Grund Höhe: Sprung 0, Coriolis 4 cm hoch');
-    expect(heightCauseText({ range: 600, jumpM: null, coriolisUpM: null })).toBeNull();
+    expect(causeText(sideCauses(r, holdOutput(r, PARAGON, { mode: 'turret' })))).toBe('Grund Seite: Wind 76 cm links, Drall 9 cm rechts, Coriolis 3 cm rechts');
+    const height = heightCauses({ range: 600, jumpM: -0.05, coriolisUpM: 0.023 });
+    expect(height.items.map(i => [i.name, i.value, i.arrow])).toEqual([['Sprung', '5 cm', '▼'], ['Coriolis', '2 cm', '▲']]);
+    expect(causeText(height)).toBe('Grund Höhe: Sprung 5 cm tief, Coriolis 2 cm hoch');
+    expect(heightCauses({ range: 100, jumpM: -0.004, coriolisUpM: null })).toBeNull(); // 0,04 mrad
+    expect(causeText(heightCauses({ range: 100, jumpM: 0.006, coriolisUpM: null }))).toBe('Grund Höhe: Sprung 0,6 cm hoch');
+    expect(causeText(heightCauses({ range: 600, jumpM: null, coriolisUpM: 0.04 }))).toBe('Grund Höhe: Coriolis 4 cm hoch');
+    expect(causeText(heightCauses({ range: 600, jumpM: 0, coriolisUpM: 0.04 }))).toBe('Grund Höhe: Sprung 0, Coriolis 4 cm hoch');
+    expect(heightCauses({ range: 600, jumpM: null, coriolisUpM: null })).toBeNull();
   });
 
   it('Kombiniert: Höhe auf dem Strich + Rest am Turm, Seite am Turm', () => {

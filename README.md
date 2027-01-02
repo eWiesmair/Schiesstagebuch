@@ -377,8 +377,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   „▲ 2 Kl. + Marke 5,0 · R 14 Kl.“), beim Absehen darunter der Treffer ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“).
   Zu sehen sind zuerst nur Überschrift und große Zeile; **Details ▾** (bzw. Tippen auf den Kasten) zeigt die Zeilen darunter
   (bei jedem App-Start zugeklappt, Zero-Stop-Rest bleibt immer stehen).
-  Bei seitlichem Versatz in allen drei Modi die Ursache: „Grund seitlich: Wind 0, Drall 2 cm rechts, Coriolis 1 cm rechts“, ab
-  0,05 mrad auch „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers). SFP: **Vergrößerung** unter dem Absehen per Schnellwahl
+  In den Details die Gründe als Liste mit Pfeil in Richtung des Treffers (▲ ▼ ◀ ▶): bei seitlichem Versatz „Grund Seite“ (Wind 0, Drall 2 cm ▶,
+  Coriolis 1 cm ▶), ab 0,05 mrad auch „Grund Höhe“ (Sprung 5 cm ▼, Coriolis 3 cm ▲); bei Turm im Kasten Höhe bzw. Seite, sonst zwei Spalten im Kasten. SFP: **Vergrößerung** unter dem Absehen per Schnellwahl
   aus dem Bereich der Optik in einer Reihe (Kalibrierung markiert) mit der Zeile „1 Strich = … mrad · … cm/100 m · Skala unten bis …“;
   eingeklappt „Feinstellung und SFP-Tabelle“ mit ±0,5, Regler und der **SFP-Tabelle** (echter Wert der Striche 1–10 je Vergrößerung, Spaltenkopf setzt die Vergrößerung).
   In allen drei Modi zeigt eine **Absehen-Grafik** (immer sichtbar; am PC links fest neben den Eingaben) das echte Absehen
