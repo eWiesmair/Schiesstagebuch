@@ -7,7 +7,7 @@ import {
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import {
-  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText
+  causeText, heightCauses, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauses, truingValueText, turretBoxText, windPerMsText, windShortText
 } from '../../core/ballistics/text.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
@@ -265,13 +265,14 @@ function renderResult(combo) {
     // Kombiniert: Seite am Turm → für Böen immer sichtbar, wie viel 1 m/s Seitenwind ausmacht (Nutzer 2026-12-29)
     const perMs = o.mode === 'combined' ? windPerMs(setup, combo, dist, optic) : null;
     if (perMs) addLine(out.lastElementChild, perMs, 'text-xs text-gold-200 leading-snug');
-    // Grund für die Seite: im breiten Kasten, im Modus „Turm“ unter beiden Kästen;
-    // dazu, was die Höhe außer dem Fall verschiebt (Sprung, Erddrehung) – beides gehört zu den Details
-    const box = out.lastElementChild;
-    [sideCauseText(row, o), heightCauseText(row)].filter(Boolean).forEach(cause => {
-      if (o.mode === 'turret') detailLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
-      else detailLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
-    });
+    // Gründe für Höhe (Sprung, Erddrehung) und Seite (Wind, Drall, Erddrehung) als Liste mit Pfeilen, in den Details
+    // (Nutzer 2027-01-02, E2/E3 A): im Modus „Turm“ je im eigenen Kasten, sonst zwei Spalten im breiten Kasten
+    const height = heightCauses(row);
+    const side = sideCauses(row, o);
+    if (o.mode === 'turret') {
+      if (height) out.children[0].appendChild(causeBlock([height], true));
+      if (side) out.children[1].appendChild(causeBlock([side], true));
+    } else if (height || side) out.lastElementChild.appendChild(causeBlock([height, side].filter(Boolean)));
     addDetailsToggle(out);
     renderHoldBox(optic, o);
     const advice = renderReticle(combo, optic, o);
@@ -318,6 +319,43 @@ function resultBox({ title, big, sub, bdc, keep = false }, o, { wide = false, sm
     box.dataset.right = String(Math.round(o.windage.value * 100) / 100);
   }
   return box;
+}
+
+// Gründe als Liste (Details): je Gruppe Überschrift, dann je Grund „Name … Wert Pfeil“; inBox: Überschrift nur „Grund“,
+// weil der Kasten schon „Höhe“ bzw. „Seite“ heißt. Vorgelesen wird der Satz („Grund Seite: Wind 36 cm links, …“).
+function causeBlock(groups, inBox = false) {
+  const block = document.createElement('div');
+  block.className = `mt-1.5 pt-1.5 border-t border-white/10 ${groups.length > 1 ? 'grid grid-cols-2 gap-x-3' : ''}`;
+  block.dataset.detail = '';
+  block.dataset.causes = groups.map(g => g.title).join(' · ');
+  block.classList.toggle('hidden', !detailsOpen);
+  groups.forEach(group => {
+    const col = document.createElement('div');
+    col.className = 'min-w-0';
+    col.setAttribute('aria-label', causeText(group));
+    col.setAttribute('role', 'group');
+    const head = document.createElement('div');
+    head.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400';
+    head.textContent = inBox ? 'Grund' : group.title;
+    col.appendChild(head);
+    group.items.forEach(item => {
+      const line = document.createElement('div');
+      line.className = 'flex justify-between gap-2 text-xs text-slate-300 leading-relaxed';
+      line.dataset.cause = item.name;
+      if (item.dir) line.dataset.dir = item.dir;
+      line.innerHTML = '<span class="min-w-0 truncate"></span><span class="shrink-0 font-medium text-slate-100 whitespace-nowrap"></span>';
+      line.firstChild.textContent = item.name;
+      line.lastChild.textContent = item.value;
+      const arrow = document.createElement('span');
+      arrow.className = 'inline-block w-3.5 ml-1 text-center text-gold-300';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = item.arrow;
+      line.lastChild.appendChild(arrow);
+      col.appendChild(line);
+    });
+    block.appendChild(col);
+  });
+  return block;
 }
 
 // Details im Ergebnis: bei jedem App-Start zu, bleiben offen, solange die App läuft (E2 A)

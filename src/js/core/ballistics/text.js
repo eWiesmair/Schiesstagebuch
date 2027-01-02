@@ -83,29 +83,44 @@ export function combinedTurretTag({ elevation: e, windage: w }) {
 /** Strecke auf der Scheibe ohne Vorzeichen: „22 cm“, unter 1 cm mit einer Nachkommastelle „0,3 cm“. */
 const cmText = (cm) => `${abs(cm, Math.abs(cm) < 0.95 ? 1 : 0)} cm`;
 
+/* Gründe für den Versatz als Liste (Nutzer 2027-01-02, E1–E4 A): je Grund Name, Strecke und Pfeil in Richtung des Treffers
+ * (▲ ▼ ◀ ▶ wie am Turm), ohne Versatz „0“ ohne Pfeil. Die Anzeige steht in den Details. */
+const CAUSE_DIRS = {
+  right: { arrow: '▶', word: 'rechts' }, left: { arrow: '◀', word: 'links' },
+  up: { arrow: '▲', word: 'hoch' }, down: { arrow: '▼', word: 'tief' }
+};
+
+function causeItem(name, m, pos, neg) {
+  if (isZero(m * 100)) return { name, value: '0', dir: null, arrow: '', label: `${name} 0` };
+  const dir = m > 0 ? pos : neg;
+  const value = cmText(m * 100);
+  return { name, value, dir, arrow: CAUSE_DIRS[dir].arrow, label: `${name} ${value} ${CAUSE_DIRS[dir].word}` };
+}
+
+/** Eine Gruppe als Satz (Vorlesen, Tests): „Grund Seite: Wind 22 cm links, Drall 2 cm rechts“. */
+export const causeText = (group) => `${group.title}: ${group.items.map(i => i.label).join(', ')}`;
+
 /**
- * Warum der Treffer seitlich wandert: „Grund seitlich: Wind 22 cm links, Drall 2 cm rechts, Coriolis 3 cm rechts“ (Lage
- * des Treffers, nicht die Korrektur). row: Zeile von computeShots, o: holdOutput. null, wenn seitlich nichts zu korrigieren
- * ist (unter 0,05); heben sich die Gründe auf, bleibt die Zeile stehen. Ohne Angaben zum Drall bzw. ohne Breitengrad
- * fehlen Drall bzw. Coriolis.
+ * Warum der Treffer seitlich wandert: { title: 'Grund Seite', items: [{ name: 'Wind', value: '22 cm', dir: 'left', arrow: '◀', label }, …] }
+ * mit Wind, Drall und Coriolis (Lage des Treffers, nicht die Korrektur). row: Zeile von computeShots, o: holdOutput. null, wenn
+ * seitlich nichts zu korrigieren ist (unter 0,05); heben sich die Gründe auf, bleibt die Gruppe stehen. Ohne Angaben zum Drall
+ * bzw. ohne Breitengrad fehlen Drall bzw. Coriolis.
  */
-export function sideCauseText(row, o) {
+export function sideCauses(row, o) {
   const causes = [['Wind', row.windM], ['Drall', row.spinM], ['Coriolis', row.coriolisRightM]].filter(([, m]) => Number.isFinite(m));
   if (!causes.length || (isZero(o.windage.value) && causes.every(([, m]) => isZero((m / row.range) * 1000)))) return null;
-  const part = ([name, m]) => (isZero(m * 100) ? `${name} 0` : `${name} ${cmText(m * 100)} ${m > 0 ? 'rechts' : 'links'}`);
-  return `Grund seitlich: ${causes.map(part).join(', ')}`;
+  return { title: 'Grund Seite', items: causes.map(([name, m]) => causeItem(name, m, 'right', 'left')) };
 }
 
 /**
- * Was die Höhe außer dem Fall verschiebt: „Grund Höhe: Sprung 5 cm tief, Coriolis 3 cm hoch“ (Lage des Treffers).
+ * Was die Höhe außer dem Fall verschiebt: { title: 'Grund Höhe', items } mit Sprung und Coriolis (Lage des Treffers).
  * Nur, wenn beides zusammen mindestens 0,05 mrad ausmacht; sonst bzw. ohne Angaben null.
  */
-export function heightCauseText(row) {
+export function heightCauses(row) {
   const causes = [['Sprung', row.jumpM], ['Coriolis', row.coriolisUpM]].filter(([, m]) => Number.isFinite(m));
   const total = causes.reduce((sum, [, m]) => sum + Math.abs((m / row.range) * 1000), 0);
   if (!causes.length || total < 0.05) return null;
-  const part = ([name, m]) => (isZero(m * 100) ? `${name} 0` : `${name} ${cmText(m * 100)} ${m > 0 ? 'hoch' : 'tief'}`);
-  return `Grund Höhe: ${causes.map(part).join(', ')}`;
+  return { title: 'Grund Höhe', items: causes.map(([name, m]) => causeItem(name, m, 'up', 'down')) };
 }
 
 // Jeder Kasten: { title, big, sub, bdc } – bdc = Zeile zur Haltemarke oder null

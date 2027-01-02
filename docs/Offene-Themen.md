@@ -34,7 +34,6 @@ Stand: 2027-01-02. Es ist kein konkreter Fehler bekannt.
 | Trefferbild: fehlende Treffer (#312) | nach einem echten Foto-Import: zwei Finger zoomen und verschieben, Treffer dicht neben einem anderen setzen, „+ Neuer Treffer“, volle Runde wächst; „+ Fehlschuss (0)“ im Eintrag und auf dem PNG |
 | Knöpfe (#308) | am Handy ansehen: Passt die goldene Hauptaktion je Karte? |
 | „Kalender verbinden“ | Schritte für Google Kalender am echten Konto ansehen (nicht geprüft) |
-| Texte im Ballistik-Rechner (#280) | Rückmeldung des Nutzers angekündigt |
 | KI-Munitionsdaten (#303) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Munitionen (Name und Packungsfoto), Werte gegen das Datenblatt prüfen |
 | KI-Optikdaten (#318) | mit der eigenen KI-App: Auftrag kopieren, 2–3 Optiken (Name und Datenblatt), Werte gegen das Datenblatt prüfen, auch eine bereits angelegte |
 | Absehen als Stammdaten | eigenes Absehen anlegen, mit der Herstellerzeichnung vergleichen und Häkchen setzen; Zeichnung und „Kombiniert“ im Rechner |
@@ -44,7 +43,8 @@ Stand: 2027-01-02. Es ist kein konkreter Fehler bekannt.
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
 Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
-Ebenfalls geprüft (Nutzer 2027-01-02): Die KI liest das kleiner gedruckte fünfteilige Kürzel der Scheibenkarten am Foto sicher.
+Ebenfalls geprüft (Nutzer 2027-01-02): Die KI liest das kleiner gedruckte fünfteilige Kürzel der Scheibenkarten am Foto sicher; die Texte der Gründe
+im Ballistik-Rechner (#280) sind verständlich (Aufbereitung danach als Liste mit Pfeilen).
 
 Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.

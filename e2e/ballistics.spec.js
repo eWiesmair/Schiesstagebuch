@@ -442,16 +442,23 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetCap')).toHaveText('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
 
   // ohne Wind und ohne Angaben zum Drall: kein Versatz, also kein Grund
-  await expect(page.locator('#balOut')).not.toContainText('Grund seitlich');
+  await expect(page.locator('#balOut [data-causes]')).toHaveCount(0);
 
   // Wind von links (9 Uhr) → nach links halten → X rechts der Mitte; Fall auf 100 m → X unter der Mitte
   await openExtras(page);
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="9"]');
-  await expect(page.locator('#balOut > p')).toHaveText(/^Grund seitlich: Wind \d+ cm rechts$/); // Turm: unter beiden Kästen
+  // Turm: Grund im Kasten „Seite“ als Liste mit Pfeil (Lage des Treffers), Höhe ohne Gründe
+  const sideBox = page.locator('#balOut > div').nth(1);
+  await expect(sideBox.locator('[data-causes]')).toHaveAttribute('data-causes', 'Grund Seite');
+  await expect(sideBox.locator('[data-cause="Wind"]')).toHaveAttribute('data-dir', 'right');
+  await expect(sideBox.locator('[data-cause="Wind"]')).toHaveText(/^Wind\d+ cm▶$/);
+  await expect(sideBox.locator('[role="group"]')).toHaveAttribute('aria-label', /^Grund Seite: Wind \d+ cm rechts$/);
+  await expect(page.locator('#balOut > div').nth(0).locator('[data-causes]')).toHaveCount(0);
   await page.click('#balMode [data-mode="reticle"]');
   // Treffer ohne Korrektur liegt auf derselben Seite wie die Marke
-  await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund seitlich: Wind \d+ cm rechts$/);
+  await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund SeiteWind\d+ cm▶$/);
+  await expect(page.locator('#balOut [data-causes]')).toHaveAttribute('data-causes', 'Grund Seite');
   // Details zugeklappt (große Zeile bleibt), „Details ▾“ bzw. Tippen auf den Kasten klappt auf und wieder zu
   const details = page.locator('#balOut [data-detail]');
   await expect(details.first()).toBeHidden();
@@ -898,8 +905,8 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await page.press('#balWindSpeed', 'Enter');
   await page.click('#balClock [data-clock="3"]');
   // ohne Breitengrad: kein Coriolis, aber der Sprung bei Seitenwind (Rechtsdrall, Wind von rechts → tiefer)
-  await expect(page.locator('#balOut')).toContainText('Grund Höhe: Sprung');
-  await expect(page.locator('#balOut')).toContainText('tief');
+  await expect(page.locator('#balOut [data-cause="Sprung"]')).toHaveAttribute('data-dir', 'down');
+  await expect(page.locator('#balOut [data-cause="Sprung"]')).toContainText('▼');
   await expect(page.locator('#balOut')).not.toContainText('Coriolis');
   await expect(page.locator('#balNotes')).toContainText('Sprung bei Seitenwind für KK');
   const before = await page.locator('#balTableBody').innerText();
@@ -922,7 +929,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balAzChips [data-azimuth="90"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#balWeatherSummary')).toContainText('Richtung O 90° · 48° N');
   await expect(page.locator('#balNotes')).not.toContainText('Erddrehung ohne Schussrichtung');
-  await expect(page.locator('#balOut')).toContainText(/Grund Höhe: Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch/);
+  await expect(page.locator('#balOut [role="group"]').first()).toHaveAttribute('aria-label', /^Grund Höhe: Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch$/);
   await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
   await openExtras(page);
   await page.fill('#balAzimuth', '275');
