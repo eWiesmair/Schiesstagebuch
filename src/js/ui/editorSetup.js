@@ -44,7 +44,7 @@ export function selectScoringProfileById(id) {
   };
   // Auswahl bis zur Bestätigung zurücksetzen
   const revert = renderSetupUI;
-  // Wechsel zwischen Ringen, IPSC und Fallscheiben: Treffer passen nicht mehr zusammen
+  // Wechsel zwischen Ringen, IPSC, Fallscheiben und Streuung: Treffer passen nicht mehr zusammen
   if (profile.mode !== store.state.scoringMode) {
     const hits = countHits(store.state.rounds);
     const stages = countFilledStages(store.state);
@@ -53,7 +53,7 @@ export function selectScoringProfileById(id) {
     confirmHitLoss({
       lost: hits + stages,
       title: 'Wertungsart wechseln?',
-      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Stages)', plates: 'Fallscheiben (Treffer/Fehler)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. ${lost}`,
+      message: `„${profile.name}“ nutzt ${{ ipsc: 'IPSC (Stages)', plates: 'Fallscheiben (Treffer/Fehler)', group: 'Streuung (Streukreis je Runde)' }[profile.mode] || 'Ringe/Punkte (Runden)'}. ${lost}`,
       okLabel: stages ? 'Entfernen' : 'Treffer entfernen',
       revert
     }, apply);

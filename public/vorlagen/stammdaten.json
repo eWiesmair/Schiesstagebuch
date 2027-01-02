@@ -41,6 +41,18 @@
       "ringMax": null,
       "sortRoundHitsDesc": false,
       "showXCount": false
+    },
+    {
+      "id": "sp_group",
+      "name": "Streuung MRAD-Raster",
+      "mode": "group",
+      "ipscFactor": "minor",
+      "targetType": "target",
+      "targetId": "tg_mrad_grid",
+      "innerScoring": "",
+      "ringMax": null,
+      "sortRoundHitsDesc": false,
+      "showXCount": false
     }
   ],
   "targets": [

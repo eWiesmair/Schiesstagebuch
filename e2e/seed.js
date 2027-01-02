@@ -4,10 +4,10 @@ import { DB_NAME, STORE_META } from '../src/js/core/constants.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import { defaultTargets } from '../src/js/core/targets.js';
 
-// Eingebaute Standard-Wertungsmodi und -Scheiben direkt in die Datenbank schreiben und neu laden
+// Eingebaute Standard-Wertungsmodi (ohne Streuung: ihre Rasterscheibe gehört nicht zu den Standard-Scheiben, e2e/spread.spec.js) und -Scheiben direkt in die Datenbank schreiben und neu laden
 // (das Änderungsprotokoll gleicht die App beim Start selbst ab)
 export async function seedDefaultMasterData(page) {
-  const meta = { scoringProfiles: sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES), targets: defaultTargets() };
+  const meta = { scoringProfiles: sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES.filter(p => p.mode !== 'group')), targets: defaultTargets() };
   await page.evaluate(async ({ dbName, store, meta }) => {
     const db = await new Promise((resolve, reject) => {
       const req = indexedDB.open(dbName);

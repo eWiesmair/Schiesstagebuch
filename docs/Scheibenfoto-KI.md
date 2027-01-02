@@ -201,3 +201,4 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort die Antwort
   kopieren und in der App unter „Antwort einfügen“ einsetzen.
 - Scheiben ohne Maße, IPSC und Fallscheiben haben kein Trefferbild.
+- Im Tagebuch gibt es die Rasterscheibe mit der Wertung „Streuung“; der Link aus dem Foto geht dort noch nicht.

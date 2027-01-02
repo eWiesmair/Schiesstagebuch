@@ -3,7 +3,7 @@ import { SESSION_TYPE_PICKER_ORDER, SESSION_TYPES } from '../core/constants.js';
 import { awardResultUnit, COMPETITION_REPORT_MAX, getMatchPercent, normalizeAwardResult, normalizePlacementNumber } from '../core/competition.js';
 import { filledRuns, getSensorPrefix } from '../core/sensor.js';
 import { clearRows, countHits, countHitsOutside, normalizeRounds, normalizeShotCount, renormalizeState, resolveFormat } from '../core/model.js';
-import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isPlates, isRingMode, offersX } from '../core/scoring.js';
+import { describeFormat, describeFormatLong, getRoundsCount, getShotsPerRound, isGroup, isPlates, isRingMode, offersX } from '../core/scoring.js';
 import { describeScoring, describeTarget, getInnerLabel } from '../core/targets.js';
 import { canDefineFormat, getSessionType, getSessionTypeConfig, normalizeSessionType } from '../core/sessionType.js';
 import { countFilledStages, stageWords } from '../core/stages.js';
@@ -243,11 +243,12 @@ export function renderDisciplineUI() {
   byId('resultCard').classList.toggle('hidden', !cfg.placement && !cfg.result && !manualHitFactor);
   byId('placementFields').classList.toggle('hidden', !cfg.placement);
   byId('awardResultWrap').classList.toggle('hidden', !cfg.result);
-  byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : `Gesamt${awardResultUnit(st).toLowerCase()}`;
-  byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : 'z. B. 1124';
+  const group = isGroup(st);
+  byId('awardResultLabel').textContent = isIpsc ? 'Hit Factor (Gesamtwertung)' : group ? 'Ø Streukreis in mm' : `Gesamt${awardResultUnit(st).toLowerCase()}`;
+  byId('inputAwardResult').placeholder = isIpsc ? 'z. B. 5,1234' : group ? 'z. B. 15' : 'z. B. 1124';
   // Höchstwert der Gesamtwertung nur bei Ringen/Punkten
-  byId('awardMaxField').classList.toggle('hidden', isIpsc);
-  byId('awardResultField').classList.toggle('col-span-2', isIpsc);
+  byId('awardMaxField').classList.toggle('hidden', isIpsc || group);
+  byId('awardResultField').classList.toggle('col-span-2', isIpsc || group);
   byId('awardMaxLabel').textContent = `von max. ${awardResultUnit(st)} (optional)`;
   byId('manualHitFactorWrap').classList.toggle('hidden', !manualHitFactor);
   byId('matchPercentWrap').classList.toggle('hidden', !manualHitFactor);
@@ -285,9 +286,15 @@ export function renderDisciplineUI() {
 function renderSessionTarget() {
   const st = store.state;
   const { target, ringMax } = st;
-  byId('sessionTargetInfo').classList.toggle('hidden', !isRingMode(st));
-  if (!isRingMode(st)) return;
+  const group = isGroup(st);
+  byId('sessionTargetInfo').classList.toggle('hidden', !isRingMode(st) && !group);
+  if (!isRingMode(st) && !group) return;
   byId('sessionTargetPreview').innerHTML = renderTargetPreview(target, { ringMax });
+  if (group) {
+    byId('sessionTargetName').textContent = target.name;
+    byId('sessionTargetHint').textContent = `${describeTarget(target)}. Ergebnis: Ø Streukreis der Runden, keine Punkte.`;
+    return;
+  }
   byId('sessionTargetName').textContent = `${target ? target.name : 'Ohne Scheibe'} · Wertung ${describeScoring(target, st)}`;
   const inner = target && offersX(st) && target.innerDiameter > 0 ? ` · ${getInnerLabel(target).short} zählt ${ringMax}` : '';
   byId('sessionTargetHint').textContent = `${target ? describeTarget(target) : 'Nur Punkte, kein Trefferbild'}${inner}`;

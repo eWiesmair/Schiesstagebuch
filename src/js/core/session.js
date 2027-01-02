@@ -23,7 +23,9 @@ export function buildSummary(stats) {
     hitFactorManual: stats.hitFactorManual,
     hitPoints: stats.hitPoints,
     activeRoundsCount: stats.activeRoundsCount,
-    performancePct: stats.performancePct
+    performancePct: stats.performancePct,
+    // Streuung: Ø und bester Streukreis (mm oder null); bei allen anderen Wertungen fehlen die Felder, daher keine neue Version
+    ...(stats.avgSpread !== undefined ? { avgSpread: stats.avgSpread, bestSpread: stats.bestSpread } : {})
   };
 }
 

@@ -81,10 +81,11 @@ const SUGGEST = {
     const all = initials(name);
     return all.length > 1 ? all : plainText(name).replace(/[^A-Z0-9]/g, '').slice(0, 3);
   },
-  // Buchstabe und Höchstwert (Nutzer 2026-12-25): P10, P11, S10, S11, LP10, LP11, LP12; ohne Scheibe R10, IPMI/IPMA (IPSC), FS
+  // Buchstabe und Höchstwert (Nutzer 2026-12-25): P10, P11, S10, S11, LP10, LP11, LP12; ohne Scheibe R10, IPMI/IPMA (IPSC), FS, STR (Streuung)
   profile: ({ rec, target }) => {
     if (rec.mode === 'ipsc') return rec.ipscFactor === 'major' ? 'IPMA' : 'IPMI';
     if (rec.mode === 'plates') return 'FS';
+    if (rec.mode === 'group') return 'STR';
     const letters = target ? TARGET_LETTERS[target.code] || initials(target.name).replace(/\d/g, '').slice(0, 3) : 'R';
     return `${letters}${resolveScoring(target, rec).ringMax}`;
   },

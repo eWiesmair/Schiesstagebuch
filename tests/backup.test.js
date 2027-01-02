@@ -7,7 +7,7 @@ import {
   upgradeSessionSummary
 } from '../src/js/core/session.js';
 import { computeStatistics } from '../src/js/core/stats.js';
-import { sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
+import { GRID_TARGET_TEMPLATES, sanitizeTarget, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 
 function sampleSession(overrides = {}) {
   const st = createNewEditorState({ date: '2026-11-02', weaponName: 'CZ SHADOW 2 - 9×19', distance: '15m', ...overrides });
@@ -120,6 +120,18 @@ describe('JSON-Backup', () => {
     expect(backup).toMatchObject({ app: 'SchiessTagebuch', schemaVersion: 3, changedAt: {} });
     expect(normalizeImportedSession(backup.sessions[0])).toEqual(s);
   });
+  it('Streuung mit Rasterscheibe (Format 24): Wertung, Lage, Fehlschuss und Streukreis bleiben erhalten', () => {
+    const st = createNewEditorState({
+      date: '2026-11-02', distance: '100m', scoringMode: 'group', target: GRID_TARGET_TEMPLATES[0], roundsCount: 1, shotsPerRound: 3,
+      rounds: [['T', 'T', '0']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }, { r: 0, s: 1, x: 12, y: 0 }], plotCaliberMm: 7.8
+    });
+    const s = toStoredSession(st, { id: 'id-g', createdAt: '2026-11-02T10:00:00.000Z', updatedAt: '2026-11-02T10:00:00.000Z' });
+    const backup = JSON.parse(JSON.stringify(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [s] })));
+    const back = normalizeImportedSession(backup.sessions[0]);
+    expect(back).toEqual(s);
+    expect(back).toMatchObject({ scoringMode: 'group', rounds: [['T', 'T', '0']], target: { kind: 'grid', id: 'tg_mrad_grid' }, summary: { avgSpread: 12, bestSpread: 12 } });
+  });
+
   it('enthält die MantisX-IDs gelöschter Einträge (bereinigt, sortiert)', () => {
     expect(buildBackupObject({ customWeapons: [], customAmmo: [], sessions: [], mantisDeletedIds: ['200', 'x', '100', '200'] }).mantisDeletedIds)
       .toEqual(['100', '200']);

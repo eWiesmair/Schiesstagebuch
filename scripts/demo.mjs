@@ -69,7 +69,7 @@ const ranges = [
 const [P9, KK, B308] = weapons;
 const [A124, A147, AKK, A168] = ammo;
 const profiles = [
-  ...DEFAULT_SCORING_PROFILES,
+  ...DEFAULT_SCORING_PROFILES.filter(p => p.mode !== 'group'), // Streuung: noch ohne Demo-Einträge (docs/Offene-Themen.md)
   { ...DEFAULT_SCORING_PROFILES[0], id: 'demo_sp_duel', name: 'Schnellfeuer', targetId: 'tg_duel' }
 ];
 const targets = defaultTargets();

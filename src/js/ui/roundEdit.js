@@ -1,4 +1,4 @@
-// Gewählte Runde aus dem Eintrag löschen (Ringe/Punkte und Fallscheiben); gezeichnet wird in ui/hits.js, Stages: ui/stageEdit.js.
+// Gewählte Runde aus dem Eintrag löschen (Ringe/Punkte, Fallscheiben und Streuung); gezeichnet wird in ui/hits.js, Stages: ui/stageEdit.js.
 import { plural } from '../core/format.js';
 import { countHits, getTargetPlan, insertRound, removeRound } from '../core/rounds.js';
 import { getRowLabel, isPlates } from '../core/scoring.js';

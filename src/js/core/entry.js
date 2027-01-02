@@ -2,12 +2,14 @@
 import { formatAwardResult, formatMatchPercent, formatPlacement, getCompetitionName, getPlacementParts, isCompetition } from './competition.js';
 import { describeSensorProblems, describeSensorRun, formatSensorScore, formatSensorSeconds, getSensorName, hasSensor, isDryfire, summarizeSensor } from './sensor.js';
 import { feelingLabel, getFeeling } from './feeling.js';
-import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate } from './format.js';
+import { formatGermanDecimal, formatHitFactor, formatPercent, formatSeconds, formatShortDate, formatUpTo } from './format.js';
 import { describeStance, frontSupportLabel, getStance, positionLabel, rearSupportLabel } from './position.js';
 import { findProfileForState } from './profiles.js';
 import { getShotsFired, getWeaponLabel } from './model.js';
 import { describeFormatLong, describeScoring, getXLabel } from './scoring.js';
 import { getSessionTypeConfig, getSessionTypeLabel } from './sessionType.js';
+import { computeGroupStats, describeOffset, missText } from './shotPlot.js';
+import { formatAvgSpread, formatSpread, formatSpreadMoa, spreadAngles } from './spread.js';
 import { formatDuration, getDuration } from './stages.js';
 import { computeStatistics } from './stats.js';
 
@@ -90,6 +92,10 @@ function summarizeResult(entry, type, ipsc) {
     return award ? { result: award, extra: type.noFormat ? shots : '' } : { result: shots, extra: '' };
   }
   const st = computeStatistics(entry);
+  // Streuung: Ø Streukreis, dazu der Winkel (nur mit lesbarer Distanz); ohne Streukreis die Schusszahl
+  if (entry.scoringMode === 'group') {
+    return { result: formatAvgSpread(st) || (st.totalShots ? `${st.totalShots} Schuss` : ''), extra: formatSpreadMoa(entry, st.avgSpread) };
+  }
   // Fallscheiben: Trefferquote statt Ø je Schuss
   if (entry.scoringMode === 'plates') return { result: `${st.totalScore} / ${st.maxTotal}`, extra: st.totalShots ? formatPercent(st.performancePct) : '' };
   if (!ipsc) return { result: `${st.totalScore} / ${st.maxTotal}`, extra: `Ø ${formatGermanDecimal(st.avgPerShotExact)}` };
@@ -175,6 +181,24 @@ function sensorRows(entry) {
 const pointsNote = (st) => (st.stages.length === 1 || st.hitPoints - st.penalties === st.totalScore
   ? ` (Treffer ${st.hitPoints} − Strafen ${st.penalties})` : '');
 
+// Streuung: Streukreis in mm, MOA und mrad, Treffpunkt aller Runden
+function spreadRows(entry, st) {
+  const text = (mm) => {
+    if (mm === null) return '';
+    const angles = spreadAngles(entry, mm);
+    return [formatSpread(mm), ...(angles ? [`${angles.moa} MOA`, `${angles.mrad} mrad`] : [])].join(' · ');
+  };
+  const group = computeGroupStats(entry.shotPlots);
+  return [
+    ['Schuss', st.totalShots || ''],
+    ['Ø Streukreis', text(st.avgSpread)],
+    ['Beste Runde', text(st.bestSpread)],
+    ['Ø Abstand', st.avgRadius === null ? '' : `${formatUpTo(st.avgRadius, 1)} mm zum Treffpunkt der Runde`],
+    ['Treffpunkt', group && group.count >= 2 ? describeOffset(group.meanX, group.meanY) : ''],
+    ['Fehlschüsse', missText(st.misses)]
+  ];
+}
+
 function describeHitRows(entry, type, ipsc) {
   if (!type.shooting) return [['Ergebnis', formatAwardResult(entry)], ['Schuss', shotCountText(entry, type)]];
   const st = computeStatistics(entry);
@@ -187,6 +211,7 @@ function describeHitRows(entry, type, ipsc) {
       ['Hit Factor', st.hitFactorManual ? `${formatHitFactor(st.hitFactor)} (manuell)` : formatHitFactor(st.hitFactor)]
     ];
   }
+  if (entry.scoringMode === 'group') return spreadRows(entry, st);
   if (entry.scoringMode === 'plates') {
     return [
       ['Ergebnis', `${st.totalScore} / ${st.maxTotal} Treffer`],

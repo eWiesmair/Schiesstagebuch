@@ -1,6 +1,6 @@
 // Wertungsregeln: Höchstwert, gültige Eingaben, Farben, Einheiten und Beschriftungen.
 import {
-  DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
+  DEFAULT_RING_MAX, DEFAULT_ROUNDS_COUNT, DEFAULT_SHOTS_PER_ROUND, GROUP_TILE_STYLES, IPSC_NOT_SCORED, IPSC_TILE_STYLES,
   MAX_RING_MAX, MIN_RING_MAX, PLATE_HIT, PLATE_MISS, RING_TILE_STYLES, SCORING_MODES
 } from './constants.js';
 import { countStages, getStages, hasTargets } from './stages.js';
@@ -9,7 +9,7 @@ import { clampInt } from './util.js';
 import { plural } from './format.js';
 
 
-// Wertungsart: 'rings' (auch Standard für Unbekanntes), 'ipsc' oder 'plates' (Fallscheiben)
+// Wertungsart: 'rings' (auch Standard für Unbekanntes), 'ipsc', 'plates' (Fallscheiben) oder 'group' (Streuung)
 export function normalizeScoringMode(mode) {
   return SCORING_MODES.includes(mode) ? mode : 'rings';
 }
@@ -18,7 +18,12 @@ export function isPlates(state) {
   return Boolean(state) && state.scoringMode === 'plates';
 }
 
-// Treffer/Fehler je Feld (IPSC und Fallscheiben) statt Ringwerten
+// Streuung: Streukreis je Runde auf der Rasterscheibe, keine Punkte (Nutzer 2027-01-02)
+export function isGroup(state) {
+  return Boolean(state) && state.scoringMode === 'group';
+}
+
+// Ringwerte – sonst Treffer/Fehler je Feld (IPSC, Fallscheiben) bzw. nur die Lage (Streuung)
 export function isRingMode(state) {
   return normalizeScoringMode(state && state.scoringMode) === 'rings';
 }
@@ -55,9 +60,10 @@ export function getRingTokens(ringMax, withX = true) {
 const IPSC_PAPER_TOKENS = ['A', 'C', 'D', 'M', IPSC_NOT_SCORED];
 const IPSC_STEEL_TOKENS = ['S', 'M'];
 
-/** Tasten des Tastenfelds: Ringe X/Höchstwert…0/N/A, IPSC-Papier A/C/D/M/N/A, IPSC-Stahl und Fallscheiben S/M. rowKind: Art der aktiven Zeile */
+/** Tasten des Tastenfelds: Ringe X/Höchstwert…0/N/A, IPSC-Papier A/C/D/M/N/A, IPSC-Stahl und Fallscheiben S/M, Streuung keine (Treffer nur auf der Scheibe). rowKind: Art der aktiven Zeile */
 export function getKeypadTokens(state, rowKind = 'round') {
   if (isPlates(state)) return PLATE_TOKENS;
+  if (isGroup(state)) return [];
   if (!state || state.scoringMode !== 'ipsc') return getRingTokens(getRingMax(state), offersX(state));
   return rowKind === 'steel' ? IPSC_STEEL_TOKENS : IPSC_PAPER_TOKENS;
 }
@@ -89,6 +95,7 @@ function ringStyleKey(value, ringMax) {
 export function getTileStyle(token, mode, ringMax = DEFAULT_RING_MAX) {
   if (!token) return null;
   if (mode === 'ipsc') return IPSC_TILE_STYLES[token] || null;
+  if (mode === 'group') return GROUP_TILE_STYLES[token] || null;
   if (mode === 'plates') return PLATE_TOKENS.includes(token) ? IPSC_TILE_STYLES[token] : null;
   if (token === 'X') return RING_TILE_STYLES.X;
   if (token === IPSC_NOT_SCORED) return IPSC_TILE_STYLES[IPSC_NOT_SCORED];
@@ -102,8 +109,9 @@ export function isRingsCountedAsRings(state) {
   return isRingMode(state) && getRingMax(state) === 10;
 }
 
-// Einheit für Anzeige und Grafik ("Ringe" nur bei klassischer 10er-Wertung, Fallscheiben "Treffer", sonst "Punkte")
+// Einheit für Anzeige und Grafik ("Ringe" nur bei klassischer 10er-Wertung, Fallscheiben "Treffer", Streuung "mm", sonst "Punkte")
 export function getScoreUnit(state) {
+  if (isGroup(state)) return { short: 'mm', long: 'mm', canvasShort: 'MM', canvasLong: 'MM', canvasTotal: 'STREUKREIS' };
   if (isPlates(state)) {
     return { short: 'Treffer', long: 'Treffer', canvasShort: 'TREFFER', canvasLong: 'TREFFER', canvasTotal: 'GESAMTTREFFER' };
   }
@@ -171,10 +179,11 @@ export function describeFormatLong(state) {
   return `${plural(n, 'Runde', 'Runden')} × ${getShotsPerRound(state)} Schuss`;
 }
 
-// "Ringe 0–10", "Punkte 0–11", "IPSC Minor", "Fallscheiben"
+// "Ringe 0–10", "Punkte 0–11", "IPSC Minor", "Fallscheiben", "Streuung"
 export function describeScoring(state) {
   if (state.scoringMode === 'ipsc') return `IPSC ${state.ipscFactor === 'major' ? 'Major' : 'Minor'}`;
   if (isPlates(state)) return 'Fallscheiben';
+  if (isGroup(state)) return 'Streuung';
   return `${getScoreUnit(state).long} 0–${getRingMax(state)}`;
 }
 

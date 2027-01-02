@@ -207,9 +207,9 @@ describe('Backup und Stammdaten-Datei alter Form', () => {
     const foreign = { hallo: 1 };
     expect(upgradeScoringFile(foreign)).toBe(foreign);
   });
-  it('alte Vorlage ergibt die heutigen Scheiben und Wertungsmodi', () => {
+  it('alte Vorlage ergibt die heutigen Scheiben und Wertungsmodi (Streuung gab es noch nicht)', () => {
     const out = upgradeScoringFile(OLD);
     expect(out.targets).toEqual(defaultTargets());
-    expect(sanitizeScoringProfileList(out.scoringProfiles)).toEqual(sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES));
+    expect(sanitizeScoringProfileList(out.scoringProfiles)).toEqual(sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES.filter(p => p.mode !== 'group')));
   });
 });

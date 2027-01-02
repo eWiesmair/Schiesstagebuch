@@ -1,6 +1,8 @@
-// Treffer-Raster: eine Zeile je Runde bzw. Ziel mit Beschriftung, Kacheln und Summe.
+// Treffer-Raster: eine Zeile je Runde bzw. Ziel mit Beschriftung, Kacheln und Summe; Streuung: Punkte je Schuss und Streukreis.
 // Editor (anklickbar, aktives Feld markiert) und Eintrag-Ansicht (kompakt, schreibgeschützt) nutzen denselben Baustein.
+import { GROUP_HIT } from '../core/constants.js';
 import { getRowLabel, getTileStyle } from '../core/scoring.js';
+import { describeRoundSpread } from '../core/spread.js';
 
 /** Kachel-Farbe aus getTileStyle auf ein Element: Verlauf, Schrift, Rand (borderWidth z. B. '1.5px' für Tasten). */
 export function applyTileStyle(el, style, borderWidth = '1px') {
@@ -77,5 +79,45 @@ export function buildRoundRow({ index, tokens, rowStats, target, mode, ringMax, 
   sum.className = `${size.sum} text-right font-condensed font-bold text-base shrink-0 ${rowStats.isAboveAvg ? 'text-emerald-400' : 'text-slate-300'}`;
   sum.textContent = rowStats.count > 0 ? `${rowStats.isAboveAvg ? '▲' : ''}${rowStats.sum}` : '–';
   row.appendChild(sum);
+  return row;
+}
+
+/**
+ * Zeile einer Runde mit Streuung: Beschriftung, je Schuss ein Punkt (Treffer blau, Fehlschuss rot, offen leer), rechts der Streukreis
+ * in mm und darunter MOA. state: Eintrag (Distanz), rowStats: Kennzahlen der Runde. onSelect(): macht die Zeile zur Schaltfläche.
+ */
+export function buildSpreadRow({ state, index, tokens, rowStats, onSelect = null, current = false }) {
+  const label = getRowLabel({ kind: 'round', index: index + 1 });
+  const { value, note, misses } = describeRoundSpread(state, rowStats);
+  const row = document.createElement(onSelect ? 'button' : 'div');
+  if (onSelect) {
+    row.type = 'button';
+    row.title = 'Trefferbild öffnen';
+    row.addEventListener('click', onSelect);
+  }
+  row.className = [
+    'w-full flex items-center gap-3 rounded-xl border text-left',
+    onSelect ? 'min-h-[52px] px-3 py-2 transition active:scale-[0.99] touch-manipulation' : 'px-2.5 py-1.5',
+    rowStats.isAboveAvg ? 'bg-emerald-500/[0.08] border-emerald-500/45' : current && onSelect ? 'bg-tactical-850 border-gold-500/40' : 'bg-tactical-900 border-white/10'
+  ].join(' ');
+  const add = (parent, cls, text = '') => {
+    const el = document.createElement('span');
+    el.className = cls;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  };
+  add(row, `w-8 shrink-0 text-xs font-bold font-condensed tracking-wide ${current && onSelect ? 'text-gold-400' : 'text-slate-400'}`, label.short).title = label.long;
+  const dots = add(row, 'flex-1 min-w-0 flex flex-wrap gap-1.5');
+  const hits = rowStats.count - rowStats.misses;
+  dots.setAttribute('role', 'img');
+  dots.setAttribute('aria-label', [`${hits} Treffer`, misses, `${tokens.length - rowStats.count} offen`].filter(Boolean).join(', '));
+  tokens.forEach(token => {
+    add(dots, `w-3 h-3 rounded-full ${!token ? 'border border-dashed border-white/30' : token === GROUP_HIT ? 'bg-sky-400' : 'bg-red-500'}`);
+  });
+  const result = add(row, 'shrink-0 text-right leading-tight');
+  add(result, `block font-condensed font-bold text-lg ${rowStats.spread === null ? 'text-slate-500' : rowStats.isAboveAvg ? 'text-emerald-400' : 'text-gold-300'}`, value);
+  if (note || misses) add(result, 'block text-[11px] text-slate-400', [note, misses].filter(Boolean).join(' · '));
+  if (onSelect) add(row, 'shrink-0 text-lg text-slate-500', '›').setAttribute('aria-hidden', 'true');
   return row;
 }

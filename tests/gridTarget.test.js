@@ -64,7 +64,7 @@ describe('Rasterscheibe in Wertung, Backup und Stammdaten-Datei', () => {
   const precision = { id: 'tg_precision', name: 'Präzision', code: 'praezision', rings: 10, topDiameter: 50, ringWidth: 25, innerDiameter: 25, blackFrom: 7, caliber: 9 };
   const targets = sanitizeTargetList([precision, MRAD]);
 
-  it('Wertungsmodus und Eintrag nutzen keine Rasterscheibe', async () => {
+  it('Ringwertung nutzt keine Rasterscheibe', async () => {
     const { getProfileTarget } = await import('../src/js/core/profiles.js');
     const { linkSessionTarget } = await import('../src/js/core/scoringSplit.js');
     expect(getProfileTarget({ mode: 'rings', targetId: 'tg_mrad_grid' }, targets)).toBeNull();

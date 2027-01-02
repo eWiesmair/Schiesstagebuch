@@ -45,6 +45,14 @@ describe('collectSyncRecords', () => {
     expect(records.find(r => r.kind === 'weapon').updatedAt).toBe('');
   });
 
+  it('Streuung: geänderte Lage eines Treffers ist eine Änderung (die Felder bleiben „T“)', () => {
+    const at = (x) => collectSyncRecords({
+      sessions: [{ ...session('g1', T0), scoringMode: 'group', rounds: [['T', 'T']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }, { r: 0, s: 1, x, y: 0 }] }], meta: {}
+    })[0];
+    expect(hashRecord(at(12).record)).toBe(hashRecord(at(12).record));
+    expect(hashRecord(at(12).record)).not.toBe(hashRecord(at(13).record));
+  });
+
   it('leerer Schütze (nur Land vorbelegt) zählt nicht', () => {
     expect(hasShooterData({ name: '', country: 'Österreich' })).toBe(false);
     expect(hasShooterData({ name: '', permitNo: '123', country: 'Österreich' })).toBe(true);

@@ -25,6 +25,7 @@ import { MASTER_LISTS } from './masterLists.js';
 import { hasShooter, sanitizeShooter } from './people.js';
 import { getSessionSummary } from './session.js';
 import { getSessionTypeLabel } from './sessionType.js';
+import { formatAvgSpread } from './spread.js';
 
 // Reiter des Dialogs in der Reihenfolge der Cloud-Ansicht (SYNC_KINDS)
 const LIST_LABELS = {
@@ -74,6 +75,7 @@ const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
 function sessionResult(s) {
   const sum = getSessionSummary(s);
   if (sum.hitFactor !== null && sum.hitFactor !== undefined) return String(sum.hitFactor).replace('.', ',');
+  if (s.scoringMode === 'group') return formatAvgSpread(sum) || '–';
   return sum.maxTotal ? `${formatCount(sum.totalScore)} / ${formatCount(sum.maxTotal)}` : formatCount(sum.totalScore);
 }
 

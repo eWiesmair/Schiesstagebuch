@@ -217,6 +217,22 @@ describe('planRemoteApply', () => {
     expect(plan.journal.entries['combo:cmb_1'].h).toBe(hashRecord(combo));
   });
 
+  it('Streuung: Eintrag und Wertungsmodus (Format 24) kommen vollständig an, ältere App-Versionen übernehmen sie nicht', () => {
+    const entry = {
+      id: 's9', updatedAt: T1, date: '2026-12-02', scoringMode: 'group', target: { kind: 'grid', id: 'tg_mrad_grid', name: 'Raster' },
+      rounds: [['T', 'T', '0']], shotPlots: [{ r: 0, s: 0, x: 0, y: 0 }, { r: 0, s: 1, x: 12, y: 0 }]
+    };
+    const profile = { id: 'sp_group', name: 'Streuung', mode: 'group', targetId: 'tg_mrad_grid' };
+    const plan = planRemoteApply(baseState(), [
+      { kind: 'session', id: 's9', updatedAt: T1, deletedAt: null, record: entry },
+      { kind: 'profile', id: 'sp_group', updatedAt: T1, deletedAt: null, record: profile }
+    ], NOW);
+    expect(plan.applied).toBe(2);
+    expect(plan.sessionPuts).toEqual([entry]);
+    expect(plan.meta.scoringProfiles).toEqual([profile]);
+    expect(SYNC_SCHEMA_VERSION).toBeGreaterThanOrEqual(24); // Version 23 kennt die Wertungsart nicht
+  });
+
   it('eingespielte Stände gelten danach nicht als lokale Änderung (kein Zurückschicken)', () => {
     const state = baseState();
     const s2 = { id: 's2', updatedAt: T1, date: '2026-12-02' };

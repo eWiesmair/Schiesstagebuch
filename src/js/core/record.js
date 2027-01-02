@@ -10,6 +10,7 @@ import { describeFormat, describeScoring } from './scoring.js';
 import { getStages, isShotCountKnown, usesStages } from './stages.js';
 import { chronological, getSessionSummary } from './session.js';
 import { getSessionType, getSessionTypeConfig, isCountedSession } from './sessionType.js';
+import { formatAvgSpread } from './spread.js';
 import { isLongGun } from './weapons.js';
 
 export const RECORD_PERIODS = [
@@ -211,9 +212,10 @@ export function summarizeActivity(sessions, todayIso) {
 // Kurz- oder Langwaffe aus der Waffenart des Eintrags
 export const weaponCategory = (icon) => (isLongGun(icon) ? 'Langwaffe' : 'Kurzwaffe');
 
-// Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC zeigt den Hit Factor (berechnet oder von Hand)
+// Ohne erfasste Treffer kein Ergebnis (statt „0 / 500“); IPSC zeigt den Hit Factor (berechnet oder von Hand), Streuung den Ø Streukreis
 const resultText = (ed, st) => {
   if (ed.scoringMode === 'ipsc') return st.hitFactor === null ? '' : `HF ${formatHitFactor(st.hitFactor)}`;
+  if (ed.scoringMode === 'group') return formatAvgSpread(st);
   return st.totalShots ? `${st.totalScore} / ${st.maxTotal}` : '';
 };
 

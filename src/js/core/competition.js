@@ -35,13 +35,13 @@ export function normalizeCompetitionFields(src = {}) {
 }
 
 // Gesamtergebnis in Teilen: { value: '1124', max: '1200' } (max '' ohne Höchstwert bzw. bei IPSC:
-// value = Hit Factor mit 4 Nachkommastellen); null ohne Ergebnis
+// value = Hit Factor mit 4 Nachkommastellen; Streuung: Streukreis in mm, ohne Höchstwert); null ohne Ergebnis
 export function getAwardResultParts(state) {
   if (!getSessionTypeConfig(state).result) return null;
   const n = normalizeAwardResult(state.awardResult);
   if (n === '') return null;
   if (state.scoringMode === 'ipsc') return { value: formatHitFactor(n), max: '' };
-  const max = normalizeAwardResult(state.awardMax);
+  const max = state.scoringMode === 'group' ? '' : normalizeAwardResult(state.awardMax);
   // ohne Tausenderpunkt (wie die übrigen Ergebnisse)
   return { value: formatPlain(n), max: formatPlain(max) };
 }
@@ -80,7 +80,7 @@ export function formatMatchPercent(state) {
   return n === null ? '' : `${formatFixed(n, 2)} %`;
 }
 
-// "Ringe" (klassische 10er-Wertung), sonst "Punkte"; bei IPSC "Hit Factor"
+// "Ringe" (klassische 10er-Wertung), sonst "Punkte"; bei IPSC "Hit Factor", bei Streuung "mm"
 export function awardResultUnit(state) {
   return state.scoringMode === 'ipsc' ? 'Hit Factor' : getScoreUnit(state).long;
 }

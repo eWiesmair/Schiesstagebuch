@@ -1,5 +1,5 @@
 // Zielscheibe als SVG (Maße in mm, Mitte = 0/0, y nach oben) mit Treffern und mittlerem Treffpunkt.
-import { TARGET_COLORS, describeTargetFace, getViewRadius } from '../core/shotPlot.js';
+import { GRID_COLORS, TARGET_COLORS, describeTargetFace, getViewRadius, gridLines } from '../core/shotPlot.js';
 import { getFaceOf } from '../core/targets.js';
 
 export const SHOT_COLORS = {
@@ -81,40 +81,39 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
 // Zahlen je Feld am Rand, Rahmen; Mittelmarke: schwarze Raute mit weißer Innenraute und weißem Ring, das Raster läuft weiß hindurch
 let gridClip = 0;
 function gridParts(face, { left, top, size, thumbnail }) {
-  const { half, step, bold, diamond, inner, ring } = face;
-  const n = Math.floor(half / step + 1e-9);
-  const out = [`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="#f6f4ef"/>`];
+  const { half, step, diamond, inner, ring } = face;
+  const { paper, ink } = GRID_COLORS;
+  const grid = gridLines(face);
+  const out = [`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="${paper}"/>`];
   const lines = (color, scale = 1) => {
-    const g = [];
-    for (let i = -n; i <= n; i++) {
-      const w = i === 0 ? 0.9 : bold && i % bold === 0 ? 0.6 : 0.25;
-      const p = n1(i * step);
-      g.push(`<line x1="${p}" y1="${-half}" x2="${p}" y2="${half}" stroke-width="${n1(w * scale)}"/><line x1="${-half}" y1="${p}" x2="${half}" y2="${p}" stroke-width="${n1(w * scale)}"/>`);
-    }
+    const g = grid.map(({ at, width }) => {
+      const [p, w] = [n1(at), n1(width * scale)];
+      return `<line x1="${p}" y1="${-half}" x2="${p}" y2="${half}" stroke-width="${w}"/><line x1="${-half}" y1="${p}" x2="${half}" y2="${p}" stroke-width="${w}"/>`;
+    });
     return `<g stroke="${color}" pointer-events="none">${g.join('')}</g>`;
   };
-  out.push(lines('#16181c'));
+  out.push(lines(ink));
   if (diamond > 0) {
     const rhomb = (r) => `M0 ${n1(-r)} L${n1(r)} 0 L0 ${n1(r)} L${n1(-r)} 0Z`;
     const id = `gridClip${++gridClip}`;
-    out.push(`<path d="${rhomb(diamond)}" fill="#16181c"/>`);
-    if (inner > 0) out.push(`<path d="${rhomb(inner)}" fill="#f6f4ef"/>`);
-    if (ring > 0) out.push(`<circle cx="0" cy="0" r="${n1(ring)}" fill="none" stroke="#f6f4ef" stroke-width="0.6"/>`);
-    out.push(`<clipPath id="${id}"><path d="${rhomb(diamond)}"/></clipPath><g clip-path="url(#${id})">${lines('#f6f4ef', 0.8)}</g>`);
+    out.push(`<path d="${rhomb(diamond)}" fill="${ink}"/>`);
+    if (inner > 0) out.push(`<path d="${rhomb(inner)}" fill="${paper}"/>`);
+    if (ring > 0) out.push(`<circle cx="0" cy="0" r="${n1(ring)}" fill="none" stroke="${paper}" stroke-width="0.6"/>`);
+    out.push(`<clipPath id="${id}"><path d="${rhomb(diamond)}"/></clipPath><g clip-path="url(#${id})">${lines(paper, 0.8)}</g>`);
   }
   const edge = half + step;
-  out.push(`<rect x="${n1(-edge)}" y="${n1(-edge)}" width="${n1(2 * edge)}" height="${n1(2 * edge)}" fill="none" stroke="#16181c" stroke-width="${n1(step * 0.12)}"/>`);
+  out.push(`<rect x="${n1(-edge)}" y="${n1(-edge)}" width="${n1(2 * edge)}" height="${n1(2 * edge)}" fill="none" stroke="${ink}" stroke-width="${n1(step * 0.12)}"/>`);
   if (!thumbnail) {
     const fs = n1(step * 0.5);
     const at = n1(half + step * 0.5);
     const t = [];
-    for (let i = -n; i <= n; i++) {
-      const p = n1(i * step);
+    grid.forEach(({ i, at: line }) => {
+      const p = n1(line);
       const label = Math.abs(i);
       t.push(`<text x="${p}" y="${n1(-at + fs * 0.36)}">${label}</text><text x="${p}" y="${n1(at + fs * 0.36)}">${label}</text>`);
       t.push(`<text x="${-at}" y="${n1(p + fs * 0.36)}">${label}</text><text x="${at}" y="${n1(p + fs * 0.36)}">${label}</text>`);
-    }
-    out.push(`<g font-size="${fs}" text-anchor="middle" fill="#16181c" font-family="Barlow Condensed, sans-serif" font-weight="600" pointer-events="none">${t.join('')}</g>`);
+    });
+    out.push(`<g font-size="${fs}" text-anchor="middle" fill="${ink}" font-family="Barlow Condensed, sans-serif" font-weight="600" pointer-events="none">${t.join('')}</g>`);
   }
   return out;
 }

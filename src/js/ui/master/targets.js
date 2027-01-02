@@ -96,7 +96,7 @@ function renderTargetList() {
   });
 }
 
-// Vorlagen; eine gespeicherte Scheibe behält ihre Art (Wertungsmodi verweisen auf Ringscheiben)
+// Vorlagen; eine gespeicherte Scheibe behält ihre Art (Wertungsmodi verweisen auf sie)
 function renderTemplateOptions(existing) {
   const sel = byId('targetFormTemplate');
   const list = existing ? TEMPLATES.filter(t => isGridTarget(t) === isGridTarget(existing)) : TEMPLATES;
@@ -145,7 +145,7 @@ function targetFacts(t) {
   const mm = (v) => `${formatPlain(v)} mm`;
   if (isGridTarget(t)) {
     return [
-      ['Art', 'Raster (nur Fleck-Assistent)'], ['Rasterweite', mm(t.stepMm)], ['Raster von der Mitte', mm(t.halfMm)],
+      ['Art', 'Raster (Streuung, Fleck-Assistent)'], ['Rasterweite', mm(t.stepMm)], ['Raster von der Mitte', mm(t.halfMm)],
       ['Dicke Linie alle', t.boldEvery ? `${t.boldEvery} Felder` : 'keine'], ['Raute in der Mitte', t.diamondMm ? mm(t.diamondMm) : 'keine'],
       ['Innenraute', t.diamondInnerMm ? mm(t.diamondInnerMm) : 'keine'], ['Ring in der Raute', t.ringMm ? `Ø ${mm(t.ringMm)}` : 'keiner'],
       ['Übliches Kaliber', mm(t.caliber)], ['Kennung', t.code]

@@ -1,7 +1,8 @@
-// Wertung und Statistik eines Eintrags (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor).
+// Wertung und Statistik eines Eintrags (Ringe mit frei wählbarem Höchstwert / IPSC mit Strafen & Hit Factor / Fallscheiben / Streuung).
 import { DEFAULT_RING_MAX, IPSC_NOT_SCORED, IPSC_PENALTY_POINTS, IPSC_POINTS, IPSC_SORT_WEIGHT, PLATE_MISS, PLATE_POINTS } from './constants.js';
 import { getManualHitFactor } from './competition.js';
 import { getRingMax } from './scoring.js';
+import { computeSpreadStats } from './spread.js';
 import { getStages, getStageShots, isShotCountKnown, stageView } from './stages.js';
 import { roundTo } from './util.js';
 
@@ -12,6 +13,7 @@ export function getShotValueForMode(token, mode, ipscFactor, ringMax = DEFAULT_R
     return token in table ? table[token] : null;
   }
   if (mode === 'plates') return token in PLATE_POINTS ? PLATE_POINTS[token] : null;
+  if (mode === 'group') return null; // Streuung: keine Punkte
   if (token === 'X') return ringMax;
   if (!/^\d+$/.test(token)) return null;
   const num = Number(token);
@@ -26,7 +28,7 @@ function ringSortWeight(token) {
 }
 
 export function getDisplayRow(row, targetState) {
-  if (!targetState.sortRoundHitsDesc) return [...row];
+  if (!targetState.sortRoundHitsDesc || targetState.scoringMode === 'group') return [...row];
   const weight = targetState.scoringMode === 'ipsc' || targetState.scoringMode === 'plates'
     ? (t) => IPSC_SORT_WEIGHT[t] || 0
     : ringSortWeight;
@@ -127,10 +129,15 @@ function computeStages(state) {
 /**
  * Kennzahlen eines Eintrags. totalShots = abgegebene Schüsse (IPSC: je Stage eingetragene Zahl, sonst laut Zielen),
  * scoredShots = davon mit eingetragenem Treffer; Durchschnitte und Leistung rechnen mit scoredShots. stages: je Stage die Kennzahlen (nur IPSC).
+ * Streuung: avgSpread, bestSpread, avgRadius (mm oder null) statt Punkten (core/spread.js).
  */
 export function computeStatistics(targetState) {
   let st;
   if (targetState.scoringMode === 'ipsc') st = computeStages(targetState);
+  else if (targetState.scoringMode === 'group') {
+    const base = computeSpreadStats(targetState);
+    st = { ...NO_IPSC, ...base, totalScore: 0, totalShots: base.scoredShots };
+  }
   else {
     const base = computeRounds(targetState);
     // Fallscheiben: Fehler zählen nur (kein Abzug)
@@ -139,7 +146,7 @@ export function computeStatistics(targetState) {
   return {
     ...st,
     // Leistung in % vom Höchstwert je gewertetem Schuss – vergleichbar über alle Abläufe (IPSC: nach Strafen)
-    performancePct: st.scoredShots > 0 ? (st.totalScore / (st.scoredShots * st.maxPerShot)) * 100 : 0,
+    performancePct: st.scoredShots > 0 && st.maxPerShot > 0 ? (st.totalScore / (st.scoredShots * st.maxPerShot)) * 100 : 0,
     avgPerSeriesExact: st.activeRoundsCount > 0 ? st.hitPoints / st.activeRoundsCount : 0,
     avgPerShotExact: st.scoredShots > 0 ? st.hitPoints / st.scoredShots : 0
   };

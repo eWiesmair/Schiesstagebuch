@@ -18,7 +18,7 @@ import {
 import { cleanText } from './format.js';
 import { getProfileTarget } from './profiles.js';
 import { findByShortCode, findSameCard, looksLikeCardKey, readCardKey, splitKeyFormat } from './shortCodes.js';
-import { describeScoredTarget, scoringOptions } from './targets.js';
+import { describeScoredTarget, isGridTarget, scoringOptions } from './targets.js';
 import { isLongGun } from './weapons.js';
 
 const COMMENT = /\/\*([\s\S]*?)(\*\/|$)/g;
@@ -78,7 +78,7 @@ function findSheet(raw, codes, refs) {
   const name = plain(raw);
   for (const target of refs.targets || []) {
     if (plain(target.name) === name) return { target, innerScoring: '', profile: null };
-    const option = scoringOptions(target).find(o => plain(describeScoredTarget(target, o)) === name);
+    const option = !isGridTarget(target) && scoringOptions(target).find(o => plain(describeScoredTarget(target, o)) === name);
     if (option) return { target, innerScoring: option.innerScoring, profile: null };
   }
   const profile = findProfile(raw, codes, refs);
@@ -252,9 +252,9 @@ export function planEntries({ keys, fields }, { titleCard = null, titleFormat = 
   const fitsAmmo = (e) => ammo && (!e.caliber || !ammo.caliber || normalizeCaliber(ammo.caliber) === normalizeCaliber(e.caliber));
   // Zum Schlüssel ohne Scheibe (IPSC, Fallscheiben) passt nur derselbe Wertungsmodus
   const fitsProfile = (e) => profile && ((!e.target && (!e.card || e.profile.id === profile.id))
-    || (e.target && profile.mode === 'rings' && profile.targetId === e.target.id && (!e.innerScoring || profile.innerScoring === e.innerScoring)));
+    || (e.target && profile.targetId === e.target.id && (!e.innerScoring || profile.innerScoring === e.innerScoring)));
   // Wertungsart, die der Eintrag bekommt: ohne Angabe die des ersten Wertungsmodus
-  const modeOf = (e) => (e.profile ? e.profile.mode : e.target ? 'rings' : ((refs.profiles || [])[0] || {}).mode || 'rings');
+  const modeOf = (e) => (e.profile ? e.profile.mode : e.target ? (isGridTarget(e.target) ? 'group' : 'rings') : ((refs.profiles || [])[0] || {}).mode || 'rings');
   const entries = bases
     .map(e => ({ ...e, ammo: fitsAmmo(e) ? ammo : null, profile: fitsProfile(e) ? profile : e.profile, ownProfile: fitsProfile(e) }))
     .map(e => ({ ...e, mode: modeOf(e) }))
