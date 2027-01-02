@@ -427,6 +427,64 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#homeTileEditor')).toHaveAttribute('data-wide', '');
 });
 
+// Nutzer 2027-01-02: am Handy Absehen ohne Scrollen (Wetter darunter, Name und „Groß“ unter dem Bild, Entfernung in einer
+// Zeile), Abstand unter dem App-Kopf bei Startseite und Ballistik wie bei Erfassen; am PC zwei Spalten wie bisher
+test('Ballistik am Handy ohne Scrollen: Absehen vor dem Wetter, Entfernung in einer Zeile, Abstand unter dem Kopf wie Erfassen', async ({ page }) => {
+  await enableBallistics(page);
+  await createKkCombo(page);
+  const box = async (sel) => page.locator(sel).first().boundingBox();
+  const gapBelowHeader = async (view) => page.evaluate((id) => {
+    const first = [...document.getElementById(id).children].find(el => el.offsetParent !== null);
+    return Math.round(first.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom);
+  }, view);
+  await goHome(page);
+  // App-Symbol so groß wie das Cloud-Symbol
+  expect((await box('#btnHeaderHome > div')).height).toBe(32);
+  const homeGap = await gapBelowHeader('viewHome');
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  const balGap = await gapBelowHeader('viewBallistics');
+  await goHome(page);
+  await page.click('#homeTileEditor');
+  await visible(page, 'viewEditor');
+  const editGap = await gapBelowHeader('viewEditor');
+  expect(homeGap).toBe(editGap);
+  expect(balGap).toBe(editGap);
+
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  const label = await box('label[for="balDistance"]');
+  const input = await box('#balDistance');
+  const mode = await box('#balMode button');
+  // Entfernung: Beschriftung und Feld in einer Zeile, so hoch wie die Knöpfe Turm/Absehen/Kombiniert
+  expect(Math.abs((label.y + label.height / 2) - (input.y + input.height / 2))).toBeLessThan(2);
+  expect(Math.round(input.height)).toBe(Math.round(mode.height));
+  // „+“ bleibt in der Karte, auch auf schmalen Handys (360 px)
+  const plusRight = async () => { const b = await box('#btnBalDistPlus'); return b.x + b.width; };
+  const calcRight = async () => { const b = await box('#balCalc'); return b.x + b.width; };
+  expect(await plusRight()).toBeLessThan(await calcRight());
+  if (page.viewportSize().width < 1024) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await expect.poll(async () => (await plusRight()) < (await calcRight())).toBe(true);
+    expect((await box('#balDistance')).width).toBeGreaterThan(56);
+    await page.setViewportSize({ width: 412, height: 839 });
+  }
+  const mini = await box('#balRetMini');
+  const big = await box('#btnBalRetBig');
+  const weather = await box('#balWeather');
+  const wide = page.viewportSize().width >= 1024;
+  if (wide) {
+    // PC: Wetter rechts bei den Eingaben
+    expect(weather.x).toBeGreaterThan(mini.x + mini.width);
+  } else {
+    expect(big.y).toBeGreaterThan(mini.y + mini.height - 1);
+    expect(weather.y).toBeGreaterThan(big.y + big.height);
+    // ganzes Absehen auf dem ersten Bildschirm
+    expect(mini.y + mini.height).toBeLessThanOrEqual(page.viewportSize().height);
+  }
+});
+
 test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schließt nur das Vollbild', async ({ page }) => {
   await enableBallistics(page);
   await createKkCombo(page);
@@ -439,7 +497,8 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', '0');
   await expect(page.locator('#balRetMini [data-tag^="Turm ▲"]')).toHaveCount(1);
   await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(1);
-  await expect(page.locator('#balRetCap')).toHaveText('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
+  // Zeile unter dem Absehen entfallen (Nutzer 2027-01-02, E2/E6)
+  await expect(page.locator('#balRetCap, #balRetModalCap')).toHaveCount(0);
 
   // ohne Wind und ohne Angaben zum Drall: kein Versatz zur Seite, also kein Grund dort; die Höhe nennt immer die Flugbahn
   await expect(page.locator('#balOut > div').nth(1).locator('[data-causes]')).toHaveCount(0);
@@ -482,7 +541,7 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   expect(at10.x).toBeGreaterThan(0);
   expect(at10.y).toBeGreaterThan(0);
   expect(Math.abs(at10.y - await outNumber(page, 0))).toBeLessThanOrEqual(0.06);
-  await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d mrad unter der Mitte, \d+,\d rechts$/);
+  await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveAttribute('data-tag', /^Marke \d+,\d · \d+,\d R$/);
 
   // SFP: bei 5× halbe Ablesung
   await page.click('#balMagChips [data-mag="5"]');
@@ -496,7 +555,7 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect.poll(async () => Number(await mark.getAttribute('data-x'))).toBe(0);
   const onMark = Number(await mark.getAttribute('data-y'));
   expect(Math.abs(onMark * 2 - Math.round(onMark * 2))).toBeLessThan(0.01);
-  await expect(page.locator('#balRetCap')).toContainText('Turm');
+  await expect(page.locator('#balRetMini [data-tag^="Turm"]')).toHaveCount(1);
   await expect(page.locator('#balOut')).toContainText('Wind je 1 m/s ≈');
 
   // Vollbild: Zoom, Vergrößerung, Zurück-Taste schließt nur das Vollbild
@@ -553,12 +612,11 @@ test('VPA-2 wie Vorlage: Kombiniert auf dem Strich mit Grenze, Schnellwahl, echt
   await expect(page.locator('#balOut > div').first()).toContainText(`Marke ${realText} mrad`);
   await expect(page.locator('#balOut > div').first()).toContainText(`Strich ${String(reading.toFixed(1)).replace('.', ',')}`);
   await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveAttribute('data-tag', new RegExp(`^Marke ${realText}`));
-  await expect(page.locator('#balRetCap')).toContainText(new RegExp(`^X aufs Ziel legen: ${realText} mrad unter der Mitte \\(Strich \\d+,\\d\\)`));
   // Zahlen-Schalter im Vollbild, gilt auch für den Rechner (ändert die Marke)
   await page.click('#btnBalRetBig');
   await page.click('#balRetModalOpts [data-opt="print"]');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#balRetCap')).toContainText(/^X aufs Ziel legen: \d+,\d Striche unter der Mitte/);
+  await expect(page.locator('#balRetMini [data-tag^="Marke"]')).toHaveAttribute('data-tag', new RegExp(`^Marke ${String(reading.toFixed(1)).replace('.', ',')}`));
   await expect(page.locator('#balRetMini text', { hasText: /^1,67$/ })).toHaveCount(0);
   await expect(page.locator('#balRetMini text', { hasText: /^10$/ })).toHaveCount(1);
   // Ergebniszeile und Schild am X nennen die Marke
@@ -687,7 +745,6 @@ test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten
   const mark = page.locator('#balRetMini [data-mark="x"]');
   expect(Math.abs(Number(await mark.getAttribute('data-y')) - await outNumber(page, 0))).toBeLessThanOrEqual(0.06);
   await expect(page.locator('#balRetMini [data-tag$="tief"]')).toHaveCount(1);
-  await expect(page.locator('#balRetCap')).toHaveText(/^X aufs Ziel legen: \d+,\d MOA unter der Mitte$/);
   // Tafel ohne Klick-Spalten, Höhe zum Halten mit ▲
   await expect(page.locator('#balTableHeadRow th')).toHaveText(['m', 'Höhe MOA', 'Seite MOA', 'm/s', 'J']);
   await expect(page.locator('#balTableBody tr[data-range="300"] td').nth(1)).toHaveText(/^▲\d+,\d$/);
@@ -796,7 +853,6 @@ test('Steiner 4A-I: Absehen nach Abdeckmaßen, „ohne Korrektur“ bei Turm, fr
   const box = page.locator('#balOut > div').first();
   await expect(box.locator('[data-big]')).toHaveText(/^X \d+,\d mrad tief/);
   await expect(page.locator('#balRetMini [data-mark="x"]')).toHaveAttribute('data-y', String(up));
-  await expect(page.locator('#balRetCap')).toHaveText(/^X aufs Ziel legen: \d+,\d mrad unter der Mitte/);
   await expect(page.locator('#balWarn')).not.toContainText('Kalibrier');
   await expect(page.locator('#balMagBox')).toBeVisible();
 });

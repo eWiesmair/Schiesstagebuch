@@ -1,7 +1,7 @@
     <!-- =================================================================== -->
     <!-- BALLISTIK: RECHNER & SCHUSSTAFEL (Funktion „Ballistik“)             -->
     <!-- =================================================================== -->
-    <main id="viewBallistics" class="hidden space-y-4">
+    <main id="viewBallistics" class="hidden flex flex-col gap-4">
       <!-- Ohne Kombination bzw. Funktion aus -->
       <section id="balEmpty" class="hidden rounded-2xl bg-tactical-900 border border-white/10 p-4 sm:p-5 space-y-3">
         <h2 class="text-base font-bold text-white">Ballistik-Rechner</h2>
@@ -13,7 +13,7 @@
         <!-- Rechner -->
         <section id="balCalc" class="lg:col-span-2 rounded-2xl bg-tactical-900 border border-white/10 p-3 sm:p-5" aria-label="Rechner">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-5 gap-y-2.5 items-start">
-          <div id="balInputs" class="space-y-2.5 min-w-0 lg:order-2">
+          <div id="balInputs" class="contents lg:block lg:space-y-2.5 min-w-0 lg:order-2">
           <div class="space-y-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
               <label for="balCombo" class="field-label">Kombination</label>
@@ -37,17 +37,18 @@
             </div>
           </div>
 
-          <div class="space-y-1 min-w-0">
-            <label for="balDistance" class="field-label">Entfernung <span class="normal-case font-normal text-slate-500">(m)</span></label>
-            <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2">
-              <button id="btnBalDistMinus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung kleiner">−</button>
-              <input id="balDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="6" class="bal-input h-11 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
-              <button id="btnBalDistPlus" type="button" class="h-11 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung größer">+</button>
+          <!-- Entfernung in einer Zeile, Knöpfe so hoch wie Turm/Absehen/Kombiniert (Nutzer 2027-01-02, E4) -->
+          <div class="flex items-center justify-between gap-3 min-w-0">
+            <label for="balDistance" class="field-label shrink-0">Entfernung <span class="normal-case font-normal text-slate-500">(m)</span></label>
+            <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 w-[216px] min-w-0">
+              <button id="btnBalDistMinus" type="button" class="h-9 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung kleiner">−</button>
+              <input id="balDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="6" class="bal-input h-9 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-center text-base font-bold text-white" />
+              <button id="btnBalDistPlus" type="button" class="h-9 rounded-xl bg-tactical-950 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Entfernung größer">+</button>
             </div>
           </div>
 
           <!-- Wind, Wetter, Winkel und Erddrehung: zu = eine Zeile mit allen Werten (gold, sobald Wind oder Winkel nicht 0 sind) -->
-          <details id="balWeather" class="group rounded-xl bg-tactical-950 border border-white/10 px-3 py-1">
+          <details id="balWeather" class="order-1 lg:order-none group rounded-xl bg-tactical-950 border border-white/10 px-3 py-1">
             <summary class="cursor-pointer min-h-[40px] flex items-center justify-between gap-2 text-sm list-none [&::-webkit-details-marker]:hidden">
               <span class="min-w-0 leading-snug"><b id="balWindSummary" class="font-semibold text-white"></b><span class="text-slate-500"> · </span><span id="balWeatherSummary" class="text-slate-300"></span></span>
               <span class="shrink-0 text-xs font-semibold text-gold-400"><span class="group-open:hidden">Ändern ▾</span><span class="hidden group-open:inline">Fertig ▴</span></span>
@@ -131,22 +132,21 @@
           <!-- Ergebnis und Absehen: am Handy unter den Eingaben, am PC links fest. Ergebnis-Kasten: große Zeile immer,
                Details per „Details ▾“ (bei jedem App-Start zu); Absehen immer sichtbar, nur Haltebereich in Nacht,
                Ansicht/Zahlen/Nacht im Vollbild „Groß“ (Nutzer 2026-12-29, E1–E3 A) -->
-          <div id="balShow" class="space-y-2.5 min-w-0 lg:order-1 lg:sticky lg:top-4">
+          <div id="balShow" class="contents lg:block lg:space-y-2.5 min-w-0 lg:order-1 lg:sticky lg:top-4">
           <div id="balMode" class="grid grid-cols-3 gap-1.5" role="group" aria-label="Ausgabe"></div>
           <div id="balOut" class="grid grid-cols-2 gap-2" aria-live="polite"></div>
           <div id="balRetBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 p-2.5 sm:p-3 space-y-2">
+            <button id="balRetMini" type="button" class="block w-full max-w-[520px] mx-auto aspect-square rounded-xl overflow-hidden" aria-label="Absehen groß anzeigen"></button>
             <div class="flex items-center justify-between gap-2">
               <span class="min-w-0"><span id="balRetName" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 break-words"></span>
                 <!-- eigenes Absehen ohne Häkchen „Mit der Herstellerzeichnung verglichen“ (Nutzer 2026-12-31, E4 A): öffnet das Absehen -->
                 <button id="btnBalRetUnverified" type="button" class="hidden min-h-[32px] text-left text-xs font-semibold text-amber-300 underline underline-offset-2">Absehen ungeprüft</button></span>
               <button id="btnBalRetBig" type="button" class="min-h-[36px] text-xs font-semibold text-gold-400 hover:text-gold-300 px-3 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95" aria-label="Absehen groß anzeigen">Groß ›</button>
             </div>
-            <button id="balRetMini" type="button" class="block w-full max-w-[520px] mx-auto aspect-square rounded-xl overflow-hidden" aria-label="Absehen groß anzeigen"></button>
-            <p id="balRetCap" class="text-xs text-slate-200 text-center leading-snug"></p>
           </div>
           <!-- Vergrößerung (SFP): Schnellwahl und „1 Strich = …“ sichtbar, Feinstellung und SFP-Tabelle eingeklappt;
                Jagdabsehen ohne Marken (4A-I): nur Schnellwahl, wirkt nur auf die Zeichnung -->
-          <div id="balMagBox" class="hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-1.5">
+          <div id="balMagBox" class="order-2 lg:order-none hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-1.5">
             <div class="flex items-baseline justify-between gap-2"><span class="field-label">Vergrößerung</span><span id="balMagText" class="text-sm font-bold text-gold-300 tabular-nums"></span></div>
             <div id="balMagChips" class="grid grid-flow-col auto-cols-fr gap-1" role="group" aria-label="Vergrößerung wählen"></div>
             <p id="balMagFacts" class="text-xs text-slate-300 tabular-nums"></p>
@@ -163,7 +163,7 @@
               </div>
             </details>
           </div>
-          <div id="balHoldBox" class="hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
+          <div id="balHoldBox" class="order-2 lg:order-none hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
             <label for="balHoldLimit" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Absehen bis <span id="balHoldLimitText" class="normal-case text-sm text-gold-300 text-right"></span></label>
             <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
               <button id="btnBalHoldLimitMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Grenze einen Schritt tiefer">−</button>
@@ -172,9 +172,9 @@
             </div>
             <p id="balHoldLimitHint" class="text-[11px] text-slate-400">Höhe im Absehen bis zu diesem Strich, immer genau auf einem Strich. Den Rest der Höhe und die Seite drehst du am Turm.</p>
           </div>
-          <div id="balWarn" class="space-y-1"></div>
-          <div id="balFacts" class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
-          <div id="balNotes" class="space-y-0.5"></div>
+          <div id="balWarn" class="order-2 lg:order-none space-y-1"></div>
+          <div id="balFacts" class="order-2 lg:order-none flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
+          <div id="balNotes" class="order-2 lg:order-none space-y-0.5"></div>
           </div>
           </div>
         </section>
