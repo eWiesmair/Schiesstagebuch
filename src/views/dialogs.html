@@ -227,6 +227,92 @@
     </div>
   </div>
 
+  <!-- ================= FLECK-ASSISTENT (ui/ballistics/zeroWizard.js, Nutzer 2027-01-02) ================= -->
+  <!-- Vom kurzen Fleck auf eine weitere Entfernung: 1 Höhe, 2 Seite, 3 Kontrollschüsse (nichts gespeichert), 4 Fleck umstellen -->
+  <div id="zeroWizardModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-md max-h-full overflow-y-auto rounded-2xl bg-tactical-900 border border-gold-500/30 p-3 sm:p-4 shadow-2xl space-y-3" role="dialog" aria-labelledby="zwHeading">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="zwHeading" class="text-base font-bold text-white">Fleck-Assistent</h2>
+          <p id="zwStepTitle" class="text-xs font-semibold text-gold-300" aria-live="polite"></p>
+        </div>
+        <button id="btnZwClose" type="button" class="modal-close" aria-label="Schließen">✕</button>
+      </div>
+      <div id="zwDots" class="grid grid-cols-4 gap-1.5" aria-hidden="true"><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span><span class="h-1.5 rounded-full"></span></div>
+      <p id="zwCombo" class="text-xs text-slate-400"></p>
+
+      <section data-zw-step="1" class="space-y-3">
+        <div class="space-y-1">
+          <label id="zwDistanceLabel" for="zwDistance" class="field-label">Ziel-Entfernung (m)</label>
+          <input id="zwDistance" type="text" inputmode="numeric" autocomplete="off" maxlength="5" class="h-11 w-full px-3 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base font-bold text-white" />
+        </div>
+        <div class="flex items-center gap-3 rounded-xl bg-tactical-950 border border-white/10 p-3">
+          <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#212731" stroke="#D8B46E" stroke-width="2"/><g stroke="#94a3b8" stroke-width="1.5"><line x1="32" y1="5" x2="32" y2="10" transform="rotate(0 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(30 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(60 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(90 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(120 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(150 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(180 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(210 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(240 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(270 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(300 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(330 32 32)"/></g><text x="32" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#F0CA7A" font-family="Barlow Condensed, sans-serif">UP</text></svg>
+          <div class="min-w-0">
+            <div class="field-label">Höhenturm</div>
+            <div id="zwUpBig" class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>
+            <div id="zwUpSub" class="text-sm text-slate-300"></div>
+          </div>
+        </div>
+        <p id="zwUpHint" class="text-sm text-slate-300"></p>
+      </section>
+
+      <section data-zw-step="2" class="hidden space-y-3">
+        <div class="flex items-center gap-3 rounded-xl bg-tactical-950 border border-white/10 p-3">
+          <svg class="w-16 h-16 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#212731" stroke="#D8B46E" stroke-width="2"/><g stroke="#94a3b8" stroke-width="1.5"><line x1="32" y1="5" x2="32" y2="10" transform="rotate(0 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(30 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(60 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(90 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(120 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(150 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(180 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(210 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(240 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(270 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(300 32 32)"/><line x1="32" y1="5" x2="32" y2="10" transform="rotate(330 32 32)"/></g><text x="32" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="#F0CA7A" font-family="Barlow Condensed, sans-serif">R</text></svg>
+          <div class="min-w-0">
+            <div class="field-label">Seitenturm</div>
+            <div id="zwRightBig" class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>
+            <div id="zwRightSub" class="text-sm text-slate-300"></div>
+          </div>
+        </div>
+        <p id="zwRightHint" class="text-sm text-slate-300"></p>
+      </section>
+
+      <section data-zw-step="3" class="hidden space-y-2.5">
+        <div class="space-y-1">
+          <label for="zwTarget" class="field-label">Scheibe</label>
+          <select id="zwTarget" class="w-full px-3 py-2.5 rounded-xl bg-tactical-950 border border-white/15 focus:border-gold-400 focus:outline-none text-base sm:text-sm font-medium text-white"></select>
+        </div>
+        <div id="zwTargetWrap" class="relative w-full aspect-square rounded-xl overflow-hidden border border-white/10 touch-none select-none"></div>
+        <div class="flex flex-wrap items-center gap-1">
+          <button id="btnZwAdd" type="button" class="plot-btn flex-auto whitespace-nowrap" aria-pressed="false">+ Neuer Treffer</button>
+          <button id="btnZwZoomOut" type="button" class="plot-btn" aria-label="Verkleinern">−</button>
+          <span id="zwZoomText" class="w-8 text-center text-xs font-bold text-slate-200" aria-live="polite">1×</span>
+          <button id="btnZwZoomIn" type="button" class="plot-btn" aria-label="Vergrößern">+</button>
+          <button id="btnZwFull" type="button" class="plot-btn flex-auto whitespace-nowrap">Ganze Scheibe</button>
+        </div>
+        <p id="zwHint" class="text-[11px] text-slate-400"></p>
+        <button id="btnZwDelete" type="button" class="w-full py-2 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-xs font-semibold text-slate-200 transition disabled:opacity-40">Letzten löschen</button>
+        <div id="zwResult" class="rounded-xl border px-3 py-2 space-y-0.5" aria-live="polite">
+          <p id="zwWhere" class="text-sm text-slate-200"></p>
+          <p id="zwFix" class="hidden text-sm font-bold text-gold-300"></p>
+        </div>
+        <button id="btnZwAgain" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 text-sm font-semibold text-gold-300 transition active:scale-[0.98]">Nachgedreht – neue Serie</button>
+      </section>
+
+      <section data-zw-step="4" class="hidden space-y-3">
+        <div class="rounded-xl bg-tactical-950 border border-white/10 p-3">
+          <div id="zwTotalLabel" class="field-label"></div>
+          <div id="zwTotalUp" class="text-3xl font-condensed font-bold text-gold-300 leading-tight"></div>
+          <div id="zwTotalSide" class="text-sm text-slate-300"></div>
+          <div id="zwTotalDetail" class="hidden text-xs text-slate-400 pt-1"></div>
+        </div>
+        <p id="zwSwitchText" class="text-sm text-slate-300"></p>
+        <label class="flex items-start gap-3 min-h-[44px] cursor-pointer text-sm text-white">
+          <input id="zwZeroReset" type="checkbox" class="mt-0.5 w-5 h-5 shrink-0 accent-[#D8B46E]" />
+          <span>Türme stehen auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen</span>
+        </label>
+        <p id="zwDopeText" class="hidden text-xs text-slate-400"></p>
+      </section>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnZwBack" type="button" class="py-2.5 px-3 rounded-xl bg-tactical-800 hover:bg-tactical-700 border border-white/10 text-sm font-semibold text-slate-200 transition">‹ Zurück</button>
+        <button id="btnZwNext" type="button" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-sm font-bold text-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed">Weiter ›</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= SCHEIBENKARTEN DRUCKEN: AUSWAHL (ui/master/cardPrint.js) ================= -->
   <div id="cardPrintModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl bg-tactical-900 border border-gold-500/30 p-5 shadow-2xl space-y-4">

@@ -420,6 +420,15 @@ welche Datei was macht in der [README](../README.md#struktur).
   „Kontrolle nach dem Drehen“ unter „Für die Ballistik“: Sollpunkt im Trefferbild (gold), Lage der Gruppe und Nachdrehen in Klicks, die
   Visierkorrektur zur Mitte entfällt dann; „gedreht für … m“ (Start 100 m) nur solange der Eintrag offen ist, Fleck-Wetter ohne Wind
   (verworfen: im Eintrag speichern, neues Datenformat). Datenstruktur unverändert.
+- **Fleck-Assistent** (Nutzer 2027-01-02, E1–E8 A): ersetzt den Knopf „Fleck auf … m umstellen“ in den Details. Zwei Symbole neben
+  „Kombination“ (Fleck vergleichen, Fleck-Assistent; verworfen: Text-Link), Symbol immer da (E7), Start mit Hinweis bei GEE, ohne Fleck
+  und ohne Klickwert. Vier Schritte, auch bei 0 Klicks Seite (E3). Ziel-Entfernung aus dem Rechner, im Assistenten änderbar (E8; auf dem
+  Fleck Vorschlag 100 bzw. 300 m); eine Änderung verwirft Serien und Nachgedrehtes. Treffer nur im Assistenten, nichts gespeichert (E1);
+  Bedienung der Scheibe gemeinsam mit dem Trefferbild (`ui/plotGestures.js`, „+ Neuer Treffer“, höchstens 10 je Serie). Nachdrehen: Klicks
+  der Abweichung zählen mit, neue Serie, frühere blass (E2); der Sollpunkt bleibt. Scheibe aus den Stammdaten, zuletzt gewählte nur auf
+  diesem Gerät (`ballisticsCalc.wizardTargetId`, E4); „+ Neue Scheibe …“ öffnet das Formular, danach geht der Assistent bei Schritt 3
+  weiter (✕ verwirft). Umstellen erst nach Häkchen „Türme stehen auf 0“ (ohne weitere Rückfrage). Schild am Sollpunkt („Soll (Fleck 100 m)“)
+  auch im Eintrag. Rasterscheibe (MRAD-Raster 26 × 26 cm) folgt als eigener PR (E5, E6).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

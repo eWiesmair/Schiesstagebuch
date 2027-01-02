@@ -24,6 +24,7 @@ import { byId } from './dom.js';
 import { newRecord, openRecordEditor } from './itemPage.js';
 import { previousView } from './navHistory.js';
 import { registerView, switchView } from './router.js';
+import { bindZeroWizardEvents, openZeroWizard } from './ballistics/zeroWizard.js';
 
 /* -------------------------------- Eingaben -------------------------------- */
 
@@ -94,6 +95,8 @@ export function bindBallisticsEvents() {
   registerView('ballistics', { render: renderView, open: openView, page: (name) => (PAGES.includes(name) ? name : null) });
   bindCompareEvents();
   byId('btnBalCompare').addEventListener('click', () => switchView('ballistics:fleck'));
+  byId('btnBalWizard').addEventListener('click', openZeroWizard);
+  bindZeroWizardEvents();
   byId('btnBalCompareBack').addEventListener('click', () => switchView(previousView() || 'ballistics'));
   bindDopeEvents();
   bindDopeCardEvents();

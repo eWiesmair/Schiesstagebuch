@@ -379,7 +379,9 @@ export function sanitizeCalcState(raw) {
     // die Übersicht zeigt immer Nacht)
     retLabels: s.retLabels === 'print' ? 'print' : 'real',
     retNight: s.retNight !== false,
-    grids: cleanMap(s.grids, v => (v && typeof v === 'object' ? sanitizeGrid(v) : null))
+    grids: cleanMap(s.grids, v => (v && typeof v === 'object' ? sanitizeGrid(v) : null)),
+    // Fleck-Assistent: zuletzt gewählte Scheibe (Nutzer 2027-01-02, E4 A)
+    wizardTargetId: typeof s.wizardTargetId === 'string' ? s.wizardTargetId.slice(0, 80) : ''
   };
 }
 

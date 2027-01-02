@@ -686,6 +686,10 @@ test('Prisma 1x18 mit VEP-CDR: nur Absehen mit X, keine Klicks, Tafel zum Halten
   await page.click('#btnBalDopeSave');
   await expect(page.locator('#balDopeList li')).toHaveCount(1);
   await expect(page.locator('#balDopeList li')).not.toContainText('Kl.');
+  // Fleck-Assistent braucht Türme zum Drehen
+  await page.click('#btnBalWizard');
+  await expect(page.locator('#toast')).toContainText('Der Fleck-Assistent braucht eine Optik mit Klickwert');
+  await expect(page.locator('#zeroWizardModal')).toBeHidden();
 });
 
 test('VCO-1 (FFP): Fallpunkte nach Herstellerzeichnung, komplettes Absehen, Ansicht nach Vergrößerung', async ({ page }) => {
@@ -1460,7 +1464,7 @@ test('Messpunkt aus dem Trefferbild: Eintrag › „Für die Ballistik“ übern
   await expect(page.locator('#balDopeList li')).toContainText('aus dem Tagebuch');
 });
 
-test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fleck umstellen mit Rückgängig', async ({ page }) => {
+test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fleck-Assistent in vier Schritten mit Rückgängig', async ({ page }) => {
   await seedDefaultMasterData(page);
   await enableBallistics(page);
   await createKkCombo(page, { zero: '25' });
@@ -1477,7 +1481,8 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect(page.locator('#balZeroCheck')).toBeHidden();
   await page.click('#btnBalDetails');
   await expect(page.locator('#balZeroCheck')).toContainText(`Kontrolle auf 25 m: nach ▲ ${clicks} Klicks ${cm} cm hoch treffen`);
-  await expect(page.locator('#btnBalZeroSwitch')).toHaveText('Fleck auf 100 m umstellen');
+  await expect(page.locator('#balZeroCheck')).toContainText('Der Fleck-Assistent (Symbol neben „Kombination“)');
+  await expect(page.locator('#btnBalZeroSwitch')).toHaveCount(0);
 
   // Kontrollschüsse auf 25 m: Gruppe 0,7 cm unter dem Soll (in mm)
   const y = clicks * 2.5 - 7;
@@ -1505,6 +1510,7 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect(page.locator('#entryCheckWhere')).toHaveText(/^Gruppe 0,[67] cm unter dem Soll → auf 100 m etwa 2,[6-9] cm tief\.$/);
   await expect(page.locator('#entryCheckFix')).toHaveText('Nachdrehen: ▲ 3 Klicks.');
   await expect(page.locator('#entryPlotSvg svg')).toHaveAttribute('aria-label', 'Trefferbild mit Sollpunkt');
+  await expect(page.locator('#entryPlotSvg svg')).toContainText('Soll (Fleck 100 m)');
   await expect(page.locator('#entryPlotAngles')).not.toContainText('Visier');
   await expect(page.locator('#entryPlotAngles')).toContainText('Streuung');
   // für den Fleck gedreht: Soll im Haltepunkt
@@ -1517,21 +1523,112 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect(page.locator('#entryPlotAngles')).toContainText('Visier (25 m)');
   expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
 
-  // Fleck umstellen (F2 A): Rückfrage, gespeichert, Rückgängig
+  // Fleck-Assistent (Nutzer 2027-01-02): Symbol neben „Kombination“, Ziel-Entfernung aus dem Rechner
   await goHome(page);
   await page.click('#homeTileBallistics');
-  await page.click('#btnBalZeroSwitch');
-  await visible(page, 'confirmModal');
-  await expect(page.locator('#confirmTitle')).toHaveText('Fleck auf 100 m umstellen?');
-  await expect(page.locator('#confirmMessage')).toContainText('Setz dann die Türme auf 0 (Zero Re-set)');
-  await page.click('#btnConfirmOk');
+  await page.click('#btnBalWizard');
+  await visible(page, 'zeroWizardModal');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 1 von 4 · Höhe');
+  await expect(page.locator('#zwDistance')).toHaveValue('100');
+  await expect(page.locator('#zwUpBig')).toHaveText(`▲ ${clicks} Klicks`);
+  await expect(page.locator('#zwUpSub')).toHaveText('nach oben');
+  await expect(page.locator('#btnZwNext')).toHaveText('Gedreht ›');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 2 von 4 · Seite');
+  await expect(page.locator('#zwRightSub')).toHaveText(/nichts drehen|nach (rechts|links)/);
+  await page.click('#btnZwNext');
+
+  // Schritt 3: Treffer antippen wie im Trefferbild (Scheibe aus den Stammdaten), Sollpunkt beschriftet
+  await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 3 von 4 · Kontrolle auf 25 m');
+  await expect(page.locator('#zwTargetWrap svg')).toContainText('Soll (Fleck 100 m)');
+  await expect(page.locator('#zwWhere')).toContainText('(0 gesetzt)');
+  for (const [dx, dy] of [[0, 2], [4, -2], [-4, 0], [2, 3], [-2, -3]]) await tapMm(page, '#zwTargetWrap', dx, y + dy, { add: true });
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(5);
+  await expect(page.locator('#zwWhere')).toHaveText(/^Gruppe 0,[5-9] cm unter dem Soll → auf 100 m etwa [23],\d cm tief\.$/);
+  await expect(page.locator('#zwFix')).toHaveText(/^Nachdrehen: ▲ [23] Klicks\.$/);
+  const fix = Number((await page.locator('#zwFix').innerText()).match(/▲ (\d)/)[1]);
+  // Treffer ziehen verschiebt ihn, „Treffer löschen“ nimmt den gewählten weg
+  await dragMm(page, '#zwTargetWrap', [0, y + 2], [0, y + 60]);
+  await expect(page.locator('#zwWhere')).toContainText('über dem Soll');
+  await tapMm(page, '#zwTargetWrap', 0, y + 60);
+  await expect(page.locator('#btnZwDelete')).toHaveText('Treffer löschen');
+  await page.click('#btnZwDelete');
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(4);
+  await tapMm(page, '#zwTargetWrap', 0, y + 2, { add: true });
+  await expect(page.locator('#zwFix')).toHaveText(`Nachdrehen: ▲ ${fix} Klicks.`);
+  // Zoom wie im Trefferbild
+  await page.click('#btnZwZoomIn');
+  await expect(page.locator('#zwZoomText')).toHaveText('1,5×');
+  await page.click('#btnZwZoomOut');
+
+  // nachgedreht: neue Serie im Soll, die Klicks zählen mit
+  await page.click('#btnZwAgain');
+  await expect(page.locator('#toast')).toContainText(`Nachgedreht: ▲ ${fix} Klicks.`);
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(0);
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#94a3b8"]')).toHaveCount(5);
+  for (const [dx, dy] of [[0, 2], [3, -2], [-3, 0]]) await tapMm(page, '#zwTargetWrap', dx, clicks * 2.5 + dy, { add: true });
+  await expect(page.locator('#zwWhere')).toHaveText('Gruppe im Soll (weniger als ein halber Klick daneben) – auf 100 m rechnerisch im Fleck.');
+  await expect(page.locator('#btnZwNext')).toHaveText('Passt ›');
+  await page.click('#btnZwNext');
+
+  // Schritt 4: Summe, erst nach dem Häkchen umstellen; nichts an Messpunkten oder Einträgen gespeichert
+  await expect(page.locator('#zwTotalUp')).toHaveText(`▲ ${clicks + fix} Klicks`);
+  await expect(page.locator('#zwTotalDetail')).toHaveText(`Höhe: ▲ ${clicks} Klicks aus dem Rechner, ▲ ${fix} Klicks nachgedreht`);
+  await expect(page.locator('#btnZwNext')).toHaveText('Fleck auf 100 m umstellen');
+  await expect(page.locator('#btnZwNext')).toBeDisabled();
+  await page.check('#zwZeroReset');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zeroWizardModal')).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Fleck 100 m gespeichert.');
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(100);
   await expect(page.locator('#balZeroCheck')).toHaveCount(0);
   await page.click('#toastAction');
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(25);
   await expect(page.locator('#balZeroCheck')).toContainText(`nach ▲ ${clicks} Klicks`);
+  expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
+
+  // „+ Neue Scheibe …“: Formular, danach geht der Assistent bei den Kontrollschüssen weiter; ✕ verwirft
+  await page.click('#btnBalWizard');
+  await page.click('#btnZwNext');
+  await page.click('#btnZwNext');
+  await tapMm(page, '#zwTargetWrap', 0, y);
+  await page.selectOption('#zwTarget', '__new');
+  await visible(page, 'viewItem');
+  await page.goBack();
+  await visible(page, 'viewBallistics');
+  await page.click('#btnBalWizard');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 3 von 4 · Kontrolle auf 25 m');
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(1);
+  await page.click('#btnZwClose');
+  await page.click('#btnBalWizard');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 1 von 4 · Höhe');
 });
+
+// Stelle auf der Scheibe (mm ab Mitte, y nach oben) in Bildschirm-Koordinaten
+async function mmToScreen(page, wrap, x, y) {
+  return page.locator(`${wrap} svg`).evaluate((svg, [mx, my]) => {
+    const vb = svg.viewBox.baseVal;
+    const r = svg.getBoundingClientRect();
+    return { x: r.left + ((mx - vb.x) / vb.width) * r.width, y: r.top + ((-my - vb.y) / vb.height) * r.height };
+  }, [x, y]);
+}
+
+// add: vorher „+ Neuer Treffer“ (Tipp nahe an einem Treffer setzt sonst keinen neuen, sondern wählt ihn)
+async function tapMm(page, wrap, x, y, { add = false } = {}) {
+  if (add) await page.click('#btnZwAdd');
+  const p = await mmToScreen(page, wrap, x, y);
+  await page.mouse.click(p.x, p.y);
+}
+
+async function dragMm(page, wrap, [x1, y1], [x2, y2]) {
+  const a = await mmToScreen(page, wrap, x1, y1);
+  const b = await mmToScreen(page, wrap, x2, y2);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+}
 
 test('Messpunkt aus dem Trefferbild: ohne Funktion „Ballistik“ kein Block, ohne Distanz ein Hinweis', async ({ page }) => {
   await seedDefaultMasterData(page);

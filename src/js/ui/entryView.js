@@ -135,6 +135,7 @@ function renderPlot(state) {
   byId('entryPlotSvg').innerHTML = renderTargetSvg(face, {
     R: getViewRadius(face, aim ? [...plots, aim] : plots),
     aim,
+    aimLabel: aim ? aim.label : null,
     shots: plots.map(p => ({ x: p.x, y: p.y, kind: 'active' })),
     caliberMm: getPlotCaliberMm(state),
     mean: g.count >= 2 ? { x: g.meanX, y: g.meanY } : null,

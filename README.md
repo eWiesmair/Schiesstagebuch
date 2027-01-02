@@ -429,7 +429,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   die Einschießhilfe („auf 100 m 4,0 cm hoch treffen (▲ 4 Klicks gegenüber Fleck 100 m)“, Entfernung wählbar, vorbelegt 100 m bzw. 50 m bei
   GEE unter 100 m), den Fleckschuss-Bereich ±4 cm und den Vergleich mit **„GEE laut Hersteller“** der Munition (ab 10 m Unterschied ein Hinweis).
   Ändern sich die Daten (Munition, V0, Abgleich), bleibt der Fleck stehen: Rechner, „Fleck vergleichen“ und Formular zeigen „GEE jetzt … m,
-  eingetragen … m“, **Übernehmen** speichert den neuen Fleck. Auf „Fleck vergleichen“ steht dann oben die GEE für die Zielgröße (Start ±4 cm). **Kurz einschießen, weit treffen:** Steht die Entfernung im Modus „Turm“ nicht auf dem Fleck, zeigen die Details „Kontrolle auf 25 m: nach ▲ 24 Klicks 6,0 cm hoch treffen“ und den Knopf **„Fleck auf … m umstellen“** (Rückfrage: Türme auf 0; die Messpunkte zum alten Fleck zählen danach nicht mehr für den Abgleich; „Rückgängig“). Im Eintrag zeigt **„Kontrolle nach dem Drehen“** (unter „Für die Ballistik“, „gedreht für … m“, Start 100 m, nichts gespeichert) den Sollpunkt im Trefferbild, die Lage der Gruppe dazu und die Klicks zum Nachdrehen. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
+  eingetragen … m“, **Übernehmen** speichert den neuen Fleck. Auf „Fleck vergleichen“ steht dann oben die GEE für die Zielgröße (Start ±4 cm). **Kurz einschießen, weit treffen:** Steht die Entfernung im Modus „Turm“ nicht auf dem Fleck, zeigen die Details „Kontrolle auf 25 m: nach ▲ 24 Klicks 6,0 cm hoch treffen“. Das goldene Symbol neben „Kombination“ öffnet den **Fleck-Assistenten** (daneben „Fleck vergleichen“): 1 Höhe und 2 Seite drehen (Klicks mit Richtung, Ziel-Entfernung aus dem Rechner, änderbar), 3 Kontrollschüsse auf dem Fleck – Treffer auf einer Scheibe aus den Stammdaten antippen wie im Trefferbild (Zoom, Ziehen, „+ Neuer Treffer“), Sollpunkt beschriftet, ab 3 Treffern Lage zum Soll und „Nachdrehen“ mit neuer Serie (nichts gespeichert; „+ Neue Scheibe …“ legt eine an, danach geht es bei den Kontrollschüssen weiter), 4 Häkchen „Türme stehen auf 0“ und **„Fleck auf … m umstellen“** (die Messpunkte zum alten Fleck zählen danach nicht mehr für den Abgleich; „Rückgängig“). Im Eintrag zeigt **„Kontrolle nach dem Drehen“** (unter „Für die Ballistik“, „gedreht für … m“, Start 100 m, nichts gespeichert) den Sollpunkt im Trefferbild, die Lage der Gruppe dazu und die Klicks zum Nachdrehen. Die Eingaben merkt sich nur dieses Gerät (Meta `ballisticsCalc`, nicht abgeglichen, nicht im Backup)
 - **Analyse** – immer je **Disziplin**: Waffe + Kaliber + Distanz + Scheibe, bei Langwaffen + Körperhaltung, Auflage vorne und bewegtes Ziel (ohne Angabe eine eigene Disziplin; Fallscheiben ohne Scheibe, IPSC je Waffe,
   Kaliber und Faktor). Die Disziplin ergibt sich aus dem Eintrag, es ist nichts anzulegen; Werte verschiedener
   Disziplinen werden nie gemischt.
@@ -620,7 +620,8 @@ src/
                       watchExport (Text „STB1“ für die Uhr-App: Kombinationen samt Abgleich, Gegenrichtung zum Testen),
                       zeroCompare (Fleck vergleichen: Vorschlag, Kurven je Fleck in cm, Bereiche im Ziel, Tabellen-Zeilen; GEE suchen,
                       Einschießhilfe, GEE einer Kombination),
-                      zeroCheck (Kontrolle nach dem Drehen: Klicks als Weg auf dem Fleck, Sollpunkt, Lage der Gruppe, Fleck umstellen)
+                      zeroCheck (Kontrolle nach dem Drehen: Klicks als Weg auf dem Fleck, Sollpunkt, Lage der Gruppe, Fleck umstellen),
+                      zeroWizard (Fleck-Assistent: Start, Ziel-Entfernung, Abweichung der Serie, nachgedrehte Klicks)
       ranges.js       Stammdaten: Schießstände (Öffnungszeiten, Distanzen)
       contact.js      Adresse und Kontakt für Stände, Vereine, Schütze: Land, Homepage, Telefon, Anschrift, Google-Maps-Route
       people.js       Stammdaten: Schütze und Vereine; authority.js Behördenkontakte & Kontrollen
@@ -712,7 +713,7 @@ src/
                       watchCopy (Einstellungen › Funktionen › Garmin › Ballistik: „Für Uhr kopieren“),
                       compare (Unterseite „Fleck vergleichen“: Kurve, Trefferbild, Tabelle, GEE-Kasten),
                       gee (GEE im Rechner: Zeile, Hinweis „GEE jetzt … m“, „Übernehmen“),
-                      zeroSwitch („Fleck auf … m umstellen“: Rückfrage, Speichern, Rückgängig)
+                      zeroSwitch (Fleck umstellen: Speichern, Rückgängig), zeroWizard (Fleck-Assistent in vier Schritten)
       appointments.js Termine: holen (Link, Datei), Startseite, Liste, einzelner Termin, Eintrag starten, Einstellungen
       githubStore.js  GitHub-Ablage: Verbindung des Geräts, Kalender lesen, Hinweis-Symbol; githubPage.js Seite Verbindungen → GitHub;
                       githubBackup.js sichern und Stände öffnen, githubBackupCard.js Seite „GitHub-Backup“;
@@ -725,7 +726,8 @@ src/
       master/         common (Listenzeile, Löschen), weapons, maintenance (Wartung der Waffe: Karte, Fenster, Formular-Felder), optics (Optiken + Funktion „Ballistik“ ein-/ausblenden), reticles (Absehen: Liste, Formular mit Vorschau), combos (Kombinationen + Kontrolltabelle), targets (Scheiben), laserTargets (Laser-Scheiben, nur ansehen), profiles, cards (Scheibenkarten), cardPrint (Karten wählen, Vorschau, drucken), codes (Kürzel), people, ranges, ammo (Munition); Auswahl der Munition im Editor: ui/ammo.js
       dom.js          byId, Auswahlfelder füllen (fillSelect, „nicht in den Stammdaten“); persist.js Speichern mit Fehlerhinweis;
                       export.js = PNG-Export der drei Bilder, Vollbild-Vorschau (Zoom); download.js = Teilen-Menü bzw. Download; print.js = Druckdialog und Blatt-Vorschau;
-                      shotPlot.js = Trefferbild-Dialog, shotLink.js = Treffer per Link und KI-Auftrag;
+                      shotPlot.js = Trefferbild-Dialog, plotGestures.js = Antippen/Ziehen/Zoomen auf der Scheibe (auch im Fleck-Assistenten),
+                      shotLink.js = Treffer per Link und KI-Auftrag;
                       cardLink.js = Scheibenkarte → passender oder neuer Eintrag, Karte bzw. Eintrag wählen;
                       watchLink.js = Fenster „Schüsse von der Uhr“;
                       ammoLink.js = Munitions-Link → vorausgefülltes Formular, Rückfrage bei vorhandener Munition, Seite KI-Munitionsdaten;

@@ -281,14 +281,14 @@ describe('gemerkte Eingaben', () => {
   it('Standard ohne Daten; Werte im Bereich, Unbekanntes fällt weg', () => {
     expect(sanitizeCalcState(null)).toEqual({
       comboId: '', distanceM: null, windSpeed: 0, windClock: 3, tempC: null, pressureHpa: null, humidity: null,
-      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, holdLimits: {}, retLabels: 'real', retNight: true, grids: {}
+      weatherAt: null, weatherConsent: false, lookAngleDeg: 0, azimuthDeg: null, latitudeDeg: null, modes: {}, mags: {}, holdLimits: {}, retLabels: 'real', retNight: true, grids: {}, wizardTargetId: ''
     });
     const s = sanitizeCalcState({
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, lookAngleDeg: 99,
       humidity: 82, weatherAt: '2026-05-01T14:30', weatherConsent: true, azimuthDeg: 359.6, latitudeDeg: 47.6,
       modes: { cmb_1: 'reticle', cmb_2: 'quatsch' }, mags: { cmb_1: 6, cmb_2: 0 }, grids: { cmb_1: { from: 50, to: 300, step: 50 } },
       holdLimits: { cmb_1: 4.5, cmb_2: -4, cmb_3: 'x' }, clicks: { cmb_1: 30 }, retLabels: 'print', retNight: true,
-      extra: 1
+      wizardTargetId: 'tg_1', extra: 1
     });
     // Nacht im Vollbild ist Standard (Nutzer 2026-12-29, E3 A): nur ausdrücklich false schaltet sie aus
     expect(sanitizeCalcState({ retLabels: 'quatsch', retNight: 'ja' })).toMatchObject({ retLabels: 'real', retNight: true });
@@ -298,7 +298,7 @@ describe('gemerkte Eingaben', () => {
       comboId: 'cmb_1', distanceM: 150, windSpeed: 4.5, windClock: 9, tempC: -5, pressureHpa: 960, humidity: 82,
       weatherAt: '2026-05-01T14:30', weatherConsent: true, lookAngleDeg: 0, azimuthDeg: 0, latitudeDeg: 48,
       modes: { cmb_1: 'reticle' }, mags: { cmb_1: 6 }, holdLimits: { cmb_1: 4.5 }, retLabels: 'print', retNight: true,
-      grids: { cmb_1: { from: 50, to: 300, step: 50 } }
+      grids: { cmb_1: { from: 50, to: 300, step: 50 } }, wizardTargetId: 'tg_1'
     });
   });
 
