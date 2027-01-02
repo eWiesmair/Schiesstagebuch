@@ -3,7 +3,7 @@
 Sammelstelle für alles, was nach den beiden Code-Analysen offen ist, mit genug Einzelheiten zum Weiterarbeiten. Der aktuelle
 Arbeitsstand steht in [HANDOFF.md](../HANDOFF.md), was entschieden oder verworfen ist, in [Entscheidungen.md](Entscheidungen.md). Erledigtes hier entfernen.
 
-Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
+Stand: 2027-01-02. Es ist kein konkreter Fehler bekannt.
 
 ## Vorgehen
 
@@ -41,10 +41,10 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Stammdaten: Übersicht und Seiten | am Handy: Zurück-Taste Datensatz → Liste → Übersicht, Sprung aus dem Eintrag und zurück, Symbol „Reinigung“ im App-Kopf |
 | KI-Absehen | Maßzeichnung an die KI, beide Links aus einer Antwort (Tippen und „Antwort einfügen“), Vorschau mit der Zeichnung vergleichen |
 | Ballistik „Kombiniert“ neu | am Stand mit der Paragon: Marke auf dem Strich + ▲ Klicks, Seite am Turm, „Wind je 1 m/s“ bei Böen, Grenze „Absehen bis“ bei 6× und 15× |
-| Scheibenkarten, Kürzel am Foto | Größe passt (Probedruck des Nutzers 2026-12-26); fünfteiliges Kürzel ist kleiner gedruckt: Liest die KI es am Foto sicher? |
 
 Am Handy (Android) geprüft und in Ordnung (Nutzer 2026-12-25): „Wetter holen“, PNG teilen, Zurück-Taste, Datensatz-Seite,
 Vorschlagsliste, Feld-Anordnung, Abgleich-Dialog beim Backup, Scheibenkarten (Kürzel am Foto, Lage der Treffer, richtiger Eintrag, QR-Code).
+Ebenfalls geprüft (Nutzer 2027-01-02): Die KI liest das kleiner gedruckte fünfteilige Kürzel der Scheibenkarten am Foto sicher.
 
 Angaben, die fehlen:
 - **MantisX:** Einheiten von `rw` (Rückstoß-Breite), `mr` (Mündungshub) und „Angle“ an einem echten Export prüfen.
