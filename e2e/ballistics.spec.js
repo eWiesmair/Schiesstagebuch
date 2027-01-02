@@ -1526,6 +1526,10 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await page.click('#homeTileBallistics');
   await page.click('#btnBalWizard');
   await visible(page, 'zeroWizardModal');
+  // Mit Fleck erst die Wahl des Wegs (E1 A)
+  await expect(page.locator('#zwStepTitle')).toHaveText('Was hast du vor?');
+  await expect(page.locator('#btnZwNext')).toBeHidden();
+  await page.click('#btnZwModeSwitch');
   await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 1 von 4 · Höhe');
   await expect(page.locator('#zwDistance')).toHaveValue('100');
   await expect(page.locator('#zwUpBig')).toHaveText(`▲ ${clicks} Klicks`);
@@ -1585,6 +1589,7 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
 
   // „+ Neue Rasterscheibe …“: Formular, danach geht der Assistent bei den Kontrollschüssen weiter; ✕ verwirft
   await page.click('#btnBalWizard');
+  await page.click('#btnZwModeSwitch');
   await page.click('#btnZwNext');
   await page.click('#btnZwNext');
   await tapMm(page, '#zwTargetWrap', 0, y);
@@ -1599,7 +1604,107 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(1);
   await page.click('#btnZwClose');
   await page.click('#btnBalWizard');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Was hast du vor?');
+  await page.click('#btnZwModeSwitch');
+  await page.click('#btnZwBack');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Was hast du vor?');
+});
+
+test('Fleck-Assistent „Neu einschießen“: ohne Fleck gleich los, Serien auf die Mitte, Klicks, Fleck speichern, danach umstellen; GEE mit Hochschuss', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await enableBallistics(page);
+  await createKkCombo(page, { zero: '' });
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+
+  // Ohne Fleck: gleich „Neu einschießen“ (E1 A), Entfernung 25 m vorbelegt
+  await page.click('#btnBalWizard');
+  await visible(page, 'zeroWizardModal');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Neu einschießen · Schritt 1 von 3 · Entfernung');
+  await expect(page.locator('#zwCombo')).toContainText('noch kein Fleck');
+  await expect(page.locator('#zwAtDistance')).toHaveValue('25');
+  await expect(page.locator('#zwPlanText')).toContainText('Halte auf die Mitte der Scheibe');
+  await expect(page.locator('#btnZwBack')).toHaveText('Abbrechen');
+  await page.click('#btnZwNext');
+
+  // Serie 1: 1,9 cm tief, 0,9 cm links → ▲ 7 · R 4 (0,1 mrad auf 25 m = 2,5 mm)
+  await expect(page.locator('#zwStepTitle')).toHaveText('Neu einschießen · Schritt 2 von 3 · Serie auf 25 m');
+  await expect(page.locator('#zwTargetWrap svg')).toContainText('Soll (Fleck 25 m)');
+  await expect(page.locator('#btnZwNext')).toBeDisabled();
+  for (const [x, y] of [[-9, -18.6], [-7, -20.6], [-11, -16.6]]) await tapMm(page, '#zwTargetWrap', x, y, { add: true });
+  await expect(page.locator('#zwWhere')).toHaveText('Gruppe 1,9 cm unter, 0,9 cm links vom Soll.');
+  await expect(page.locator('#zwFix')).toHaveText('Drehen: ▲ 7 Klicks · R 4 Klicks.');
+  await expect(page.locator('#btnZwAgain')).toHaveText('Gedreht – neue Serie');
+  await page.click('#btnZwAgain');
+  await expect(page.locator('#toast')).toContainText('Gedreht: ▲ 7 Klicks · R 4 Klicks.');
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#94a3b8"]')).toHaveCount(3);
+  // Serie 2 sitzt (E2 A)
+  for (const [x, y] of [[1, 1], [-1, 0], [0, -1]]) await tapMm(page, '#zwTargetWrap', x, y, { add: true });
+  await expect(page.locator('#zwWhere')).toContainText('Sitzt');
+  await expect(page.locator('#btnZwNext')).toHaveText('Sitzt ›');
+  await page.click('#btnZwNext');
+
+  // Schritt 3: Summe, erst nach dem Häkchen speichern; nur der Fleck wird gespeichert (E6 A)
+  await expect(page.locator('#zwStepTitle')).toHaveText('Neu einschießen · Schritt 3 von 3 · Fleck speichern');
+  await expect(page.locator('#zwNewTotal')).toHaveText('▲ 7 Klicks · R 4 Klicks');
+  await expect(page.locator('#zwNewDetail')).toHaveText('2 Serien geschossen');
+  await expect(page.locator('#zwNewOpen')).toBeHidden();
+  await expect(page.locator('#btnZwNext')).toHaveText('Fleck 25 m speichern');
+  await expect(page.locator('#btnZwNext')).toBeDisabled();
+  await page.check('#zwNewZeroReset');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#toast')).toContainText('Fleck 25 m gespeichert.');
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(25);
+  expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
+  await expect(page.locator('#zwNewDoneText')).toHaveText('Eingeschossen: Fleck 25 m.');
+  await expect(page.locator('#btnZwNext')).toHaveText('Fertig');
+  // gleich weiter: auf 100 m umstellen
+  await expect(page.locator('#btnZwThenSwitch')).toHaveText('Weiter: auf 100 m umstellen ›');
+  await page.click('#btnZwThenSwitch');
   await expect(page.locator('#zwStepTitle')).toHaveText('Schritt 1 von 4 · Höhe');
+  await expect(page.locator('#zwDistance')).toHaveValue('100');
+  await page.click('#btnZwClose');
+
+  // Mit Fleck: Wahl, „Neu einschießen“ startet auf dem Fleck; Zurück führt zur Wahl
+  await page.click('#btnBalWizard');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Was hast du vor?');
+  await page.click('#btnZwModeNew');
+  await expect(page.locator('#zwAtDistance')).toHaveValue('25');
+  await page.click('#btnZwBack');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Was hast du vor?');
+  await page.click('#btnZwClose');
+
+  // Auf GEE eingeschossen: nur „Neu einschießen“, Sollpunkt um den Hochschuss höher (E3 A), die GEE steht schon
+  await goHome(page);
+  await openMasterPage(page, 'combos');
+  await page.locator('#comboList > button').first().click();
+  await page.click('#btnItemEdit');
+  await page.check('#comboFormGee');
+  await expect(page.locator('#comboFormZero')).toHaveValue('69');
+  await page.click('#btnComboFormSave');
+  await backToList(page);
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await page.click('#btnBalWizard');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Neu einschießen · Schritt 1 von 3 · Entfernung');
+  await expect(page.locator('#zwAtDistance')).toHaveValue('50');
+  await expect(page.locator('#zwPlanText')).toContainText('Auf GEE eingeschossen: GEE 69 m. Halte auf die Mitte, auf 50 m sollen die Treffer 3,6 cm hoch sitzen.');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zwTargetWrap svg')).toContainText('Soll (GEE 69 m)');
+  for (const [x, y] of [[1, 36], [-1, 37], [0, 35]]) await tapMm(page, '#zwTargetWrap', x, y, { add: true });
+  await expect(page.locator('#zwWhere')).toContainText('Sitzt');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zwStepTitle')).toHaveText('Neu einschießen · Schritt 3 von 3 · GEE speichern');
+  await expect(page.locator('#zwNewSaveText')).toContainText('GEE 69 m steht schon an der Kombination.');
+  await expect(page.locator('#btnZwNext')).toHaveText('Abschließen');
+  await page.check('#zwNewZeroReset');
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zwNewDoneText')).toHaveText('Eingeschossen auf GEE 69 m.');
+  await expect(page.locator('#btnZwThenSwitch')).toBeHidden();
+  await page.click('#btnZwNext');
+  await expect(page.locator('#zeroWizardModal')).toBeHidden();
+  await expect.poll(async () => (await readMeta(page, 'customCombos'))[0]).toMatchObject({ zeroDistanceM: 69, zeroGee: true });
 });
 
 // Stelle auf der Scheibe (mm ab Mitte, y nach oben) in Bildschirm-Koordinaten
