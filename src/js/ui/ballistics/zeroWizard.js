@@ -8,17 +8,18 @@
 // Rechnung: core/ballistics/zeroWizard.js, Texte: core/ballistics/text.js.
 import {
   aimLabel, checkDeviationText, clicksDirText, WIZARD_BLOCKED, wizardShotHint, wizardStepTitle, wizardSwitchText, wizardTotalText,
-  wizardTurn, wizardTurnHint, zeroInDeviationText, zeroInLabel, zeroInPlanText, zeroInSaveText, zeroInStepTitle, zeroInTotalText,
+  wizardLinkText, wizardTurn, wizardTurnHint, zeroInDeviationText, zeroInLabel, zeroInPlanText, zeroInSaveText, zeroInStepTitle, zeroInTotalText,
   zeroSwitchDopeText
 } from '../../core/ballistics/text.js';
 import { geeInfo } from '../../core/ballistics/zeroCompare.js';
 import { buildSetup } from '../../core/ballistics/shots.js';
 import { usedDopeCount } from '../../core/ballistics/zeroCheck.js';
 import {
-  addFix, WIZARD_MAX_SHOTS, WIZARD_MIN_SHOTS, wizardAim, wizardBlocker, wizardDeviation, wizardModes, wizardStartDistance, wizardSteps,
-  wizardTotal, zeroInAim, zeroInStartDistance, zeroInTarget
+  addFix, WIZARD_MAX_SHOTS, WIZARD_MIN_SHOTS, wizardAim, wizardBlocker, wizardDeviation, wizardLinkShots, wizardModes, wizardStartDistance,
+  wizardSteps, wizardTotal, zeroInAim, zeroInStartDistance, zeroInTarget
 } from '../../core/ballistics/zeroWizard.js';
 import { comboLabel } from '../../core/combos.js';
+import { extractShotLink, parseShotLink } from '../../core/shotLink.js';
 import { createPlotView, MAX_PLOT_ZOOM, stepZoom, viewHalf, zoomText } from '../../core/plotView.js';
 import { getViewRadius, parseCaliberMm } from '../../core/shotPlot.js';
 import { getFaceOf, isGridTarget } from '../../core/targets.js';
@@ -40,7 +41,7 @@ const MODAL = 'zeroWizardModal';
 
 // Arbeitsstand (null = zu): { comboId, mode: null (Wahl) | 'new' | 'switch', step, toM (Umstellen: Ziel), atM (Neu: Entfernung),
 // shots: [{ x, y }] (aktuelle Serie, mm), past: frühere Serien, selected, extra: { up, right } (nachgedrehte Klicks), zeroReset,
-// full, saved (Neu: gespeicherte Entfernung bzw. GEE, sonst null) }
+// full, saved (Neu: gespeicherte Entfernung bzw. GEE, sonst null), linkCaliber (Kaliber aus einem eingefügten Link, mm) }
 let wz = null;
 // „+ Neue Rasterscheibe …“: Stand, mit dem der Assistent nach dem Anlegen weitergeht, und die Scheiben davor
 let resume = null;
@@ -59,7 +60,7 @@ function context() {
   const target = store.targets.find(t => t.id === state.wizardTargetId) || store.targets.find(isGridTarget) || store.targets[0] || null;
   const face = target ? getFaceOf(target) : null;
   return {
-    combo, optic, zeroM, aim, target, face, caliber: parseCaliberMm(combo.caliber) || (face && face.caliber) || 5.6,
+    combo, optic, zeroM, aim, target, face, caliber: wz.linkCaliber || parseCaliberMm(combo.caliber) || (face && face.caliber) || 5.6,
     shootM: wz.mode === 'new' ? wz.atM : zeroM, label: wz.mode === 'new' ? zeroInLabel(aim) : aimLabel(aim)
   };
 }
@@ -101,7 +102,7 @@ function freshRun(combo, mode = null) {
     comboId: combo.id, mode: m, step: m ? 1 : 0,
     toM: combo.zeroDistanceM > 0 ? wizardStartDistance(combo.zeroDistanceM, distanceOf(combo)) : null,
     atM: zeroInStartDistance(combo, g && g.ok ? g.checkM : null),
-    shots: [], past: [], selected: null, extra: { up: 0, right: 0 }, zeroReset: false, full: false, saved: null
+    shots: [], past: [], selected: null, extra: { up: 0, right: 0 }, zeroReset: false, full: false, saved: null, linkCaliber: null
   };
 }
 
@@ -134,6 +135,7 @@ export function openZeroWizard() {
   resume = null;
   armed = false;
   view = createPlotView();
+  showLinkBox(false);
   showModal(MODAL, { dismiss: closeZeroWizard });
   render();
 }
@@ -335,6 +337,45 @@ function renderStep4({ combo, zeroM, aim }) {
   byId('zwDopeText').classList.toggle('hidden', !dope);
 }
 
+/* ------------------------------ Link einfügen (E4 A) ------------------------------ */
+// Antwort der KI-Foto-Auswertung (oder nur der Link): Treffer ersetzen die aktuelle Serie, Scheibe und Kaliber aus dem Link
+const LINK_HINT = 'Die ganze KI-Antwort einfügen genügt, die App sucht den Link heraus. Die Treffer ersetzen die aktuelle Serie.';
+
+function showLinkBox(open) {
+  byId('zwLinkBox').classList.toggle('hidden', !open);
+  byId('btnZwLink').setAttribute('aria-expanded', String(open));
+  byId('zwLinkInput').value = '';
+  readPastedLink();
+}
+
+// Eingefügten Text prüfen: Ergebnis von wizardLinkShots oder null (Hinweis im Feld)
+function readPastedLink() {
+  const text = byId('zwLinkInput').value.trim();
+  const hash = text ? extractShotLink(text) : '';
+  const link = hash ? parseShotLink(hash) : null;
+  const found = link && link.ok ? wizardLinkShots(link, store.targets) : null;
+  byId('zwLinkInfo').textContent = found ? wizardLinkText(found)
+    : !text ? LINK_HINT
+      : link ? link.error : 'Kein Treffer-Link gefunden. Kopiere die vollständige Antwort der KI und füge sie erneut ein.';
+  byId('btnZwLinkApply').disabled = !found;
+  return found;
+}
+
+function applyPastedLink() {
+  const found = readPastedLink();
+  if (!wz || !found) return;
+  if (found.targetId && found.targetId !== state.wizardTargetId) {
+    state.wizardTargetId = found.targetId;
+    saveSoon();
+  }
+  Object.assign(wz, { shots: found.shots, selected: null, linkCaliber: found.caliberMm || wz.linkCaliber });
+  armed = false;
+  view = createPlotView();
+  showLinkBox(false);
+  showToast(`Übernommen: ${wizardLinkText(found)}`);
+  render();
+}
+
 /* ------------------------------ Treffer antippen ------------------------------ */
 // Nächster Treffer der aktuellen Serie bei p (wie core/plotEdit.js findShotAt)
 function shotAt(p, half, preferSelected = false) {
@@ -451,6 +492,14 @@ export function bindZeroWizardEvents() {
     render();
   });
   onClick('btnZwAdd', act(() => { armed = !armed; }));
+  onClick('btnZwLink', () => {
+    if (!wz) return;
+    const open = byId('zwLinkBox').classList.contains('hidden');
+    showLinkBox(open);
+    if (open) byId('zwLinkInput').focus();
+  });
+  byId('zwLinkInput').addEventListener('input', readPastedLink);
+  onClick('btnZwLinkApply', applyPastedLink);
   onClick('btnZwZoomIn', act(() => stepZoom(view, 1, wz.selected !== null ? wz.shots[wz.selected] : null)));
   onClick('btnZwZoomOut', act(() => stepZoom(view, -1, wz.selected !== null ? wz.shots[wz.selected] : null)));
   onClick('btnZwFull', act(() => { wz.full = !wz.full; view.z = 1; }));

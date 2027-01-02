@@ -445,6 +445,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   Hochschuss auf der Einschieß-Entfernung höher (`geeInfo` mit `checkM`), gespeichert wird die GEE, steht sie schon: „Abschließen“ (E3).
   Nur der Fleck wird gespeichert (`switchZero`, mit „Rückgängig“; Messpunkte des alten Flecks aus), die Treffer nicht (E6); danach „Weiter:
   auf … m umstellen“ (nicht bei GEE). Datenstruktur unverändert. Treffer per KI-Foto-Link einfügen: eigener PR (E7).
+- **Fleck-Assistent „Link einfügen“** (Nutzer 2027-01-02, E4 A, E5 A): Bei den Treffern beider Wege ein Feld für die ganze KI-Antwort
+  (`extractShotLink`, `parseShotLink`); die Treffer ersetzen die aktuelle Serie (höchstens 10), Scheibe mit dem Kürzel des Links
+  (Rasterscheibe zuerst) und Kaliber werden vorgewählt, fehlt die Scheibe, bleibt die gewählte (`wizardLinkShots`). Der Foto-Auftrag nennt
+  Rasterscheiben mit Maßen (ohne Ringe, „Raster“ statt Ring, keine Summe), nur wenn es welche gibt. Ein angetippter Link, dessen Kürzel nur
+  zu einer Rasterscheibe passt (`isGridLink`), legt keinen Eintrag an, sondern zeigt den Hinweis „… im Fleck-Assistenten einfügen“
+  (verworfen: direkt den Assistenten öffnen, E5 B).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

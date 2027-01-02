@@ -1707,6 +1707,59 @@ test('Fleck-Assistent „Neu einschießen“: ohne Fleck gleich los, Serien auf 
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0]).toMatchObject({ zeroDistanceM: 69, zeroGee: true });
 });
 
+test('Fleck-Assistent „Link einfügen“: KI-Antwort einfügen setzt die Serie auf die Rasterscheibe, in beiden Wegen; angetippter Raster-Link nur mit Hinweis', async ({ page }) => {
+  await seedDefaultMasterData(page);
+  await enableBallistics(page);
+  await createKkCombo(page, { zero: '25' });
+  await openMasterPage(page, 'targets');
+  await newItem(page, 'targets');
+  await page.selectOption('#targetFormTemplate', 'tg_mrad_grid');
+  await page.click('#btnTargetFormSave');
+  await goHome(page);
+  await page.click('#homeTileBallistics');
+  await visible(page, 'viewBallistics');
+  const answer = (t) => `1: -9 / -18,6 mm, Raster\nScheibe: mradraster.\n\n[Im Schießtagebuch übernehmen](https://example.org/Schiesstagebuch.html#treffer?v=1&scheibe=mradraster&kal=5.6&serie=1&t=${t})`;
+
+  // Neu einschießen: ganze KI-Antwort einfügen, Treffer ersetzen die Serie (E4 A)
+  await page.click('#btnBalWizard');
+  await page.click('#btnZwModeNew');
+  await page.click('#btnZwNext');
+  await tapMm(page, '#zwTargetWrap', 30, 30, { add: true });
+  await page.click('#btnZwLink');
+  await expect(page.locator('#zwLinkBox')).toBeVisible();
+  await expect(page.locator('#zwLinkInfo')).toContainText('Die ganze KI-Antwort einfügen genügt');
+  await page.fill('#zwLinkInput', 'nur Text ohne Link');
+  await expect(page.locator('#zwLinkInfo')).toContainText('Kein Treffer-Link gefunden');
+  await expect(page.locator('#btnZwLinkApply')).toBeDisabled();
+  await page.fill('#zwLinkInput', answer('-9,-18.6;-7,-20.6;-11,-16.6;-8,-18.6;-10,-18.6'));
+  await expect(page.locator('#zwLinkInfo')).toHaveText('Serie 1: 5 Treffer erkannt.');
+  await page.click('#btnZwLinkApply');
+  await expect(page.locator('#zwLinkBox')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('Übernommen: Serie 1: 5 Treffer erkannt.');
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(5);
+  await expect(page.locator('#zwTarget option:checked')).toHaveText('MRAD-Raster 26 × 26 cm');
+  await expect(page.locator('#zwFix')).toHaveText('Drehen: ▲ 7 Klicks · R 4 Klicks.');
+  await page.click('#btnZwClose');
+
+  // Umstellen: auch bei den Kontrollschüssen
+  await page.click('#btnBalWizard');
+  await page.click('#btnZwModeSwitch');
+  await page.click('#btnZwNext');
+  await page.click('#btnZwNext');
+  await page.click('#btnZwLink');
+  await page.fill('#zwLinkInput', answer('0,50;2,52;-2,51'));
+  await page.click('#btnZwLinkApply');
+  await expect(page.locator('#zwTargetWrap svg circle[fill="#38bdf8"]')).toHaveCount(3);
+  await expect(page.locator('#zwWhere')).toContainText('Soll');
+  await page.click('#btnZwClose');
+
+  // Angetippter Link mit Rasterscheibe (E5 A): Hinweis, kein Eintrag
+  await page.evaluate(() => { location.hash = '#treffer?v=1&scheibe=mradraster&t=1,2;3,4;5,6'; });
+  await expect(page.locator('#toast')).toContainText('Dieser Link ist für eine Rasterscheibe. Kopiere ihn und füge ihn im Fleck-Assistenten ein');
+  await expect(page.locator('#shotPlotModal')).toBeHidden();
+  await expect(page.locator('#viewBallistics')).toBeVisible();
+});
+
 // Stelle auf der Scheibe (mm ab Mitte, y nach oben) in Bildschirm-Koordinaten
 async function mmToScreen(page, wrap, x, y) {
   return page.locator(`${wrap} svg`).evaluate((svg, [mx, my]) => {

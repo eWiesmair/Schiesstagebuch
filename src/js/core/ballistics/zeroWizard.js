@@ -5,6 +5,7 @@
 // Zweiter Weg „Neu einschießen“ (Nutzer 2027-01-02, E1–E7 A): 1 Entfernung, 2 Serien auf die Mitte (bei GEE auf den
 // Hochschuss) mit Korrektur in Klicks, bis es sitzt, 3 Türme auf 0 und Fleck bzw. GEE speichern.
 import { computeGroupStats } from '../shotPlot.js';
+import { isGridTarget } from '../targets.js';
 import { checkAim, checkDeviation, clickMradOf } from './zeroCheck.js';
 
 export const WIZARD_STEPS = 4;
@@ -86,3 +87,22 @@ export const addFix = (extra, dev) => ({ up: extra.up + (dev ? dev.upClicks : 0)
 
 /** Insgesamt gedreht (Schritt 4): Klicks aus dem Rechner + nachgedreht. */
 export const wizardTotal = (aim, extra) => ({ upClicks: (aim ? aim.upClicks : 0) + extra.up, rightClicks: (aim ? aim.rightClicks : 0) + extra.right });
+
+/**
+ * Treffer aus einem Link der KI-Foto-Auswertung (parseShotLink, core/shotLink.js) für den Assistenten (E4 A): höchstens
+ * WIZARD_MAX_SHOTS Treffer (cut = weggelassene), die Scheibe mit dem Kürzel des Links (Rasterscheibe zuerst; unknownCode = keine
+ * mit diesem Kürzel) und das Kaliber des Links (mm oder null).
+ */
+export function wizardLinkShots(link, targets = []) {
+  const code = link.code || '';
+  const target = code ? targets.find(t => t.code === code && isGridTarget(t)) || targets.find(t => t.code === code) || null : null;
+  const shots = link.shots.slice(0, WIZARD_MAX_SHOTS);
+  return {
+    shots,
+    series: link.series || null,
+    targetId: target ? target.id : null,
+    unknownCode: code && !target ? code : '',
+    caliberMm: link.caliberMm || null,
+    cut: link.shots.length - shots.length + (link.extra || 0)
+  };
+}

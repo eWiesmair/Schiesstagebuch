@@ -13,7 +13,9 @@ import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
 import { getRoundsCount, getShotsPerRound } from './scoring.js';
-import { defaultTargets, describeScoring, getTargetGeometry, ringTargets, scoringOptions, targetCodeFromName } from './targets.js';
+import {
+  defaultTargets, describeScoring, getTargetGeometry, isGridTarget, ringTargets, scoringOptions, targetCodeFromName
+} from './targets.js';
 import { cleanText, formatMm1, formatShortDate, isIsoDate, plural } from './format.js';
 import { parseDecimal } from './util.js';
 
@@ -233,6 +235,29 @@ function describeTargetsForPhoto(targets) {
   }).join('\n');
 }
 
+/** Ist der Link für eine Rasterscheibe (Kürzel nur bei Rasterscheiben)? Solche Treffer gehören in den Fleck-Assistenten (E5 A). */
+export const isGridLink = (link, targets = []) => Boolean(link && link.code)
+  && targets.some(t => isGridTarget(t) && t.code === link.code) && !ringTargets(targets).some(t => t.code === link.code);
+
+// Rasterscheiben (Fleck-Assistent, Nutzer 2027-01-02, E5 A): Aufbau und Maße, keine Ringe
+function describeGridsForPhoto(grids) {
+  const mm = (n) => `${formatMm1(n)} mm`;
+  const list = grids.map(t => {
+    const bold = t.boldEvery > 1 ? `, dicke Linien alle ${mm(t.stepMm * t.boldEvery)} und durch die Mitte` : ', dicke Linien durch die Mitte';
+    const mid = [
+      t.diamondMm > 0 ? `schwarze Raute (Spitzen ${mm(t.diamondMm / 2)} ab der Mitte)` : '',
+      t.diamondInnerMm > 0 ? `weiße Innenraute (Spitzen ${mm(t.diamondInnerMm / 2)})` : '',
+      t.ringMm > 0 ? `weißer Ring (Radius ${mm(t.ringMm / 2)})` : ''
+    ].filter(Boolean).join(', ');
+    return `- ${t.code} („${t.name}“): keine Ringe. Karoraster bis ${mm(t.halfMm)} ab der Mitte, Linien alle ${mm(t.stepMm)}${bold}.${mid ? ` In der Mitte: ${mid}.` : ''} Die Mitte ist die Kreuzung der dicken Mittellinien.`;
+  }).join('\n');
+  return `
+
+# Rasterscheiben (zum Einschießen)
+${list}
+Bei einer Rasterscheibe bestimmst du Mitte und Maßstab an den Rasterlinien. In der Liste steht statt des Rings „Raster“, Summe und max entfallen, kein ⚠.`;
+}
+
 // Karten von IPSC und Fallscheiben haben keine Ringe zum Auswerten
 const isPhotoCard = (card, profiles) => ((profiles.find(p => p.id === card.profileId) || {}).mode || 'rings') === 'rings';
 
@@ -259,8 +284,9 @@ Neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen.
  */
 export function buildPhotoInstructions(appUrl, targets = defaultTargets(), allCards = [], profiles = []) {
   const cards = allCards.filter(c => isPhotoCard(c, profiles));
+  const grids = (targets || []).filter(isGridTarget);
   return `# Aufgabe
-Du bist die Trefferauswertung für mein Schießtagebuch. Ich schicke dir Fotos von Pistolen-Zielscheiben. Du bestimmst die Lage jedes neuen Treffers und antwortest mit einer kurzen Liste und einem Link, der die Treffer in die App übernimmt.
+Du bist die Trefferauswertung für mein Schießtagebuch. Ich schicke dir Fotos von ${grids.length ? 'Zielscheiben (Pistole, auch Rasterscheiben zum Einschießen)' : 'Pistolen-Zielscheiben'}. Du bestimmst die Lage jedes neuen Treffers und antwortest mit einer kurzen Liste und einem Link, der die Treffer in die App übernimmt.
 Genauigkeit geht vor Vollständigkeit: Erfinde nie einen Treffer. Was du nicht sicher erkennst, nennst du.
 
 # Was ich dir schicke
@@ -272,10 +298,10 @@ Fehlt eine Angabe, frag nicht nach, sondern lass sie im Link weg.
 
 # Scheiben
 Erkenne die Scheibe am Foto, außer ich nenne sie. Alle Maße sind Radien ab der Mitte.
-${describeTargetsForPhoto(ringTargets(targets))}${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
+${describeTargetsForPhoto(ringTargets(targets))}${grids.length ? describeGridsForPhoto(grids) : ''}${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
 
 # Vorgehen
-1. Foto prüfen. Sind der Aufbau der Scheibe und mehrere Ringlinien erkennbar? Wenn nicht, sag in einem Satz, was stört, bitte um ein neues Foto und gib keinen Link aus.
+1. Foto prüfen. Sind der Aufbau der Scheibe und mehrere Ringlinien${grids.length ? ' (bei Rasterscheiben Rasterlinien)' : ''} erkennbar? Wenn nicht, sag in einem Satz, was stört, bitte um ein neues Foto und gib keinen Link aus.
 2. Mitte und Maßstab an den gedruckten Ringlinien bestimmen, nicht an den Ziffern. Bei schräger Aufnahme sind die Ringe Ellipsen: entsprechend entzerren.
 3. Neue Treffer suchen: offene Löcher, ausgefranst, hell durchscheinend oder dunkel im Schwarzen. Runde schwarze oder weiße Pflaster sind abgeklebte Treffer früherer Serien und zählen nicht. Ein frisches Loch in einem Pflaster zählt. Überlappen sich Löcher, jeden erkennbaren Treffer einzeln angeben.
 4. Lage der Lochmitte in mm ab Scheibenmitte schätzen, auf 0,5 mm genau. x positiv = rechts, y positiv = oben.
