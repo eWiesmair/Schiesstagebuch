@@ -354,8 +354,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
 - **Ballistik** (nur mit der Funktion „Ballistik“; Kachel neben Erfassen auf der Startseite, ohne Kombination führt sie zu Stammdaten →
   Kombinationen) – **Rechner** (kompakt: oben Kombination und Entfernung, gleich darunter Ausgabe, Ergebnis und Absehen, am Handy
   ohne Scrollen): Kombination wählen, Entfernung in einer Zeile (Zahl mit − / + im Schritt des Tafel-Raster, Zahl eintippbar).
-  Am Handy unter dem Absehen (am PC rechts bei den Eingaben) eine zugeklappte Zeile
-  „Wind 0 · Wetter 15 °C · 980 hPa (Fleck)“ mit **Ändern** (gold, sobald Wind oder Winkel nicht 0 sind); aufgeklappt mit den
+  Am Handy unter dem Absehen, bei SFP unter Vergrößerung, „Absehen bis“ und Warnungen (am PC rechts bei den Eingaben) der zugeklappte
+  Kasten **Wetter** („Wetter · Fleck“ bzw. „· online 14:30“) mit den Werten als Tabelle in zwei Spalten (Wind, Temperatur, Luftdruck,
+  dazu Luftfeuchte, Winkel, Richtung, Breite, wenn belegt) und **Ändern** (Rahmen gold, sobald Wind oder Winkel nicht 0 sind); aufgeklappt mit den
   Überschriften Wind, Wetter und Winkel, Erddrehung: Wind in m/s mit Richtung als Uhrzeit (3 Uhr = von rechts), Wetter
   (Temperatur, Luftdruck am Ort, Luftfeuchte; Start mit dem Fleck-Wetter) und Schusswinkel. Wind und Winkel beginnen bei jedem
   App-Start bei 0 (12 Uhr), damit die Entfernung allein schnell eine Verstellung ergibt; Wetter, Schussrichtung und Breitengrad
@@ -375,13 +376,13 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   4 = 1,63 · 5 = 2,76 · 6 = 4,25 · 7 = 5,56 · 8 = 7,33 mil) oder **Kombiniert** (Höhe im Absehen
   bis zur Grenze **Absehen bis** – Start Strich 6, bei MOA 20, Schritt 0,5, gemerkt je Kombination, gezählt in Strichen im Glas –,
   immer auf dem Strich darunter bzw. dem Fallpunkt darunter, den Rest ▲ am Turm; über der Grenze auf dem Grenz-Strich halten, Rest drehen;
-  die **Seite ganz am Turm**, dazu immer sichtbar „Wind je 1 m/s ≈ 4,6 Kl.“ für Böen; mit Zero-Stop höchstens bis zum Anschlag, darüber
+  die **Seite ganz am Turm** (für Böen: Spalte „je 1 m/s“ der Schusstafel); mit Zero-Stop höchstens bis zum Anschlag, darüber
   bzw. unter dem Fleck ohne Runden halten; bei Absehen ohne bekannte Striche ohne Runden); voreingestellt nach der Optik:
   Türme mit Kappe und Absehen mit Haltemarken → Absehen, sonst Turm; Jagdabsehen ohne Haltemarken (4A-I) Turm oder Absehen (frei halten), nie Kombiniert.
   Bei Turm zwei Kästen (Höhe/Seite, „▲ 30 Klicks“), bei Absehen eine große Zeile („Marke 3,1 · 0,6 links“), darunter der Treffer
   ohne Korrektur („112 cm zu tief, 2 cm zu weit rechts“); bei Kombiniert drei Kästen: Höhe und Seite am Turm wie bei Turm, darunter
   „Absehen · Rest der Höhe“ wie bei Absehen („Marke 5,0“, „100 cm höher halten“).
-  Zu sehen sind zuerst nur Überschrift und große Zeile; **Details ▾** (bzw. Tippen auf den Kasten) zeigt die Zeilen darunter
+  Zu sehen sind zuerst nur Überschrift und große Zeile; der Pfeil **▾** in jedem Kasten (bzw. Tippen auf einen Kasten) zeigt die Zeilen aller Kästen
   (bei jedem App-Start zugeklappt, Zero-Stop-Rest bleibt immer stehen).
   In den Details die Gründe als Liste mit Pfeil in Richtung des Treffers (▲ ▼ ◀ ▶): bei seitlichem Versatz „Grund Seite“ (Wind 0 cm, Drall 2 cm ▶,
   Coriolis 1 cm ▶), immer „Grund Höhe“ (Flugbahn 150 cm ▼, Sprung 5 cm ▼, Coriolis 3 cm ▲); bei Turm und Kombiniert im Kasten Höhe bzw. Seite, bei Absehen zwei Spalten. SFP: **Vergrößerung** unter dem Absehen per Schnellwahl

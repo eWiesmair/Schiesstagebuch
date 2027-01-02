@@ -39,9 +39,9 @@ Stand: 2027-01-02, nach #338 Punkt für Punkt am Code abgeglichen. Es ist kein k
 
 ### Am Handy, ohne Stand
 - [ ] **Analyse-Übersicht (#340):** Auswahl der Waffe und neue Zeilen mit eigenen Einträgen; bricht noch etwas um?
-- [ ] **Ballistik ohne Scrollen (#338):** Ergebnis und ganzes Absehen am eigenen Handy ohne Scrollen sichtbar (Wetter darunter, Entfernung in einer Zeile,
-  kleineres App-Symbol)?
-- [ ] **Ballistik-Rechner (#300, #304):** „Details“ und die Knöpfe im Vollbild.
+- [ ] **Ballistik-Kästen und Wetter (#341):** Pfeil ▾ in jedem Kasten (klappt alle), Wetter-Tabelle unter der Vergrößerung lesbar? (#338 ohne Scrollen
+  vom Nutzer am Handy gesehen, Rückmeldung mit #341 umgesetzt.)
+- [ ] **Ballistik-Rechner (#300, #304):** die Knöpfe im Vollbild.
 - [ ] **Kompass und „Wetter abrufen“ mit Windrichtung:** auf Android und iPhone.
 - [ ] **Fleck vergleichen (#323):** Link neben „Kombination“ gut treffbar, Tippen in die Kurve, Zurück-Taste führt zum Rechner; mit eigener Kombination plausibel?
 - [ ] **GEE (Jagd, #324):** Häkchen an der Kombination, Einschießhilfe mit eigener Jagd-Kombination und Herstellerangabe vergleichen; „Übernehmen“ nach geänderter V0.

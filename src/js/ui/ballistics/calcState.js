@@ -88,7 +88,9 @@ export function weatherOf(combo) {
 
 export const weatherLine = (w) => `${formatFixed(w.tempC, 0)} °C · ${formatFixed(w.pressureHpa, 0)} hPa${w.humiditySet ? ` · ${formatFixed(w.humidity, 0)} %` : ''}`;
 // … mit Herkunft: „(Fleck)“ bzw. „(online 14:30)“
-export const weatherText = (w) => `${weatherLine(w)}${w.fromZero ? ' (Fleck)' : state.weatherAt ? ` (online ${weatherClock(state.weatherAt)})` : ''}`;
+// Herkunft allein, neben „Wetter“ im Rechner: „Fleck“, „online 14:30“ bzw. leer (eigene Eingabe)
+export const weatherSource = (w) => (w.fromZero ? 'Fleck' : state.weatherAt ? `online ${weatherClock(state.weatherAt)}` : '');
+export const weatherText = (w) => `${weatherLine(w)}${weatherSource(w) ? ` (${weatherSource(w)})` : ''}`;
 
 // Schussrichtung und Breitengrad (Erddrehung): „Richtung O 92° · 48° N“; leer = ohne
 export const directionLine = () => [

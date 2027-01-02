@@ -28,6 +28,9 @@ function readMeta(page, key) {
   }), key);
 }
 
+// Wetter-Tabelle der zugeklappten Leiste als „Name Wert“ je Zeile
+const weatherSummary = (page) => page.locator('#balWeatherSummary > div').evaluateAll(rows => rows.map(r => `${r.children[0].textContent} ${r.children[1].textContent}`));
+
 async function openMaster(page) {
   await page.click('#homeTileMaster');
   await visible(page, 'viewMaster');
@@ -366,11 +369,12 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#balMode [data-mode="turret"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#balOut')).toContainText('Höhe · Turm');
   await expect(page.locator('#balOut > div').first()).toContainText('▲');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck)');
+  await expect(page.locator('#balWeatherOrigin')).toHaveText('· Fleck');
+  await expect.poll(() => weatherSummary(page)).toEqual(['Wind 0', 'Temperatur 15 °C', 'Luftdruck 1013 hPa']);
   // kompakt: keine Überschrift und keine Entfernungs-Schnellwahl, Wind & Co. zugeklappt in einer Zeile, Ergebnis gleich darunter
   await expect(page.locator('#balCalc h2')).toHaveCount(0);
   await expect(page.locator('#balDistChips')).toHaveCount(0);
-  await expect(page.locator('#balWindSummary')).toHaveText('Wind 0');
+  await expect(page.locator('#balWeatherSummary [data-row="Wind"] dd')).toHaveText('0');
   await expect(page.locator('#balWindSpeed')).toBeHidden();
   await expect(page.locator('#balWeather')).toHaveClass(/border-white\/10/);
   await expect(page.locator('#balOut')).toBeInViewport();
@@ -380,7 +384,8 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="9"]');
   await expect(page.locator('#balWindText')).toHaveText('3,0 m/s voll von links (9 Uhr)');
-  await expect(page.locator('#balWindSummary')).toHaveText('Wind 3,0 m/s von 9 Uhr');
+  await expect(page.locator('#balWeatherSummary [data-row="Wind"] dd')).toHaveText('3,0 m/s von 9 Uhr');
+  await expect(page.locator('#balWeatherSummary [data-row="Wind"] dd')).toHaveClass(/text-gold-300/);
   await expect(page.locator('#balWeather')).toHaveClass(/border-gold-500\/50/);
   await expect(page.locator('#balOut > div').nth(1)).toContainText('L ');
 
@@ -402,7 +407,8 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await openExtras(page);
   await page.fill('#balTemp', '-10');
   await page.press('#balTemp', 'Enter');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter −10 °C · 1013 hPa');
+  await expect(page.locator('#balWeatherSummary [data-row="Temperatur"] dd')).toHaveText('−10 °C');
+  await expect(page.locator('#balWeatherOrigin')).toHaveText('');
 
   // gemerkt nur auf diesem Gerät
   await expect.poll(async () => ((await readMeta(page, 'ballisticsCalc')) || {}).tempC).toBe(-10);
@@ -415,7 +421,7 @@ test('Ballistik-Rechner: Kachel, Turm/Absehen mit SFP, Wind als Uhrzeit, Schusst
   await expect(page.locator('#balTableBody tr')).toHaveCount(4);
   // Wind und Winkel beginnen bei jedem App-Start bei 0 (12 Uhr), die Leiste ist zu
   await expect(page.locator('#balWindText')).toHaveText('kein Wind');
-  await expect(page.locator('#balWindSummary')).toHaveText('Wind 0');
+  await expect(page.locator('#balWeatherSummary [data-row="Wind"] dd')).toHaveText('0');
   await expect(page.locator('#balWeather')).not.toHaveAttribute('open', '');
 
   // Zurück-Taste → Startseite; Funktion aus → Kachel weg, Erfassen wieder über die ganze Breite
@@ -482,6 +488,12 @@ test('Ballistik am Handy ohne Scrollen: Absehen vor dem Wetter, Entfernung in ei
     expect(weather.y).toBeGreaterThan(big.y + big.height);
     // ganzes Absehen auf dem ersten Bildschirm
     expect(mini.y + mini.height).toBeLessThanOrEqual(page.viewportSize().height);
+    // SFP im Modus Absehen: Wetter erst unter der Vergrößerung, damit Absehen und Vergrößerung beisammen bleiben (E4 A)
+    await page.click('#balMode [data-mode="reticle"]');
+    await expect(page.locator('#balMagBox')).toBeVisible();
+    const mag = await box('#balMagBox');
+    expect((await box('#balWeather')).y).toBeGreaterThan(mag.y + mag.height);
+    expect(mag.y).toBeGreaterThan((await box('#balRetMini')).y);
   }
 });
 
@@ -519,16 +531,17 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   // Treffer ohne Korrektur liegt auf derselben Seite wie die Marke
   await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund HöheFlugbahn\d+ cm▼Grund SeiteWind\d+ cm▶$/);
   await expect(page.locator('#balOut [data-causes]')).toHaveAttribute('data-causes', 'Grund Höhe · Grund Seite');
-  // Details zugeklappt (große Zeile bleibt), „Details ▾“ bzw. Tippen auf den Kasten klappt auf und wieder zu
+  // Details zugeklappt (große Zeile bleibt), Pfeil ▾ bzw. Tippen auf den Kasten klappt auf und wieder zu
   const details = page.locator('#balOut [data-detail]');
   await expect(details.first()).toBeHidden();
   await expect(page.locator('#balOut [data-big]')).toBeVisible();
-  await expect(page.locator('#btnBalDetails')).toHaveText('Details ▾');
-  await page.click('#btnBalDetails');
+  await expect(page.locator('#balOut [data-details-toggle]')).toHaveText('▾');
+  await page.click('#balOut [data-details-toggle]');
   await expect(details).toHaveCount(2);
   await expect(details.nth(0)).toBeVisible();
   await expect(details.nth(1)).toBeVisible();
-  await expect(page.locator('#btnBalDetails')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#balOut [data-details-toggle]')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#balOut [data-details-toggle]')).toHaveText('▴');
   await page.click('#balOut [data-big]');
   await expect(details.first()).toBeHidden();
   // Absehen immer sichtbar, im Rechner Haltebereich in Nacht und ohne Knöpfe (die gibt es nur im Vollbild)
@@ -556,7 +569,8 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   const onMark = Number(await mark.getAttribute('data-y'));
   expect(Math.abs(onMark * 2 - Math.round(onMark * 2))).toBeLessThan(0.01);
   await expect(page.locator('#balRetMini [data-tag^="Turm"]')).toHaveCount(1);
-  await expect(page.locator('#balOut')).toContainText('Wind je 1 m/s ≈');
+  // „Wind je 1 m/s“ nicht mehr im Kasten (Nutzer 2027-01-02, E2 B: steht in der Schusstafel)
+  await expect(page.locator('#balOut')).not.toContainText('Wind je 1 m/s');
 
   // Vollbild: Zoom, Vergrößerung, Zurück-Taste schließt nur das Vollbild
   await page.click('#balMode [data-mode="reticle"]');
@@ -635,10 +649,16 @@ test('VPA-2 wie Vorlage: Kombiniert auf dem Strich mit Grenze, Schnellwahl, echt
   await expect(page.locator('#balOut > div')).toHaveCount(3);
   await expect(page.locator('#balOut > div').nth(0).locator('[data-big]')).toHaveText(/^▲ \d+ Klicks$/);
   await expect(page.locator('#balOut > div').nth(1)).toContainText('Seite · Turm');
-  await expect(page.locator('#balOut > div').nth(1)).toContainText('Wind je 1 m/s');
+  await expect(page.locator('#balOut > div').nth(1)).not.toContainText('Wind je 1 m/s');
   await expect(page.locator('#balOut > div').nth(2)).toContainText('Rest der Höhe');
   await expect(page.locator('#balOut > div').nth(2).locator('[data-big]')).toHaveText(`Marke ${String(held.toFixed(1)).replace('.', ',')}`);
-  await expect(page.locator('#btnBalDetails')).toHaveText(/^Details/);
+  // Pfeil in allen drei Kästen; einer klappt alle (E1 B)
+  await expect(page.locator('#balOut [data-details-toggle]')).toHaveCount(3);
+  await page.locator('#balOut [data-details-toggle]').first().click();
+  await expect(page.locator('#balOut [data-details-toggle]').nth(2)).toHaveText('▴');
+  await expect(page.locator('#balOut > div').nth(0).locator('[data-causes]')).toBeVisible();
+  await page.locator('#balOut [data-details-toggle]').nth(2).click();
+  await expect(page.locator('#balOut [data-detail]').first()).toBeHidden();
   await expect(page.locator('#balRetMini [data-turret="center"]')).toHaveCount(1);
   await expect(page.locator('#balRetMini [data-tag^="Turm ▲"]')).toHaveCount(1);
   await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(0);
@@ -909,7 +929,8 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balPressure')).toHaveValue('968');
   await expect(page.locator('#balHumidity')).toHaveValue('82');
   await expect(page.locator('#balWindSpeed')).toHaveValue('4,0');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 6 °C · 968 hPa · 82 % (online 14:30) · 48° N');
+  await expect(page.locator('#balWeatherOrigin')).toHaveText('· online 14:30');
+  await expect.poll(() => weatherSummary(page)).toEqual(['Wind 4,0 m/s von 12 Uhr', 'Temperatur 6 °C', 'Luftdruck 968 hPa', 'Luftfeuchte 82 %', 'Breite 48° N']);
   await expect(page.locator('#balWeatherSource')).toContainText('Wetter von 14:30 Uhr (~1 km)');
   await expect(page.locator('#balWeatherCredit a')).toHaveAttribute('href', 'https://open-meteo.com/');
   await expect(page.locator('#balWeatherCredit')).toBeVisible();
@@ -939,7 +960,8 @@ test('Wetter per Knopf: Hinweis beim ersten Mal, Standort gerundet, Werte übern
   await expect(page.locator('#balWeatherCredit')).toBeHidden();
   await openExtras(page);
   await page.click('#btnBalZeroWeather');
-  await expect(page.locator('#balWeatherSummary')).toHaveText('Wetter 15 °C · 1013 hPa (Fleck) · 48° N');
+  await expect(page.locator('#balWeatherOrigin')).toHaveText('· Fleck');
+  await expect.poll(async () => (await weatherSummary(page)).slice(1)).toEqual(['Temperatur 15 °C', 'Luftdruck 1013 hPa', 'Breite 48° N']);
   await expect(page.locator('#balHumidity')).toHaveValue('0');
 });
 
@@ -982,7 +1004,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await page.click('#btnBalLatHere');
   await expect(page.locator('#balLatitude')).toHaveValue('48');
   await expect(page.locator('#balLatHemi [data-hemi="N"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#balWeatherSummary')).toContainText('· 48° N');
+  await expect(page.locator('#balWeatherSummary [data-row="Breite"] dd')).toHaveText('48° N');
   await expect(page.locator('#balOut')).toContainText('Coriolis');
   await expect(page.locator('#balNotes')).toContainText('Erddrehung ohne Schussrichtung');
 
@@ -991,7 +1013,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await page.click('#balAzChips [data-azimuth="90"]');
   await expect(page.locator('#balAzimuth')).toHaveValue('90');
   await expect(page.locator('#balAzChips [data-azimuth="90"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#balWeatherSummary')).toContainText('Richtung O 90° · 48° N');
+  await expect(page.locator('#balWeatherSummary [data-row="Richtung"] dd')).toHaveText('O 90°');
   await expect(page.locator('#balNotes')).not.toContainText('Erddrehung ohne Schussrichtung');
   await expect(page.locator('#balOut [role="group"]').first()).toHaveAttribute('aria-label', /^Grund Höhe: Flugbahn [\d,]+ cm tief, Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch$/);
   await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
@@ -1064,11 +1086,11 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   // Südhalbkugel und Leeren: ohne Breitengrad wieder ohne Coriolis
   await openExtras(page);
   await page.click('#balLatHemi [data-hemi="S"]');
-  await expect(page.locator('#balWeatherSummary')).toContainText('48° S');
+  await expect(page.locator('#balWeatherSummary [data-row="Breite"] dd')).toHaveText('48° S');
   await openExtras(page);
   await page.fill('#balLatitude', '');
   await page.press('#balLatitude', 'Enter');
-  await expect(page.locator('#balWeatherSummary')).not.toContainText('48°');
+  await expect(page.locator('#balWeatherSummary [data-row="Breite"]')).toHaveCount(0);
   await expect(page.locator('#balOut')).not.toContainText('Coriolis');
 });
 
@@ -1548,9 +1570,9 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   const big = await page.locator('#balOut > div').first().locator('[data-big]').innerText();
   const clicks = Number(big.match(/▲ (\d+) Klicks/)[1]);
   expect(clicks).toBeGreaterThan(10);
-  await page.click('#btnBalDetails');
+  await page.locator('#balOut [data-details-toggle]').first().click();
   await expect(page.locator('#balOut')).not.toContainText('Kontrolle auf 25 m');
-  await page.click('#btnBalDetails');
+  await page.locator('#balOut [data-details-toggle]').first().click();
   await expect(page.locator('#btnBalZeroSwitch')).toHaveCount(0);
 
   // Kontrollschüsse auf 25 m: Gruppe 0,7 cm unter dem Soll (in mm)

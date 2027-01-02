@@ -47,11 +47,15 @@
             </div>
           </div>
 
-          <!-- Wind, Wetter, Winkel und Erddrehung: zu = eine Zeile mit allen Werten (gold, sobald Wind oder Winkel nicht 0 sind) -->
-          <details id="balWeather" class="order-1 lg:order-none group rounded-xl bg-tactical-950 border border-white/10 px-3 py-1">
-            <summary class="cursor-pointer min-h-[40px] flex items-center justify-between gap-2 text-sm list-none [&::-webkit-details-marker]:hidden">
-              <span class="min-w-0 leading-snug"><b id="balWindSummary" class="font-semibold text-white"></b><span class="text-slate-500"> · </span><span id="balWeatherSummary" class="text-slate-300"></span></span>
-              <span class="shrink-0 text-xs font-semibold text-gold-400"><span class="group-open:hidden">Ändern ▾</span><span class="hidden group-open:inline">Fertig ▴</span></span>
+          <!-- Wind, Wetter, Winkel und Erddrehung: zu = „Wetter · Fleck“ und die Werte als Tabelle (Nutzer 2027-01-02, E3 A; Rahmen
+               gold, sobald Wind oder Winkel nicht 0 sind); am Handy unter Vergrößerung, „Absehen bis“ und Warnungen (E4 A) -->
+          <details id="balWeather" class="order-2 lg:order-none group rounded-xl bg-tactical-950 border border-white/10 px-3 py-1">
+            <summary class="cursor-pointer block py-1.5 list-none [&::-webkit-details-marker]:hidden">
+              <span class="flex items-center justify-between gap-2 min-h-[28px]">
+                <span class="min-w-0 text-sm"><b class="font-bold text-white">Wetter</b> <span id="balWeatherOrigin" class="text-xs text-slate-400"></span></span>
+                <span class="shrink-0 text-xs font-semibold text-gold-400"><span class="group-open:hidden">Ändern ▾</span><span class="hidden group-open:inline">Fertig ▴</span></span>
+              </span>
+              <dl id="balWeatherSummary" class="grid grid-cols-2 gap-x-4 gap-y-0.5 mt-0.5 text-sm group-open:hidden"></dl>
             </summary>
             <div class="space-y-2 pt-1 pb-2">
               <h3 class="bal-sub">Wind</h3>
@@ -146,7 +150,7 @@
           </div>
           <!-- Vergrößerung (SFP): Schnellwahl und „1 Strich = …“ sichtbar, Feinstellung und SFP-Tabelle eingeklappt;
                Jagdabsehen ohne Marken (4A-I): nur Schnellwahl, wirkt nur auf die Zeichnung -->
-          <div id="balMagBox" class="order-2 lg:order-none hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-1.5">
+          <div id="balMagBox" class="order-1 lg:order-none hidden rounded-xl bg-tactical-950 border border-white/10 px-3 py-2 space-y-1.5">
             <div class="flex items-baseline justify-between gap-2"><span class="field-label">Vergrößerung</span><span id="balMagText" class="text-sm font-bold text-gold-300 tabular-nums"></span></div>
             <div id="balMagChips" class="grid grid-flow-col auto-cols-fr gap-1" role="group" aria-label="Vergrößerung wählen"></div>
             <p id="balMagFacts" class="text-xs text-slate-300 tabular-nums"></p>
@@ -163,7 +167,7 @@
               </div>
             </details>
           </div>
-          <div id="balHoldBox" class="order-2 lg:order-none hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
+          <div id="balHoldBox" class="order-1 lg:order-none hidden rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1">
             <label for="balHoldLimit" class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Absehen bis <span id="balHoldLimitText" class="normal-case text-sm text-gold-300 text-right"></span></label>
             <div class="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-2 items-center">
               <button id="btnBalHoldLimitMinus" type="button" class="h-10 rounded-xl bg-tactical-900 border border-white/15 text-lg font-bold text-white hover:border-gold-400 active:scale-95" aria-label="Grenze einen Schritt tiefer">−</button>
@@ -172,9 +176,9 @@
             </div>
             <p id="balHoldLimitHint" class="text-[11px] text-slate-400">Höhe im Absehen bis zu diesem Strich, immer genau auf einem Strich. Den Rest der Höhe und die Seite drehst du am Turm.</p>
           </div>
-          <div id="balWarn" class="order-2 lg:order-none space-y-1"></div>
-          <div id="balFacts" class="order-2 lg:order-none flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
-          <div id="balNotes" class="order-2 lg:order-none space-y-0.5"></div>
+          <div id="balWarn" class="order-1 lg:order-none space-y-1"></div>
+          <div id="balFacts" class="order-3 lg:order-none flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300 tabular-nums"></div>
+          <div id="balNotes" class="order-3 lg:order-none space-y-0.5"></div>
           </div>
           </div>
         </section>
