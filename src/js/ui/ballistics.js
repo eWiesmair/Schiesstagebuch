@@ -129,9 +129,10 @@ export function bindBallisticsEvents() {
     state.humidity = null;
     state.weatherAt = null;
   }));
-  // Ergebnis: „Details ▾“ bzw. Tippen auf einen Kasten klappt die Details auf und zu (nur wenn es welche gibt)
+  // Ergebnis: Pfeil bzw. Tippen auf einen Kasten mit Details klappt alle Details auf und zu
   byId('balOut').addEventListener('click', (e) => {
-    if (byId('btnBalDetails') && e.target.closest('[data-result], #btnBalDetails')) toggleResultDetails();
+    const box = e.target.closest('[data-result]');
+    if (box && box.querySelector('[data-details-toggle]')) toggleResultDetails();
   });
   byId('balMode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
