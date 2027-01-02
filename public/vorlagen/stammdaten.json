@@ -91,6 +91,19 @@
       "innerDiameter": 5,
       "blackFrom": 7,
       "caliber": 4.5
+    },
+    {
+      "id": "tg_mrad_grid",
+      "kind": "grid",
+      "name": "MRAD-Raster 26 × 26 cm",
+      "code": "mradraster",
+      "halfMm": 90,
+      "stepMm": 10,
+      "boldEvery": 5,
+      "diamondMm": 52,
+      "diamondInnerMm": 23,
+      "ringMm": 30,
+      "caliber": 5.6
     }
   ]
 }

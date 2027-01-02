@@ -192,6 +192,7 @@ export function describeOffset(meanX, meanY) {
  * Bildausschnitt (Radius in mm), der den Spiegel und alle Treffer zeigt – auf ganze Ringe gerundet.
  */
 export function getViewRadius(face, points = [], { full = false } = {}) {
+  if (face && face.kind === 'grid') return gridViewRadius(face, points, full);
   const outer = ringRadius(face, 1);
   if (full) return outer + face.step * 0.4;
   const far = (points || []).reduce((m, p) => Math.max(m, Math.hypot(p.x, p.y)), 0);
@@ -199,6 +200,16 @@ export function getViewRadius(face, points = [], { full = false } = {}) {
   const need = Math.max(black + face.step, far + face.step * 0.6);
   const ringsOut = Math.ceil((need - face.rTop) / face.step);
   return Math.min(outer, face.rTop + ringsOut * face.step) + face.step * 0.4;
+}
+
+// Rasterscheibe (core/targets.js getGridGeometry): quadratischer Ausschnitt auf ganze Rasterfelder, mindestens die Raute und drei
+// Felder, mit Rand für die Zahlen; ganz = bis zum Rahmen
+function gridViewRadius(face, points, full) {
+  const edge = face.half + face.step;
+  if (full) return edge + face.step * 0.2;
+  const far = (points || []).reduce((m, p) => Math.max(m, Math.abs(p.x), Math.abs(p.y)), 0);
+  const need = Math.max(face.diamond + face.step, far + face.step, 3 * face.step);
+  return Math.min(edge + face.step * 0.2, Math.ceil(need / face.step) * face.step + face.step * 0.4);
 }
 
 /** Farben der Scheibe: Papier, Spiegel, Linien und Zahlen auf dem Papier (dark) bzw. im Spiegel (light). */

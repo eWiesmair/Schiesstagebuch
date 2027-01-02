@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sanitizeRangeList } from '../src/js/core/ranges.js';
 import { sanitizeClubList } from '../src/js/core/people.js';
-import { sanitizeTargetList, TARGET_TEMPLATES } from '../src/js/core/targets.js';
+import { GRID_TARGET_TEMPLATES, sanitizeTargetList, TARGET_TEMPLATES } from '../src/js/core/targets.js';
 import { DEFAULT_SCORING_PROFILES, sanitizeScoringProfileList } from '../src/js/core/profiles.js';
 import {
   applySharedSelection, buildShareObject, CLUB_PRIVATE_FIELDS, defaultShareSelection, describeSharedImport,
@@ -222,7 +222,7 @@ describe('Stammdaten-Vorlage der App (public/vorlagen/stammdaten.json)', () => {
   it('ersetzt die früher automatisch angelegten Standards: alle eingebauten Scheiben und Wertungsmodi', () => {
     // Eine neue App legt nichts mehr an (resolveStartupMasterData) – die Vorlage muss sie vollständig anbieten
     const ids = template.targets.map(t => t.id);
-    TARGET_TEMPLATES.forEach(t => expect(ids).toContain(t.id));
+    [...TARGET_TEMPLATES, ...GRID_TARGET_TEMPLATES].forEach(t => expect(ids).toContain(t.id));
     expect(template.scoringProfiles).toEqual(sanitizeScoringProfileList(DEFAULT_SCORING_PROFILES));
     // Ringwertung verweist auf eine Scheibe der Vorlage
     template.scoringProfiles.filter(p => p.mode === 'rings').forEach(p => expect(ids).toContain(p.targetId));

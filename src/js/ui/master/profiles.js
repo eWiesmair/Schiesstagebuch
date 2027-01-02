@@ -1,7 +1,7 @@
 // Stammdaten: Wertungsmodi (Ringe/Punkte mit Scheibe und Punkten, IPSC Minor/Major, Fallscheiben, Zielscheiben-Icon).
 import { sortByName } from '../../core/format.js';
 import { applyProfileToState, describeProfile, findProfileForState, getProfileTarget, sanitizeScoringProfile, TARGET_TYPES } from '../../core/profiles.js';
-import { describeScoring, describeTarget, INNER_SCORING, resolveScoring } from '../../core/targets.js';
+import { describeScoring, describeTarget, INNER_SCORING, resolveScoring, ringTargets } from '../../core/targets.js';
 import { store } from '../../store.js';
 import { addOption, byId, fillSelect, setFieldOff } from '../dom.js';
 import { markDirty } from '../draft.js';
@@ -20,12 +20,12 @@ let profileFormInner = 'x';   // Punkte der Innenzone: 'x' | 'plus' (core/target
 // Auswahl der Scheiben (Stammdaten → Scheiben); eine gelöschte bleibt als „(nicht mehr vorhanden)“ stehen
 function renderProfileTargetSelect() {
   const select = byId('profileFormTarget');
-  fillSelect(select, sortByName(store.targets).map(t => [t.id, t.name]), { first: ['', 'ohne Scheibe'] });
-  if (profileFormTargetId && !store.targets.some(t => t.id === profileFormTargetId)) addOption(select, profileFormTargetId, '(nicht mehr vorhanden)');
+  fillSelect(select, sortByName(ringTargets(store.targets)).map(t => [t.id, t.name]), { first: ['', 'ohne Scheibe'] });
+  if (profileFormTargetId && !ringTargets(store.targets).some(t => t.id === profileFormTargetId)) addOption(select, profileFormTargetId, '(nicht mehr vorhanden)');
   select.value = profileFormTargetId;
 }
 
-const formTarget = () => store.targets.find(t => t.id === profileFormTargetId) || null;
+const formTarget = () => ringTargets(store.targets).find(t => t.id === profileFormTargetId) || null;
 
 // Punkte: mit Scheibe Innenzone als X oder eigene Zahl, ohne Scheibe der Höchstwert
 function renderProfilePoints(rings) {
@@ -78,7 +78,7 @@ function openProfileForm(id = null) {
   const p = id ? store.scoringProfiles.find(x => x.id === id) : null;
   profileFormMode = p ? (p.mode === 'ipsc' ? `ipsc-${p.ipscFactor}` : p.mode) : 'rings';
   profileFormTarget = p ? p.targetType : 'target';
-  profileFormTargetId = p ? p.targetId : (store.targets[0] || { id: '' }).id;
+  profileFormTargetId = p ? p.targetId : (ringTargets(store.targets)[0] || { id: '' }).id;
   profileFormInner = p && p.innerScoring === 'plus' ? 'plus' : 'x';
   byId('profileFormRingMax').value = (p && p.ringMax) || 10;
   renderProfileTargetSelect();

@@ -13,7 +13,7 @@ import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
 import { getRoundsCount, getShotsPerRound } from './scoring.js';
-import { defaultTargets, describeScoring, getTargetGeometry, scoringOptions, targetCodeFromName } from './targets.js';
+import { defaultTargets, describeScoring, getTargetGeometry, ringTargets, scoringOptions, targetCodeFromName } from './targets.js';
 import { cleanText, formatMm1, formatShortDate, isIsoDate, plural } from './format.js';
 import { parseDecimal } from './util.js';
 
@@ -121,7 +121,7 @@ function setLinkTarget(state, { code, ringMax }, targets, profiles) {
     const fit = list.filter(t => t.code === wanted).sort((a, b) => (current ? (b.id === current.id) - (a.id === current.id) : 0));
     return fit.find(optionFor) || fit[0] || null;
   };
-  const target = find(targets) || find(defaultTargets());
+  const target = find(ringTargets(targets)) || find(defaultTargets());
   if (!target) return;
   const { innerScoring } = optionFor(target) || (current && current.id === target.id ? state : { innerScoring: '' });
   applyTargetToState(state, target, { innerScoring, profiles, targets });
@@ -272,7 +272,7 @@ Fehlt eine Angabe, frag nicht nach, sondern lass sie im Link weg.
 
 # Scheiben
 Erkenne die Scheibe am Foto, außer ich nenne sie. Alle Maße sind Radien ab der Mitte.
-${describeTargetsForPhoto(targets)}${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
+${describeTargetsForPhoto(ringTargets(targets))}${cards.length ? describeCardsForPhoto(cards, profiles, targets) : ''}
 
 # Vorgehen
 1. Foto prüfen. Sind der Aufbau der Scheibe und mehrere Ringlinien erkennbar? Wenn nicht, sag in einem Satz, was stört, bitte um ein neues Foto und gib keinen Link aus.

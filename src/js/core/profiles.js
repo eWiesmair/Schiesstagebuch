@@ -6,7 +6,7 @@ import { getRingMax, normalizeScoringMode } from './scoring.js';
 import { resolveSessionScoring } from './scoringSplit.js';
 import { getSessionTypeConfig } from './sessionType.js';
 import { usesStages } from './stages.js';
-import { defaultTargets, describeScoredTarget, resolveScoring, sanitizeTargetList } from './targets.js';
+import { defaultTargets, describeScoredTarget, resolveScoring, ringTargets, sanitizeTargetList } from './targets.js';
 import { createId, sanitizeList } from './util.js';
 
 export const TARGET_TYPES = [
@@ -113,7 +113,7 @@ export function countSessionsWithProfile(sessions, id, profiles) {
 /** Scheibe eines Wertungsmodus aus den Stammdaten (nur Ringwertung) oder null (ohne Scheibe bzw. gelöscht). */
 export function getProfileTarget(profile, targets) {
   if (!profile || profile.mode !== 'rings' || !profile.targetId) return null;
-  return (targets || []).find(t => t.id === profile.targetId) || null;
+  return ringTargets(targets).find(t => t.id === profile.targetId) || null;
 }
 
 export function describeProfile(p, targets = []) {
