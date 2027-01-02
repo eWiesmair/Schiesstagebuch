@@ -133,7 +133,7 @@ test('Tagebuch-Suche filtert die Einträge', async ({ page }) => {
   await visible(page, 'logbookEmptyState');
 });
 
-test('Analyse zeigt Kennzahlen, Disziplin und Verlauf', async ({ page }) => {
+test('Analyse zeigt Disziplin und Verlauf', async ({ page }) => {
   for (const keys of [['9', '9'], ['T', 'T']]) {
     await captureHits(page, keys);
     await saveSession(page);
@@ -141,8 +141,9 @@ test('Analyse zeigt Kennzahlen, Disziplin und Verlauf', async ({ page }) => {
   }
   await page.click('#homeTrendsAll');
   await visible(page, 'viewStats');
-  await expect(page.locator('#kpiSessions')).toHaveText('2');
   await expect(page.locator('#disciplineList button')).toHaveCount(1); // gleiche Waffe, Distanz, Scheibe
+  await expect(page.locator('#disciplineList button')).toContainText('2 Einträge');
+  await expect(page.locator('#statsWeapon')).toBeHidden(); // nur eine Waffe: nichts zu wählen
   await page.click('#disciplineList button');
   await visible(page, 'statsDetail');
   await expect(page.locator('#trendChartContainer .chart-point')).toHaveCount(2);

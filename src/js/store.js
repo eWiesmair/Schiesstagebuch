@@ -61,6 +61,7 @@ export const store = {
   activeStage: null,        // IPSC: geöffnete Stage (Index) oder null = Liste
   activeRound: 0,
   activeShot: 0,
+  statsWeapon: '',          // Analyse: gewählte Waffe + Kaliber (weaponKey aus core/disciplines.js, leer = alle); bis zum Neustart
   statsDetail: { key: null, span: 'recent', type: '' }, // Analyse: geöffnete Disziplin, Auswahl 'recent' | 'previous' | 'all', Art
 
   confirmCallback: null,

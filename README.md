@@ -446,8 +446,9 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Innenzone als X bzw. als eigene Zahl** (z. B. 1–10 + X und 1–11 auf derselben Scheibe): Die Trefferlage (Streuung, Treffpunkt, Visier, Streuung je Munition)
     zählt immer beide Wertungen, im gewählten Zeitraum. Unter **Einstellungen → Analyse** (`analysisOptions`, mit Cloud-Abgleich und Backup) wählst du:
     „Nur Trefferlage gemeinsam“ (Standard: Ringe, Verlauf und Urteil je Wertung), „Alles gemeinsam, Innenzone als eigene Zahl“ (ein X zählt einen Ring
-    mehr) oder „Alles gemeinsam, Innenzone als X“. Dann ist es eine Disziplin mit Hinweis „inkl. …, umgerechnet“; die Einträge bleiben unverändert.
-  - **Übersicht:** Einträge, Schüsse, Disziplinen (zuletzt geschossene zuerst) mit Treffpunkt auf kleiner Scheibe, Ø und
+    mehr) oder „Alles gemeinsam, Innenzone als X“. Dann ist es eine Disziplin („Präzision 1–11 | 1–10 + X“, auf der Detailseite „inkl. …, umgerechnet“); die Einträge bleiben unverändert.
+  - **Übersicht:** oben die Auswahl der Waffe samt Kaliber (ab zwei Waffen, gilt bis zum Neustart der App), darunter die Disziplinen (zuletzt geschossene zuerst)
+    mit Distanz und Anzahl, Anschlag, Scheibe, Treffpunkt auf kleiner Scheibe, Ø und
     „besser / gleich / schwächer“; darunter die Schüsse je Waffe (Training, Bewerb – auch ohne Ablauf – und Weiterbildung) für Wartung und Laufbelastung.
   - **Disziplin öffnen:** Einschätzung in Worten (letzte 5 Einträge gegen die 5 davor, ab 6 Einträgen): Ø, Streuung,
     ob der Treffpunkt gewandert ist, wie viele Ringe ein mittiger Treffpunkt brächte, bei Langwaffen die Visierkorrektur.

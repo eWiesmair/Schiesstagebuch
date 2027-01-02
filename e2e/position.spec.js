@@ -64,8 +64,8 @@ test('Anschlag & Auflage: nur bei Langwaffen, hinten nur mit Auflage vorne, steh
   await expect(page.locator('#entryDetails dt', { hasText: 'Auflage hinten' })).toHaveCount(0);
   await goHome(page);
   await page.click('#homeTrendsAll');
-  await expect(page.locator('#disciplineList button', { hasText: '100 m · Stehend · Dreibeinstock · bewegt' })).toHaveCount(1);
-  await expect(page.locator('#disciplineList button', { hasText: '100 m · Liegend · Zweibein' })).toHaveCount(1);
+  await expect(page.locator('#disciplineList button', { hasText: '100 m' }).filter({ hasText: 'Stehend · Dreibeinstock · bewegt' })).toHaveCount(1);
+  await expect(page.locator('#disciplineList button', { hasText: '100 m' }).filter({ hasText: 'Liegend · Zweibein' })).toHaveCount(1);
 });
 
 test('Anschlag & Auflage: bei DryFire ja, bei IPSC, Weiterbildung und Siegerehrung nein', async ({ page }) => {
