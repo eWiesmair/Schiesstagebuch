@@ -481,6 +481,14 @@ export function zeroInTotalText(extra, series) {
   return { big: turned ? clicksDirText(extra.up, extra.right) : 'nichts gedreht', detail: `${plural(series, 'Serie', 'Serien')} geschossen` };
 }
 
+/** Link einfügen (E4 A): „Serie 2: 5 Treffer erkannt.“ mit Hinweisen zu fehlender Scheibe und weggelassenen Treffern. */
+export function wizardLinkText({ shots, series, unknownCode, cut }) {
+  const head = `${series ? `Serie ${series}: ` : ''}${plural(shots.length, 'Treffer', 'Treffer')} erkannt.`;
+  const code = unknownCode ? ` Scheibe „${unknownCode}“ fehlt in den Stammdaten: Die Treffer stehen auf der gewählten Scheibe.` : '';
+  const more = cut > 0 ? ` Übernommen werden die ersten ${shots.length} (höchstens ${shots.length} je Serie).` : '';
+  return `${head}${code}${more}`;
+}
+
 /** Schritt 3: Erklärung vor dem Häkchen; saveM = zeroInTarget (null = steht schon so). */
 export function zeroInSaveText(aim, saveM) {
   const what = aim.gee ? `GEE ${aim.gee} m` : `Fleck ${aim.atM} m`;

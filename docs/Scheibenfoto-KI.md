@@ -144,6 +144,15 @@ Scheibe gehen nicht auf eine Karte.
   ersten; jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten offenen, auch in die nächste Runde. Bestätigte
   Grenzfälle bleiben gespeichert grün und behalten ihren Wert bei einem anderen Kaliber; ein verschobener Treffer ist wieder offen.
 
+## Rasterscheibe im Fleck-Assistenten
+
+Liegt unter Stammdaten → Scheiben eine Rasterscheibe (z. B. „MRAD-Raster 26 × 26 cm“, Kürzel `mradraster`), nennt der Auftrag
+sie mit ihren Maßen. Die KI bestimmt Mitte und Maßstab dann an den Rasterlinien und schreibt statt des Rings „Raster“.
+Den Link nicht antippen, sondern **kopieren**: Im Fleck-Assistenten (Ballistik, goldenes Symbol neben „Kombination“)
+bei den Treffern **„Link einfügen“**, die ganze Antwort einfügen, **„Treffer übernehmen“**. Die Treffer ersetzen die aktuelle
+Serie (höchstens 10), Scheibe und Kaliber aus dem Link werden vorgewählt. Ein angetippter Raster-Link legt keinen Eintrag an
+und zeigt nur diesen Hinweis. Gespeichert wird nichts davon, nur am Ende der Fleck.
+
 ## Trefferbild als PNG
 
 Sind Treffer mit Lage gespeichert, gibt es das Trefferbild auch als Bild (1920 × 1320 px, gleiche Optik wie die

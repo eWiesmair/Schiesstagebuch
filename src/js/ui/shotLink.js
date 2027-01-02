@@ -5,8 +5,8 @@ import { PAGES_URL } from '../core/appinfo.js';
 import { isCardLink } from '../core/cards.js';
 import { getTodayIso } from '../core/model.js';
 import {
-  acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isShotLink, parseShotLink, planLinkFormat,
-  prepareStateForLink
+  acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isGridLink, isShotLink, parseShotLink,
+  planLinkFormat, prepareStateForLink
 } from '../core/shotLink.js';
 import { isOpticLink } from '../core/opticLink.js';
 import { isReticleLink } from '../core/reticleLink.js';
@@ -60,6 +60,8 @@ export function importShotLink(hash) {
   if (isWatchLink(hash)) return openWatchLink(hash);
   const link = parseShotLink(hash);
   if (!link.ok) return showToast(link.error);
+  // Rasterscheibe (E5 A): Treffer gehören in den Fleck-Assistenten, nicht ins Tagebuch
+  if (isGridLink(link, store.targets)) return showToast(GRID_LINK_HINT, { ms: 9000 });
   const on = getLinkDay(link, getTodayIso());
   if (link.card) return openCardShots(link, on, () => importWithoutCard(link, on));
   importWithoutCard(link, on);
@@ -78,6 +80,8 @@ function importWithoutCard(link, on) {
     cancelLabel: 'Abbrechen'
   });
 }
+
+export const GRID_LINK_HINT = 'Dieser Link ist für eine Rasterscheibe. Kopiere ihn und füge ihn im Fleck-Assistenten ein (Ballistik, goldenes Symbol neben „Kombination“, „Link einfügen“).';
 
 /** Treffer-, Karten-, Uhr-, Munitions-, Optik- oder Absehen-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
 export function takeShotLinkFromAddress() {

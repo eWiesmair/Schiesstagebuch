@@ -2,9 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { getViewRadius } from '../src/js/core/shotPlot.js';
 import {
-  describeTarget, getFaceOf, getGridGeometry, getTargetGeometry, GRID_TARGET_TEMPLATES, isGridTarget, ringTargets, sanitizeTarget, sanitizeTargetList
+  defaultTargets, describeTarget, getFaceOf, getGridGeometry, getTargetGeometry, GRID_TARGET_TEMPLATES, isGridTarget, ringTargets, sanitizeTarget, sanitizeTargetList
 } from '../src/js/core/targets.js';
 import { renderTargetPreview, renderTargetSvg } from '../src/js/ui/targetSvg.js';
+import { wizardLinkText } from '../src/js/core/ballistics/text.js';
+import { wizardLinkShots } from '../src/js/core/ballistics/zeroWizard.js';
+import { buildPhotoInstructions, buildShotLink, isGridLink, parseShotLink } from '../src/js/core/shotLink.js';
 
 const MRAD = GRID_TARGET_TEMPLATES[0];
 
@@ -82,5 +85,42 @@ describe('Rasterscheibe in Wertung, Backup und Stammdaten-Datei', () => {
     expect(changes).toEqual([{ field: 'stepMm', label: 'Rasterweite (mm)', from: '10', to: '5' }]);
     expect(describeChanges(targets[0], { ...targets[1], id: 'tg_precision' }).find(c => c.field === 'kind'))
       .toMatchObject({ label: 'Art der Scheibe', from: 'Ringe', to: 'Raster' });
+  });
+});
+
+describe('KI-Foto-Link (Fleck-Assistent, Nutzer 2027-01-02, E4 A, E5 A)', () => {
+  const base = 'https://example.org/app.html';
+  const grid = sanitizeTarget(MRAD);
+  const ring = defaultTargets()[0];
+
+  it('Foto-Auftrag nennt die Rasterscheiben nur, wenn es welche gibt', () => {
+    const text = buildPhotoInstructions(base, [ring, grid]);
+    expect(text).toContain('# Rasterscheiben (zum Einschießen)');
+    expect(text).toContain('- mradraster („MRAD-Raster 26 × 26 cm“): keine Ringe. Karoraster bis 90 mm ab der Mitte, Linien alle 10 mm, dicke Linien alle 50 mm und durch die Mitte.');
+    expect(text).toContain('In der Mitte: schwarze Raute (Spitzen 26 mm ab der Mitte), weiße Innenraute (Spitzen 11,5 mm), weißer Ring (Radius 15 mm).');
+    expect(text).toContain('statt des Rings „Raster“');
+    expect(text).toContain('(bei Rasterscheiben Rasterlinien)');
+    expect(text).not.toContain('- mradraster („MRAD-Raster 26 × 26 cm“): Ringe');
+    const plain = buildPhotoInstructions(base, [ring]);
+    expect(plain).not.toContain('Rasterscheibe');
+    expect(plain).toContain('Fotos von Pistolen-Zielscheiben.');
+  });
+
+  it('Link einer Rasterscheibe: Hinweis statt Tagebuch, im Assistenten bis 10 Treffer mit Scheibe und Kaliber', () => {
+    const shots = Array.from({ length: 12 }, (_, i) => ({ x: i - 6, y: -20 + i }));
+    const link = parseShotLink(buildShotLink(base, { code: 'mradraster', caliberMm: 5.6, series: 2, shots }).split('.html')[1]);
+    expect(link.ok).toBe(true);
+    expect(isGridLink(link, [ring, grid])).toBe(true);
+    expect(isGridLink(link, [ring])).toBe(false);
+    expect(isGridLink({ ...link, code: ring.code }, [ring, grid])).toBe(false);
+    const found = wizardLinkShots(link, [ring, grid]);
+    expect(found).toMatchObject({ series: 2, targetId: grid.id, unknownCode: '', caliberMm: 5.6, cut: 2 });
+    expect(found.shots).toHaveLength(10);
+    expect(wizardLinkText(found)).toBe('Serie 2: 10 Treffer erkannt. Übernommen werden die ersten 10 (höchstens 10 je Serie).');
+    const other = wizardLinkShots({ ...link, code: 'unbekannt', series: null, shots: shots.slice(0, 5), caliberMm: null }, [grid]);
+    expect(other).toMatchObject({ targetId: null, unknownCode: 'unbekannt', caliberMm: null, cut: 0 });
+    expect(wizardLinkText(other)).toBe('5 Treffer erkannt. Scheibe „unbekannt“ fehlt in den Stammdaten: Die Treffer stehen auf der gewählten Scheibe.');
+    // Ringscheibe im Link: auch im Assistenten nutzbar
+    expect(wizardLinkShots({ ...link, code: ring.code }, [ring, grid]).targetId).toBe(ring.id);
   });
 });
