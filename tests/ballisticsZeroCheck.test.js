@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeWeather } from '../src/js/core/ballistics/atmosphere.js';
 import { computeShots } from '../src/js/core/ballistics/shots.js';
-import { checkAimText, checkDeviationText, zeroControlText, zeroSwitchText } from '../src/js/core/ballistics/text.js';
+import { checkAimText, checkDeviationText, zeroControlText, zeroSwitchDopeText } from '../src/js/core/ballistics/text.js';
 import { checkAim, checkDeviation, clickMradOf, clickShiftCm, zeroControl } from '../src/js/core/ballistics/zeroCheck.js';
 
 const MRAD = { unit: 'mrad', clickValue: 0.1 };
@@ -92,14 +92,10 @@ describe('Sollpunkt im Trefferbild (F3 A, F4 A)', () => {
 });
 
 describe('Fleck umstellen (F2 A)', () => {
-  it('Rückfrage mit Turm auf 0 und Hinweis auf Messpunkte', () => {
-    expect(zeroSwitchText({ fromM: 25, toM: 100 })).toEqual({
-      title: 'Fleck auf 100 m umstellen?',
-      message: 'Erst umstellen, wenn die Klicks für 100 m gedreht sind und die Kontrolle auf 25 m passt. Setz dann die Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach rechnet der Rechner ab Fleck 100 m.'
-    });
-    expect(zeroSwitchText({ fromM: 25, toM: 100, points: 2 }).message)
-      .toContain('Die 2 Messpunkte gehören zum Fleck 25 m: Der Abgleich nutzt sie danach nicht mehr (unter „Messpunkte“ wieder einschaltbar).');
-    expect(zeroSwitchText({ fromM: 25, toM: 100, points: 1 }).message).toContain('Der Messpunkt gehört zum Fleck 25 m: Der Abgleich nutzt ihn');
+  it('Hinweis auf Messpunkte des alten Flecks', () => {
+    expect(zeroSwitchDopeText(25, 0)).toBe('');
+    expect(zeroSwitchDopeText(25, 2)).toBe('Die 2 Messpunkte gehören zum Fleck 25 m: Der Abgleich nutzt sie danach nicht mehr (unter „Messpunkte“ wieder einschaltbar).');
+    expect(zeroSwitchDopeText(25, 1)).toContain('Der Messpunkt gehört zum Fleck 25 m: Der Abgleich nutzt ihn');
   });
 });
 
@@ -117,9 +113,8 @@ describe('Fleck umstellen: Kombination', () => {
 });
 
 describe('Texte im Rechner', () => {
-  it('Hinweis und Knopf', async () => {
-    const { zeroControlHint, zeroSwitchLabel } = await import('../src/js/core/ballistics/text.js');
-    expect(zeroControlHint(25)).toBe('Prüf das mit Kontrollschüssen auf 25 m: Im Eintrag zeigt „Kontrolle nach dem Drehen“ den Sollpunkt im Trefferbild.');
-    expect(zeroSwitchLabel(100)).toBe('Fleck auf 100 m umstellen');
+  it('Hinweis auf den Fleck-Assistenten', async () => {
+    const { zeroControlHint } = await import('../src/js/core/ballistics/text.js');
+    expect(zeroControlHint()).toBe('Der Fleck-Assistent (Symbol neben „Kombination“) führt Schritt für Schritt durch Drehen, Kontrollschüsse und Umstellen.');
   });
 });

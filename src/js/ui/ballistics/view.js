@@ -7,7 +7,7 @@ import {
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import {
-  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText, zeroControlHint, zeroControlText, zeroSwitchLabel
+  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText, zeroControlHint, zeroControlText
 } from '../../core/ballistics/text.js';
 import { zeroControl } from '../../core/ballistics/zeroCheck.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
@@ -23,7 +23,6 @@ import { renderDope } from './dope.js';
 import { geeLine, renderGeeStale } from './gee.js';
 import { hideReticle, renderReticle } from './reticle.js';
 import { renderTrueBox } from './truing.js';
-import { askZeroSwitch } from './zeroSwitch.js';
 
 /* ------------------------------- Darstellung ------------------------------- */
 export function renderBallisticsView() {
@@ -298,9 +297,8 @@ function renderResult(combo) {
   renderTable(combo, tableRows, ranges, dist, optic);
 }
 
-// Kontrolle nach dem Drehen (Nutzer 2027-01-01, F1 A, F2 A): im Modus „Turm“, sobald die Entfernung nicht der Fleck
-// ist, in den Details: wohin die gedrehten Klicks den Treffer auf dem Fleck verlegen, dazu „Fleck auf … m umstellen“
-// (nicht bei „Auf GEE eingeschossen“: dort bestimmt die GEE den Fleck).
+// Kontrolle nach dem Drehen (Nutzer 2027-01-01, F1 A): im Modus „Turm“, sobald die Entfernung nicht der Fleck ist, in den
+// Details: wohin die gedrehten Klicks den Treffer auf dem Fleck verlegen. Umgestellt wird im Fleck-Assistenten (2027-01-02).
 function renderZeroControl(out, combo, optic, o, dist) {
   const zeroM = combo.zeroDistanceM;
   if (o.mode !== 'turret' || zeroM === null || dist === zeroM) return;
@@ -312,16 +310,7 @@ function renderZeroControl(out, combo, optic, o, dist) {
   wrap.dataset.detail = '';
   wrap.className = `${detailsOpen ? '' : 'hidden '}col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1.5`;
   addLine(wrap, zeroControlText(c), 'text-sm text-gold-200 leading-snug');
-  addLine(wrap, zeroControlHint(zeroM), 'text-[11px] text-slate-400 leading-snug');
-  if (!combo.zeroGee) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'btnBalZeroSwitch';
-    b.className = 'min-h-[36px] text-xs font-semibold text-gold-400 hover:text-gold-300 px-2.5 rounded-lg bg-gold-500/10 border border-gold-500/25 active:scale-95';
-    b.textContent = zeroSwitchLabel(dist);
-    b.addEventListener('click', () => askZeroSwitch(combo, dist));
-    wrap.appendChild(b);
-  }
+  if (!combo.zeroGee) addLine(wrap, zeroControlHint(), 'text-[11px] text-slate-400 leading-snug');
   out.appendChild(wrap);
 }
 

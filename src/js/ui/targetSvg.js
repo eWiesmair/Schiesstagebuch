@@ -19,8 +19,9 @@ const n3 = (v) => Math.round(v * 1000) / 1000; // Ausschnitt beim Verschieben oh
  * shots: [{ x, y, kind: 'active' | 'border' | 'other', selected, label }], caliberMm, mean: { x, y } | null
  * cx, cy: Mitte des Ausschnitts in mm (Zoom im Trefferbild-Dialog, sonst die Scheibenmitte)
  * meanScale: Kreuz größer und mit hellem Rand (viele Treffer); thumbnail: sehr kleines Bild (kräftiges Kreuz, ohne Ringzahlen); before: früherer Treffpunkt { x, y } als Ring
+ * aim: Sollpunkt { x, y } (goldener Ring mit Kreuz), aimLabel: zwei Zeilen daneben, z. B. [„Soll (Fleck 100 m)“, „6,0 cm hoch“]
  */
-export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, aim = null, id = '', className = '' } = {}) {
+export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, aim = null, aimLabel = null, id = '', className = '' } = {}) {
   const parts = [];
   const fs = n1(face.step * 0.42);
   const { black, rings, numbers } = describeTargetFace(face, { R: R + Math.max(Math.abs(cx), Math.abs(cy)), numberSize: fs });
@@ -42,6 +43,7 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
     const mark = (w, color) => `<g fill="none" stroke="${color}" stroke-width="${n1(R * w)}" pointer-events="none"><circle cx="${n1(aim.x)}" cy="${n1(-aim.y)}" r="${r}"/>`
       + `<line x1="${n1(aim.x - arm)}" y1="${n1(-aim.y)}" x2="${n1(aim.x + arm)}" y2="${n1(-aim.y)}"/><line x1="${n1(aim.x)}" y1="${n1(-aim.y - arm)}" x2="${n1(aim.x)}" y2="${n1(-aim.y + arm)}"/></g>`;
     parts.push(mark(0.03, '#0b0d10'), mark(0.014, SHOT_COLORS.aim));
+    if (aimLabel) parts.push(aimLabelSvg(aim, aimLabel, { R, cx, arm }));
   }
   // Treffer: Kreis in Geschossgröße (mindestens gut sichtbar)
   const shotR = Math.max(caliberMm / 2, R * 0.018);
@@ -69,6 +71,19 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
   }
   const attrs = [id ? `id="${id}"` : '', className ? `class="${className}"` : ''].filter(Boolean).join(' ');
   return `<svg ${attrs} viewBox="${left} ${top} ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${aim ? 'Trefferbild mit Sollpunkt' : 'Trefferbild'}">${parts.join('')}</svg>`;
+}
+
+// Schild am Sollpunkt: rechts daneben, am rechten Rand links daneben; dunkle Schrift mit hellem Rand (Papier und Spiegel)
+function aimLabelSvg(aim, [title, sub], { R, cx, arm }) {
+  const fs = n1(R * 0.055);
+  const gap = arm + R * 0.02;
+  const left = aim.x + gap + R * 0.5 > cx + R;
+  const x = n1(left ? aim.x - gap : aim.x + gap);
+  const y = n1(-aim.y);
+  const attrs = `x="${x}" text-anchor="${left ? 'end' : 'start'}" font-family="Inter, sans-serif" font-weight="700" fill="#7a5810" paint-order="stroke" stroke="#f5efe0" stroke-width="${n1(fs * 0.3)}" pointer-events="none"`;
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<text ${attrs} y="${n1(y - fs * 0.25)}" font-size="${fs}">${esc(title)}</text>`
+    + `<text ${attrs} y="${n1(y + fs * 0.95)}" font-size="${n1(fs * 0.9)}" font-weight="600">${esc(sub)}</text>`;
 }
 
 /** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu); ohne Scheibe (null) ein Symbol „0–N“ mit dem Höchstwert. */

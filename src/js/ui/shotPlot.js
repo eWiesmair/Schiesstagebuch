@@ -5,7 +5,7 @@ import {
   addMiss, addShot, changeRound, chooseToken, createPlotEdit, describePlotEdit, describeSelected, findShotAt, getEditShot,
   insertLinkShots, placeShot, plotEditResult, removeSelected, restoreShot, selectNextBorder, setCaliber, snapshotShot, toggleSelected
 } from '../core/plotEdit.js';
-import { createPlotView, MAX_PLOT_ZOOM, placeView, pointInView, showPoint, stepZoom, viewHalf, zoomText } from '../core/plotView.js';
+import { createPlotView, MAX_PLOT_ZOOM, showPoint, stepZoom, viewHalf, zoomText } from '../core/plotView.js';
 import { getTileStyle } from '../core/scoring.js';
 import { describeGroupAngles, getGroupAngles, getViewRadius } from '../core/shotPlot.js';
 import { store } from '../store.js';
@@ -17,6 +17,7 @@ import { renderRoundsUI } from './hits.js';
 import { hideModal, showModal } from './modal.js';
 import { renderCanvas } from './preview.js';
 import { applyTileStyle } from './roundsGrid.js';
+import { bindPlotGestures } from './plotGestures.js';
 import { renderTargetSvg } from './targetSvg.js';
 
 let work = null; // Arbeitsstand (createPlotEdit), null = Dialog zu
@@ -24,9 +25,7 @@ let full = false; // ganze Scheibe statt Ausschnitt
 let newEntry = null; // „Stattdessen neuer Eintrag“ bzw. „Anderen Eintrag wählen“ (nur mit Scheibenkarte)
 let view = createPlotView(); // Zoom und Ausschnitt
 let armed = false; // „+ Neuer Treffer“: der nächste Tipp setzt immer einen neuen Treffer
-let drag = null; // ein Finger: { s: Treffer zum Ziehen, tap: Treffer zum Auswählen (oder null), x, y: Start, at: Punkt in mm, before, moved }
-let pinch = null; // zwei Finger: { dist, z, at: Punkt zwischen den Fingern in mm }
-const pointers = new Map(); // Finger auf der Scheibe
+let gestures = null; // Finger auf der Scheibe (ui/plotGestures.js)
 
 export function isShotPlotOpen() {
   return !byId('shotPlotModal').classList.contains('hidden');
@@ -39,9 +38,7 @@ function closeShotPlot() {
 }
 
 function resetGestures() {
-  drag = null;
-  pinch = null;
-  pointers.clear();
+  if (gestures) gestures.reset();
 }
 
 /**
@@ -183,95 +180,31 @@ const change = (fn) => () => {
   renderShotPlot();
 };
 
-/* --------------------------- Antippen / Ziehen / Zoomen auf der Scheibe --------------------------- */
-// Stelle im Bild als Anteil 0 … 1 (von links bzw. oben)
-function fractionOf({ x, y }) {
-  const rect = byId('plotTargetWrap').querySelector('svg').getBoundingClientRect();
-  return [(x - rect.left) / rect.width, (y - rect.top) / rect.height];
-}
-
-const pointAt = (pos) => pointInView(view, ...fractionOf(pos));
-const round1 = (v) => Math.round(v * 10) / 10;
-// Fingerposition in mm ab Scheibenmitte, auf 0,1 mm
-function toMm(pos) {
-  const { x, y } = pointAt(pos);
-  return { x: round1(x), y: round1(y) };
-}
-
-// Mitte und Abstand der beiden Finger
-function pinchState() {
-  const [a, b] = [...pointers.values()];
-  return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
-}
-
-function startPinch() {
-  // Der erste Finger hat schon einen Treffer verschoben: zurück an die alte Stelle
-  if (drag && drag.moved && drag.before) {
-    restoreShot(work, drag.before);
-    renderShotPlot();
-  }
-  drag = null;
-  const { mid, dist } = pinchState();
-  pinch = { dist, z: view.z, at: pointAt(mid) };
-}
-
-function onPointerDown(e) {
-  if (!work) return;
-  const pos = { x: e.clientX, y: e.clientY };
-  pointers.set(e.pointerId, pos);
-  try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ältere Browser */ }
-  e.preventDefault();
-  if (pointers.size === 2) return startPinch();
-  if (pointers.size > 2) return;
-  const p = toMm(pos);
-  const s = armed ? null : findShotAt(work, p, viewHalf(view), { preferSelected: true });
-  drag = {
-    ...pos, s, tap: armed ? null : findShotAt(work, p, viewHalf(view)), at: pointAt(pos),
-    before: s === null ? null : snapshotShot(work, s), moved: false
-  };
-}
-
-function onPointerMove(e) {
-  if (!work || !pointers.has(e.pointerId)) return;
-  const pos = { x: e.clientX, y: e.clientY };
-  pointers.set(e.pointerId, pos);
-  if (pinch) {
-    const { mid, dist } = pinchState();
-    placeView(view, (pinch.z * dist) / pinch.dist, pinch.at, ...fractionOf(mid));
-    return renderTarget();
-  }
-  if (!drag) return;
-  if (!drag.moved && Math.hypot(pos.x - drag.x, pos.y - drag.y) < 6) return;
-  drag.moved = true;
-  if (drag.s !== null) {
-    placeShot(work, drag.s, toMm(pos));
-    renderShotPlot();
-  } else if (view.z > 1) {
-    placeView(view, view.z, drag.at, ...fractionOf(pos));
-    renderTarget();
-  }
-}
-
+/* --------------------------- Antippen / Ziehen / Zoomen auf der Scheibe (ui/plotGestures.js) --------------------------- */
 const showRoundFull = () => showToast('Die Runde ist vollständig. Lösche zuerst einen Treffer oder wechsle die Runde.');
 
-// Ohne Bewegung: vorhandenen Treffer auswählen bzw. neuen setzen
-function onPointerUp(e) {
-  pointers.delete(e.pointerId);
-  pinch = null;
-  if (!work || !drag) return;
-  const { tap, moved } = drag;
-  drag = null;
-  if (moved) return;
-  if (tap !== null) {
-    toggleSelected(work, tap);
-  } else {
-    const result = addShot(work, toMm({ x: e.clientX, y: e.clientY }));
-    if (result === 'full') showRoundFull();
-    if (result !== 'added') return;
-    armed = false;
+const GESTURES = {
+  active: () => Boolean(work),
+  view: () => view,
+  grab: (p, half) => (armed ? null : findShotAt(work, p, half, { preferSelected: true })),
+  pick: (p, half) => (armed ? null : findShotAt(work, p, half)),
+  snapshot: (s) => snapshotShot(work, s),
+  restore: (before) => { restoreShot(work, before); renderShotPlot(); },
+  move: (s, p) => { placeShot(work, s, p); renderShotPlot(); },
+  renderTarget: () => renderTarget(),
+  // Ohne Bewegung: vorhandenen Treffer auswählen bzw. neuen setzen
+  tap: (picked, p) => {
+    if (picked !== null) {
+      toggleSelected(work, picked);
+    } else {
+      const result = addShot(work, p);
+      if (result === 'full') showRoundFull();
+      if (result !== 'added') return;
+      armed = false;
+    }
+    renderShotPlot();
   }
-  renderShotPlot();
-}
+};
 
 function applyShotPlot() {
   if (!work) return;
@@ -316,13 +249,5 @@ export function bindShotPlotEvents() {
   });
   caliberInput.addEventListener('blur', () => { if (work) caliberInput.value = formatMm1(work.caliber); });
 
-  const wrap = byId('plotTargetWrap');
-  wrap.addEventListener('pointerdown', onPointerDown);
-  wrap.addEventListener('pointermove', onPointerMove);
-  wrap.addEventListener('pointerup', onPointerUp);
-  wrap.addEventListener('pointercancel', (e) => {
-    pointers.delete(e.pointerId);
-    pinch = null;
-    drag = null;
-  });
+  gestures = bindPlotGestures(byId('plotTargetWrap'), GESTURES);
 }

@@ -345,11 +345,8 @@ export function zeroControlText(c) {
   return turns.length ? `Kontrolle auf ${c.zeroM} m: nach ${turns.join(' und ')} ${hits.join(' und ')} treffen` : '';
 }
 
-/** Hinweis unter der Kontrollzeile. */
-export const zeroControlHint = (zeroM) => `Prüf das mit Kontrollschüssen auf ${zeroM} m: Im Eintrag zeigt „Kontrolle nach dem Drehen“ den Sollpunkt im Trefferbild.`;
-
-/** Knopf im Rechner (F2 A): „Fleck auf 100 m umstellen“. */
-export const zeroSwitchLabel = (toM) => `Fleck auf ${toM} m umstellen`;
+/** Hinweis unter der Kontrollzeile: Der Fleck-Assistent führt durch Drehen, Kontrolle und Umstellen (Nutzer 2027-01-02). */
+export const zeroControlHint = () => 'Der Fleck-Assistent (Symbol neben „Kombination“) führt Schritt für Schritt durch Drehen, Kontrollschüsse und Umstellen.';
 
 /** Trefferbild (F4 A): „Gedreht für 100 m: ▲ 24 Klicks · Soll auf 25 m 6,0 cm hoch“. */
 export function checkAimText(aim) {
@@ -377,13 +374,78 @@ export function checkDeviationText(dev, aim) {
   return { where: `Gruppe ${lies} → auf ${aim.dialM} m etwa ${far}.`, fix: `Nachdrehen: ${fix}.` };
 }
 
-/** Rückfrage „Fleck umstellen“ (F2 A): { title, message }; points = Zahl der Messpunkte, die zum alten Fleck gehören. */
-export function zeroSwitchText({ fromM, toM, points = 0 }) {
-  const dope = points > 0
-    ? ` ${points === 1 ? 'Der Messpunkt gehört' : `Die ${points} Messpunkte gehören`} zum Fleck ${fromM} m: Der Abgleich nutzt ${points === 1 ? 'ihn' : 'sie'} danach nicht mehr (unter „Messpunkte“ wieder einschaltbar).`
-    : '';
-  return {
-    title: `Fleck auf ${toM} m umstellen?`,
-    message: `Erst umstellen, wenn die Klicks für ${toM} m gedreht sind und die Kontrolle auf ${fromM} m passt. Setz dann die Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach rechnet der Rechner ab Fleck ${toM} m.${dope}`
-  };
+/** Messpunkte beim Umstellen (F2 A): points = Zahl der Messpunkte, die zum alten Fleck gehören; ohne Messpunkte ''. */
+export function zeroSwitchDopeText(fromM, points = 0) {
+  if (!(points > 0)) return '';
+  return `${points === 1 ? 'Der Messpunkt gehört' : `Die ${points} Messpunkte gehören`} zum Fleck ${fromM} m: Der Abgleich nutzt ${points === 1 ? 'ihn' : 'sie'} danach nicht mehr (unter „Messpunkte“ wieder einschaltbar).`;
 }
+
+/* ------------------------------ Fleck-Assistent ------------------------------ */
+// Nutzer 2027-01-02 (E1–E8 A): Werte aus core/ballistics/zeroWizard.js.
+
+/** Kopfzeile: „Schritt 3 von 4 · Kontrolle auf 25 m“. */
+export function wizardStepTitle(step, zeroM) {
+  const names = ['Höhe', 'Seite', `Kontrolle auf ${zeroM} m`, 'Fleck umstellen'];
+  return `Schritt ${step} von ${names.length} · ${names[step - 1]}`;
+}
+
+const TURN_WORDS = { up: 'nach oben', down: 'nach unten', right: 'nach rechts', left: 'nach links' };
+
+/** Turm (Schritt 1 und 2): { big: „▲ 24 Klicks“ | „0 Klicks“, sub: „nach oben“ | „nichts drehen“ }. */
+export function wizardTurn(clicks, side = false) {
+  if (!clicks) return { big: '0 Klicks', sub: 'nichts drehen' };
+  const word = side ? (clicks < 0 ? TURN_WORDS.left : TURN_WORDS.right) : (clicks < 0 ? TURN_WORDS.down : TURN_WORDS.up);
+  return { big: clicksDir(clicks, side), sub: word };
+}
+
+/** Erklärung unter dem Turm. */
+export function wizardTurnHint(clicks, side, toM) {
+  const n = Math.abs(clicks);
+  if (side) {
+    return clicks
+      ? `Dreh den Seitenturm ${plural(n, 'Klick', 'Klicks')} ${clicks < 0 ? TURN_WORDS.left : TURN_WORDS.right} (Drall auf ${toM} m, gerechnet ohne Wind).`
+      : `Die Seite bleibt, wie sie ist (gerechnet ohne Wind, der Drall auf ${toM} m macht weniger als einen halben Klick aus).`;
+  }
+  return clicks
+    ? `Dreh den Höhenturm ${plural(n, 'Klick', 'Klicks')} ${clicks < 0 ? TURN_WORDS.down : TURN_WORDS.up}. Zähl die Klicks langsam mit.`
+    : `Die Höhe bleibt, wie sie ist: Auf ${toM} m liegt der Treffer rechnerisch schon im Fleck.`;
+}
+
+/** Sollpunkt: „6,0 cm hoch“, „3,5 cm tief, 0,3 cm links“ bzw. „im Haltepunkt“. */
+export function aimOffsetText(aim) {
+  if (!aim) return '';
+  const parts = [isZero(aim.upCm) ? '' : cmDir(aim.upCm), isZero(aim.rightCm) ? '' : cmDir(aim.rightCm, true)].filter(Boolean);
+  return parts.length ? parts.join(', ') : 'im Haltepunkt';
+}
+
+/** Schild am Sollpunkt im Trefferbild: [„Soll (Fleck 100 m)“, „6,0 cm hoch“]. */
+export const aimLabel = (aim) => (aim ? [`Soll (Fleck ${aim.dialM} m)`, aimOffsetText(aim)] : null);
+
+/** Schritt 3: was zu tun ist (solange weniger als drei Treffer gesetzt sind). */
+export const wizardShotHint = (zeroM, count) => `Schieß auf ${zeroM} m auf den Haltepunkt in der Mitte und tippe die Treffer an (${count} gesetzt). Ab 3 Treffern zeigt der Assistent die Lage zum Soll.`;
+
+/**
+ * Schritt 4: { up: „▲ 27 Klicks“, side: „Seite: 0 Klicks“, detail: „Höhe: ▲ 24 Klicks aus dem Rechner, ▲ 3 Klicks nachgedreht“ }
+ * (detail nur, wenn nachgedreht wurde).
+ */
+export function wizardTotalText(total, aim, extra) {
+  const turns = (n, side) => (n ? clicksDir(n, side) : '0 Klicks');
+  const detail = [
+    extra.up ? `Höhe: ${turns(aim.upClicks)} aus dem Rechner, ${clicksDir(extra.up)} nachgedreht` : '',
+    extra.right ? `Seite: ${turns(aim.rightClicks, true)} aus dem Rechner, ${clicksDir(extra.right, true)} nachgedreht` : ''
+  ].filter(Boolean).join(' · ');
+  return { up: turns(total.upClicks), side: `Seite: ${turns(total.rightClicks, true)}`, detail };
+}
+
+/** Nachgedreht (Schritt 3): „▲ 3 Klicks · L 1 Klick“. */
+export const clicksDirText = (up, right) => [up ? clicksDir(up) : '', right ? clicksDir(right, true) : ''].filter(Boolean).join(' · ') || '0 Klicks';
+
+/** Schritt 4: Erklärung vor dem Häkchen. */
+export const wizardSwitchText = (toM) => `Setz jetzt beide Türme auf 0 (Zero Re-set), ohne die Einstellung zu verdrehen. Danach rechnet der Rechner ab Fleck ${toM} m.`;
+
+/** Warum der Assistent nicht startet (zeroWizard.js wizardBlocker). */
+export const WIZARD_BLOCKED = {
+  gee: 'Diese Kombination ist auf GEE eingeschossen: Die GEE bestimmt den Fleck.',
+  zero: 'Trag an der Kombination zuerst die Fleck-Entfernung ein.',
+  clicks: 'Der Fleck-Assistent braucht eine Optik mit Klickwert (Türme zum Drehen).'
+};

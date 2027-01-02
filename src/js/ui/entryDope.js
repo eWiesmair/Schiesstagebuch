@@ -14,7 +14,7 @@ import { showToast } from './dialogs.js';
 import { byId, setChipOn } from './dom.js';
 import { formatFixed } from '../core/format.js';
 import { checkAim, checkDeviation } from '../core/ballistics/zeroCheck.js';
-import { checkAimText, checkDeviationText } from '../core/ballistics/text.js';
+import { aimLabel, checkAimText, checkDeviationText } from '../core/ballistics/text.js';
 
 // check: „Kontrolle nach dem Drehen“ (Nutzer 2027-01-01, F3 A, F4 A) – an/aus und „gedreht für … m“, nur solange der
 // Eintrag offen ist (nicht gespeichert); Start 100 m
@@ -140,12 +140,12 @@ function checkOf(ctx) {
   return { aim, dev: checkDeviation(aim, g, ctx.optic) };
 }
 
-/** Sollpunkt fürs Trefferbild des Eintrags ({ x, y } in mm) oder null, wenn die Kontrolle aus ist. */
+/** Sollpunkt fürs Trefferbild des Eintrags ({ x, y } in mm, label: Schild) oder null, wenn die Kontrolle aus ist. */
 export function entryCheckMark() {
   const show = !!store.viewState && store.ballisticsEnabled && isSightCorrectionWeapon(store.viewState);
   if (!show || !ed.check.on || ed.sessionId !== store.viewEntryId) return null;
   const c = checkOf(context());
-  return c && c.aim ? { x: c.aim.rightCm * 10, y: c.aim.upCm * 10 } : null;
+  return c && c.aim ? { x: c.aim.rightCm * 10, y: c.aim.upCm * 10, label: aimLabel(c.aim) } : null;
 }
 
 /** Trefferbild neu zeichnen, wenn sich die Kontrolle ändert (ui/entryView.js). */

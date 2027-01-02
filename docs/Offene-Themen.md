@@ -23,7 +23,8 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | Termine (#277, #279) | Notiz am echten Kalender: Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei (KI-Auftrag neu kopieren); nach Aktualisieren aller Geräte „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis |
 | Ein Termin, ein Eintrag (#313) | am echten Kalender: Termin mit dem schon fertigen Eintrag (Scheibe und Runden ausgebessert) zeigt „Erfasst“ und öffnet ihn, vor und nach dem Ausbessern im Kalender |
 | Fleck vergleichen | am Handy: Link neben „Kombination“ gut treffbar, Tippen in die Kurve, Zurück-Taste führt zum Rechner; mit eigener Kombination plausibel? |
-| Kurz einschießen (25 m → 100 m) | am Stand: Klicks für 100 m drehen, Kontrollschüsse auf 25 m im Eintrag mit „Kontrolle nach dem Drehen“, danach auf 100 m prüfen, ob die Rechnung stimmt (bei KK V0 messen) |
+| Kurz einschießen (25 m → 100 m) | am Stand mit dem Fleck-Assistenten: Klicks für 100 m drehen, Kontrollschüsse auf 25 m antippen, umstellen, danach auf 100 m prüfen, ob die Rechnung stimmt (bei KK V0 messen); Antippen kleiner Gruppen auf großen Ringscheiben am Handy prüfen |
+| Rasterscheibe (Fleck-Assistent E5/E6) | eigener PR: Scheibenart „Raster“ (Größe, Rasterweite, Zahlen, Mittelmarke Raute) in Stammdaten und Vorlage „MRAD-Raster 26 × 26 cm, 1 cm“; Maße an der echten Scheibe nachmessen; im Tagebuch später eigenes Thema |
 | GEE (Jagd) | am Handy: Häkchen an der Kombination, Einschießhilfe mit eigener Jagd-Kombination und Herstellerangabe vergleichen; „Übernehmen“ nach geänderter V0 |
 | Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I in Turm und Absehen, Knöpfe im Vollbild |
 | Trefferbild: Grenzfälle (#305) | am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün |
