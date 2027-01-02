@@ -1,5 +1,5 @@
 # HANDOFF
-- **Datum:** 2027-01-02 | **Branch/Tag:** `claude/festive-brown-9hc0nt` (Basis main nach #336) | **Status:** `stabil`, Stand inkl. #337 (Ballistik: Höhe, Kombiniert)
+- **Datum:** 2027-01-02 | **Branch/Tag:** `claude/serene-shannon-jvxswe` (Basis main nach #337) | **Status:** `stabil`, Stand inkl. #338 (nur Doku: offene Punkte abgeglichen)
 
 ## Aktueller Stand
 Letzte 3 Themen (ältere: PRs auf GitHub, Funktionen in der README):
@@ -28,14 +28,11 @@ Nur zu den Themen oben; alles andere: README, Abschnitt „Struktur“.
 - Dauerhaftes in `docs/Entscheidungen.md`, Abschnitt „Ballistik“ (Fleck-Assistent, Neu einschießen, Rasterscheibe, Gründe, Kombiniert), vor Arbeiten dort lesen.
 
 ## Offene Punkte & bekannte Bugs
-- In manchen Claude-Umgebungen scheitert lokal der Laufzeit-Test an `#panelHits`.
-- Ohne Baustein: Entfernungsmesser und großer 1×-Ring (z. B. VET-RAR 2, VCO-1) fehlen in eigenen Absehen und Kopien.
-- Kein konkreter Fehler der App bekannt. Am echten Gerät zu prüfen, Ideen, Einschränkungen: `docs/Offene-Themen.md`.
+- Kein konkreter Fehler der App bekannt.
+- Alles Offene steht als Abhakliste in `docs/Offene-Themen.md` (#338, am Code abgeglichen): 1 zu testen, 2 nächste Themen, 3 Kleinigkeiten.
 
 ## Nächster Schritt
-- Rasterscheibe im Tagebuch: Nutzer testet am Stand, Liste in `docs/Offene-Themen.md`, Abschnitt 1; Rückmeldungen einarbeiten.
-- Ballistik „ohne Scrollen“ (Nutzer 2027-01-02): Wetter unter das Absehen, Kopf des Absehens nach unten, Abstand unter dem App-Kopf bei Ballistik/Startseite wie
-  bei Erfassen; zuerst Konzept-Karte (`docs/Offene-Themen.md`, „Ballistik-Rechner (#300, #304)“).
-- Am Stand prüfen: neu einschießen auf 25 m und umstellen mit der Rasterscheibe, KI-Foto-Auftrag neu kopieren und Raster-Link einfügen: `docs/Offene-Themen.md`, Abschnitt 1.
-- Karte mit Anschlag probedrucken: QR-Code (26 mm) am Handy scannen, Zusatzzeile im Foto von der KI lesen lassen: `docs/Offene-Themen.md`, „Scheibenkarten mit Anschlag“.
+- Nutzer testet am Stand: „Kurz einschießen“, „KI-Auftrag mit Rasterscheibe“, „Rasterscheibe im Tagebuch“ (`docs/Offene-Themen.md`, „Am Stand“); Rückmeldungen einarbeiten.
+- Ballistik ohne Scrollen: Konzept-Karte zeigen (`docs/Offene-Themen.md`, Abschnitt 2).
+- Karte mit Anschlag probedrucken (`docs/Offene-Themen.md`, „Scheibenkarte mit Anschlag“).
 - Ballistik auf der Garmin-Uhr, PR 2 (Uhr-App): `docs/Garmin-Ballistik-Konzept.md`, Abschnitt 7; vorher Konzept-Karte.
