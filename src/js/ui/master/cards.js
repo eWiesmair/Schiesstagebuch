@@ -198,7 +198,7 @@ async function saveCardForm() {
   const { rec, codes, error } = readCardForm();
   if (error) return setError('cardFormError', error);
   if (codes) await saveShortCodes(codes);
-  const photo = isPhotoProfile(rec.profileId) ? '. Bitte kopiere den KI-Auftrag erneut.' : ''; // der Auftrag nennt nur Karten mit Ringscheibe
+  const photo = isPhotoProfile(rec.profileId) ? '. Bitte kopiere den KI-Auftrag erneut.' : ''; // der Auftrag nennt nur Karten mit Ring- oder Rasterscheibe
   await saveMasterRecord({
     storeKey: 'targetCards', rec, label: 'Karte', errorId: 'cardFormError', sanitizeList: sanitizeCardList,
     createdText: (r) => `Karte ${r.name} angelegt${photo}`, updatedText: `Karte aktualisiert${photo}`

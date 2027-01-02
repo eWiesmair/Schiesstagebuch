@@ -1,7 +1,7 @@
 // Scheibenkarten drucken: Karten wählen (neue sind vorgewählt), Vorschau aller Bögen, Drucken / PDF oder je Bogen eine PNG-Datei.
 // Die Kartengröße 85 × 55 mm passt zu Laminierfolien für Visitenkarten und darf sich nicht ändern (Nutzer 2026-12-26).
 import { CARDS_PER_SHEET, drawCardImage, drawCardSheet } from '../../core/canvas/cardSheet.js';
-import { buildCardLink, cardKeyBase, describeCard, isCardUnprinted, markCardsPrinted } from '../../core/cards.js';
+import { buildCardLink, cardKeyBase, describeCard, isCardUnprinted, isPhotoMode, markCardsPrinted } from '../../core/cards.js';
 import { describeStanceExtras, stanceOf } from '../../core/keyExtras.js';
 import { plural } from '../../core/format.js';
 import { getTodayIso } from '../../core/model.js';
@@ -19,11 +19,12 @@ const CARDS_PER_ROW = 2;
 // 11 mm wären der genaue Rest zu 5 × 55 mm; 10 mm lassen Luft, damit durch Rundung keine Karte auf die nächste Seite rutscht
 const PAGE_CSS = 'size: A4; margin: 10mm;';
 
-// Treffer aus dem Foto gibt es nur mit Ringscheibe
-export const isPhotoProfile = (profileId) => (store.scoringProfiles.find(p => p.id === profileId) || { mode: 'rings' }).mode === 'rings';
+const modeOf = (profileId) => (store.scoringProfiles.find(p => p.id === profileId) || { mode: 'rings' }).mode;
+/** Treffer aus dem Foto möglich (Ring- oder Rasterscheibe)? */
+export const isPhotoProfile = (profileId) => isPhotoMode(modeOf(profileId));
 /** Angaben zum Zeichnen einer Karte (core/canvas/cardSheet.js) */
 export const printCard = (card) => ({
-  code: cardKeyBase(card.name), link: buildCardLink(getAppUrl(), card.name), photo: isPhotoProfile(card.profileId), extras: describeStanceExtras(stanceOf(card))
+  code: cardKeyBase(card.name), link: buildCardLink(getAppUrl(), card.name), photo: isPhotoProfile(card.profileId), grid: modeOf(card.profileId) === 'group', extras: describeStanceExtras(stanceOf(card))
 });
 
 const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));

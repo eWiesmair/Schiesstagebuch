@@ -14,9 +14,9 @@ function average(points) {
 /**
  * points: [{ value, weight? }] in zeitlicher Reihenfolge (weight z. B. Schusszahl; fehlt = alle gleich).
  * stableDelta(previousAvg): Unterschied, der noch als „gleich“ gilt.
- * Vergleicht die letzten Einträge (höchstens 5) mit gleich vielen davor.
+ * Vergleicht die letzten Einträge (höchstens 5) mit gleich vielen davor. lowerIsBetter: kleinere Werte sind besser (Streuung).
  */
-export function analyzeTrend(points, stableDelta) {
+export function analyzeTrend(points, stableDelta, { lowerIsBetter = false } = {}) {
   const count = points.length;
   const result = {
     count,
@@ -33,8 +33,9 @@ export function analyzeTrend(points, stableDelta) {
   result.previousAvg = average(points.slice(-2 * n, -n));
   result.delta = result.recentAvg - result.previousAvg;
   const limit = stableDelta(result.previousAvg);
-  if (result.delta >= limit) result.verdict = 'better';
-  else if (result.delta <= -limit) result.verdict = 'worse';
+  const gain = lowerIsBetter ? -result.delta : result.delta;
+  if (gain >= limit) result.verdict = 'better';
+  else if (gain <= -limit) result.verdict = 'worse';
   else result.verdict = 'stable';
   return result;
 }

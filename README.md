@@ -160,7 +160,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Streuung** (Wertungsmodus mit Rasterscheibe): keine Punkte, je Runde der Streukreis in mm (größter Abstand zweier Treffer, Mitte zu Mitte, ab 2 Treffern),
     dazu MOA und mrad bei lesbarer Distanz. Ergebnis: Ø Streukreis aller Runden und beste Runde. Eingabe nur im Trefferbild (Runde antippen, kein Tastenfeld);
     ein Fehlschuss zählt als Schuss, aber nicht im Streukreis. Ein Ergebnisbild: links die Scheibe, rechts jede Runde.
-    Analyse, Scheibenkarten und KI-Link gibt es dafür noch nicht
+    Analyse (Ø Abstand, kleiner ist besser), Scheibenkarten (`…-STR`) und KI-Link gibt es auch hier
   - **IPSC-Stages**: Ein Eintrag enthält das ganze Match bzw. Training. Der Reiter „Treffer“ heißt dann **„Stages“** (Bewerb) oder
     **„Durchgänge“** (Training) und zeigt je Zeile Schuss, Zeit und Hit Factor, darüber die Summen; bis zu 30 je Eintrag. „+ Stage“ legt eine
     leere an, „Letzte wiederholen“ dieselbe Übung mit denselben Zielen und derselben Schießhand. Antippen öffnet eine Stage (↑ ↓ blättert, Zurück führt zur Liste):
@@ -227,8 +227,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Scheibenfoto mit KI auswerten**: Foto je Serie an eine beliebige KI-App schicken, in der der Auftrag als feste Anweisung
     hinterlegt ist, die Antwort enthält einen Link „Im Schießtagebuch übernehmen“ (`…/Schiesstagebuch.html#treffer?…`) – er
     öffnet das Trefferbild mit den Treffern zum Prüfen (mehr Treffer als eine Runde: auf die folgenden leeren Runden verteilt, bei einem Eintrag ohne Treffer mit Frage nach der Schusszahl je Runde; fehlende Treffer antippen, eine volle Runde wächst dabei mit); Rückfallweg: Antwort/Link unter **Einstellungen → Funktionen →
-    KI-Trefferauswertung** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda). Rasterscheiben nennt der Auftrag mit; ihr Link gehört in den
-    **Fleck-Assistenten** („Link einfügen“ bei den Treffern: Antwort einfügen, die Treffer ersetzen die Serie), angetippt kommt nur ein Hinweis
+    KI-Trefferauswertung** einfügen ([Anleitung](docs/Scheibenfoto-KI.md); Auftrag ebenda). Rasterscheiben nennt der Auftrag mit; angetippt öffnet
+    ihr Link das Trefferbild in einem Eintrag mit **Streuung**, zum Einschießen fügst du die Antwort im **Fleck-Assistenten** ein („Link einfügen“ bei den Treffern, sie ersetzen die Serie)
   - **KI-Munitionsdaten**: Munition nennen oder die Packung fotografieren, die KI (Auftrag unter **Einstellungen → Funktionen →
     KI-Munitionsdaten**, auch über **Stammdaten → Munition → „Mit KI anlegen“**) sucht die Herstellerangaben und antwortet mit dem Link
     „Im Schießtagebuch anlegen“ (`…/Schiesstagebuch.html#munition?…`). Er öffnet das Formular „Neue Munition“ vorausgefüllt, die Werte der KI
@@ -244,7 +244,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   - **Hilfe an jeder Funktion**: „Anleitung“ und, wo es Links oder Kopiertexte gibt, „Schnittstelle“ mit Aufbau, Beispiel und Grenzwerten; gesammelt unter
     **Über die App → Schnittstellen**, damit auch andere Programme Daten übergeben können (`src/views/help.html`, geprüft durch `tests/help.test.js`)
   - **Scheibenkarten** (Stammdaten → Scheibenkarten): gedruckte Karte mit Kürzel und QR-Code für Waffe, Kaliber, Stand, Distanz und
-    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Bei Langwaffen optional mit **Anschlag** (Körperhaltung, Auflage vorne/hinten, bewegtes Ziel) als Zusätze hinter dem Schlüssel: `DB-308-DS-100-P10/KH=LI/AV=BP`, gedruckt als zweite Zeile mit Klartext neben dem QR-Code; die Karte passt dann nur zu Einträgen mit diesem Anschlag. Die festen Kürzel der Zusätze stehen unter Stammdaten → Kürzel → „Zusätze“ (nicht änderbar; `core/keyExtras.js`). Auch für Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), dort ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst startet der Termin mit diesem Schlüssel oder es entsteht ein neuer; der
+    Wertungsmodus (z. B. CS2-K-FSV-25-P10, zusammengesetzt aus **Stammdaten → Kürzel**: fehlende oben mit Vorschlag, vergebene je Art in einer zugeklappten Gruppe; `shortCodes`, mit Cloud-Abgleich und Backup). Bei Langwaffen optional mit **Anschlag** (Körperhaltung, Auflage vorne/hinten, bewegtes Ziel) als Zusätze hinter dem Schlüssel: `DB-308-DS-100-P10/KH=LI/AV=BP`, gedruckt als zweite Zeile mit Klartext neben dem QR-Code; die Karte passt dann nur zu Einträgen mit diesem Anschlag. Die festen Kürzel der Zusätze stehen unter Stammdaten → Kürzel → „Zusätze“ (nicht änderbar; `core/keyExtras.js`). Auch für Streuung mit Rasterscheibe (DB-308-DS-100-STR), Fallscheiben (CS2-K-FSV-10-FS) und IPSC (ohne Distanz: CS2-K-FSV-IPMI), bei den letzten beiden ohne Treffer aus dem Foto. Liegt sie im Foto, kommen die Treffer in den passenden Eintrag des Tages, sonst startet der Termin mit diesem Schlüssel oder es entsteht ein neuer; der
     QR-Code bereitet den Eintrag auch ohne Foto vor ([Regeln](docs/Scheibenfoto-KI.md)). Der Kopieren-Knopf (Liste und Seite der Karte) legt den Schlüssel in die Zwischenablage, zum Einfügen in die Notiz eines Termins.
     **Karten drucken**: Karten anhaken (neue und solche mit geändertem Kürzel sind vorgewählt), Vorschau aller A4-Bögen zu je 10 Karten, dann Drucken / PDF in einem Zug oder je Bogen eine PNG-Datei. Karte 85 × 55 mm, im Druckdialog 100 % wählen
   - **PNG erstellen**: Ergebnis-Grafik, Bewerbsbericht bzw. **Trefferbild** (Scheibe mit Treffern je Runde, Treffpunkt,
@@ -452,6 +452,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     öffnet ihn; ab 60 Einträgen Jahresmittel), Ø je Serie innerhalb des Trainings, Munition und Auflage hinten im Vergleich.
   - **Gefühl** (wenn angegeben): Gesicht unter jedem Punkt im Verlauf, Ø je Gefühl als Tabelle (ab zwei verschiedenen Angaben), Vergleich
     starker mit schwachen Tagen in Worten ab je 3 Einträgen und in der Einschätzung, ob du dich zuletzt besser gefühlt hast als davor.
+  - **Streuung** (Rasterscheibe): verglichen wird der **Ø Abstand** der Treffer zum Treffpunkt ihrer Runde in mm, die Schusszahl ist herausgerechnet
+    (Runden mit 3 und 10 Schuss sind vergleichbar); kleiner ist besser. Der Ø Streukreis steht daneben.
   - Aussagen zur Trefferlage brauchen Einträge mit Trefferbild (ab 15 Treffern). „Gewandert“ steht nur dort, wo der
     Unterschied größer ist als der Zufall. Streuung = mittlerer Abstand vom Treffpunkt, weil der Streukreis mit der
     Schusszahl wächst.
@@ -491,8 +493,8 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
-- **Demo-Daten** – Einstellungen → Daten & Sicherung → Vorlage und Demo-Daten → „Demo-Daten laden“: 50 erfundene Einträge samt Stammdaten
-  (Training, Bewerb, DryFire mit MantisX/Laser Academy, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
+- **Demo-Daten** – Einstellungen → Daten & Sicherung → Vorlage und Demo-Daten → „Demo-Daten laden“: 58 erfundene Einträge samt Stammdaten
+  (Training, Bewerb, DryFire mit MantisX/Laser Academy, Streuung, Fallscheiben, IPSC, Weiterbildung, Siegerehrung, Ballistik) mit
   gezielten Fällen für die Analyse, Datum immer ab dem Tag des Ladens zurück, dazu 8 Termine ab diesem Tag (ein eigener
   Kalender-Link ersetzt sie). Nur in einer leeren App ohne Cloud-Verbindung
   (eine geladene Vorlage stört nicht), z. B. im Inkognito-Fenster; nur mit Internet. Solange sie geladen sind: Hinweis auf der

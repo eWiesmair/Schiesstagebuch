@@ -30,6 +30,20 @@ async function loadDemo(page) {
   await visible(page, 'homeDemoHint'); // App startet neu
 }
 
+test('Analyse der Streuung: Ø Abstand, kleiner ist besser, Trefferlage auf dem Raster', async ({ page }) => {
+  await loadDemo(page);
+  await page.click('#homeTrendsAll');
+  const row = page.locator('#disciplineList button', { hasText: 'Streuung' });
+  await expect(row).toContainText('▲ besser');
+  await expect(row).toContainText('mm');
+  await row.click();
+  await expect(page.locator('#statsVerdict')).toHaveText(/^▲ Du wirst besser: Ø Abstand \d+,\d\smm\s→\s\d+,\d\smm$/);
+  await expect(page.locator('#statsPlotSvg svg')).toBeVisible();
+  await expect(page.locator('#statsNumbers')).toContainText('Ø Streukreis je Runde');
+  await expect(page.locator('#chartHint')).toContainText('Kleiner ist besser.');
+  await expect(page.locator('#statsSeriesHint')).toContainText('steigende Linie');
+});
+
 test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch selbst Angelegtes', async ({ page }) => {
   await expect(page.locator('#homeDemoHint')).toBeHidden();
   await loadDemo(page);
@@ -47,7 +61,7 @@ test('Laden füllt Tagebuch, Analyse und Nachweis; Entfernen löscht alles, auch
   await expect(page.locator('#homeBackupBadge')).toBeHidden(); // keine Backup-Erinnerung für Demo-Daten
 
   await page.click('#homeTrendsAll');
-  await page.locator('#disciplineList button', { hasText: '100 m' }).click();
+  await page.locator('#disciplineList button', { hasText: '100 m' }).filter({ hasText: 'Präzision' }).click();
   await expect(page.locator('#statsVerdictText')).toContainText('gewandert');
   await goHome(page);
   await page.click('#homeTileBallistics');

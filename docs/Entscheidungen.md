@@ -82,8 +82,12 @@ welche Datei was macht in der [README](../README.md#struktur).
   Ein Ergebnisbild mit Scheibe und allen Runden statt Trefferbild-PNG (E7). Keine Umrechnung zwischen Streuung und den anderen Wertungsarten: Beim Wechsel werden
   Treffer und ein eingetragenes Gesamtergebnis geleert. Fehlt die Rasterscheibe im Eintrag, gilt die Vorlage.
   - Datenformat 24: ältere App-Versionen übernehmen solche Einträge und Wertungsmodi aus der Cloud erst nach dem Update, aus einem Backup lesen sie sie als Ringwertung.
-  - Zwei PRs (E8). Der zweite: Analyse mit mittlerem Abstand zum Treffpunkt der Runde, Schusszahl herausgerechnet (√(n/(n−1))), kleiner = besser (E5; verworfen:
-    Streukreis, weil er mit der Schusszahl wächst); angetippter KI-Link mit Raster öffnet das Trefferbild im Tagebuch (E6).
+  - Analyse (E5): mittlerer Abstand zum Treffpunkt der Runde, je Runde × √(n/(n−1)), nach Treffern gewichtet (`measureRounds`), kleiner = besser
+    (`lowerIsBetter`), „gleich“ bis 10 % Unterschied. Verworfen: Streukreis, weil er mit der Schusszahl wächst. Der „Ø Abstand“ in den Eckdaten des Eintrags
+    ist dieselbe Zahl. Beim Zeichnen gerechnet, nichts Neues gespeichert. Jede Rasterscheibe ist eine eigene Disziplin.
+  - Angetippter KI-Link mit Raster (`isGridLink`) öffnet das Trefferbild im Tagebuch (E6), im Fleck-Assistenten wird er eingefügt. Ringe und Streuung stehen nie
+    im selben Eintrag: Hat der offene Eintrag schon Treffer der anderen Art, entsteht ein neuer (`acceptsLinkShots`).
+  - Scheibenkarten auch mit Streuung, Kürzel `STR`; der KI-Auftrag nennt sie mit der Kennung der Rasterscheibe.
 - Die ID des Wertungsmodus wird in Einträgen nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über
   `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
 - Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild
@@ -138,6 +142,7 @@ welche Datei was macht in der [README](../README.md#struktur).
   eine eigene Disziplin mit dem bisherigen Schlüssel. Verworfen: gemeinsame Disziplin mit Tabelle „Anschlag im Vergleich“.
 - Dazu trennen Auflage vorne und bewegtes Ziel; die Auflage hinten nicht, sie steht als Vergleichstabelle (Nutzer 2026-12-31, E2 A). Verworfen: alle vier Angaben
   trennen (jede Kombination bräuchte wieder 6 Einträge).
+- Streuung: Ø Abstand zum Treffpunkt der Runde, kleiner = besser (Nutzer 2027-01-02, E5 A; Abschnitt „Einträge und Treffer“, „Wertung Streuung“).
 - Kein Gesamt-% über Waffen oder Disziplinen. Munition sowie Training und Bewerb zählen zur selben Disziplin (Vergleichstabelle bzw. Umschalter).
 - Vergleich letzte 5 gegen 5 davor (6–9 Einträge: je die Hälfte).
 - Trefferlage: mittlerer Abstand statt Streukreis (der wächst mit der Schusszahl). „Gewandert“ und „mittig gesetzt“ erst ab 15 Treffern und über
@@ -445,8 +450,8 @@ welche Datei was macht in der [README](../README.md#struktur).
   (`halfMm`, `stepMm`, `boldEvery`, `diamondMm`, `diamondInnerMm`, `ringMm`, `caliber`, `code`), Vorlage „MRAD-Raster 26 × 26 cm“ nach
   X-Targets „MRAD Target“, vom Nutzer an der echten Scheibe nachgemessen (Raster ±9 cm, 1 cm, dicke Linien bei 0 und ±5 cm, Raute 5,2 cm,
   Innenraute 2,3 cm, Ring Ø 3,0 cm, Raster läuft weiß durch das Schwarze). Im Fleck-Assistenten steht sie zuerst („+ Neue
-  Rasterscheibe …“), im Tagebuch gehört sie zur Wertung „Streuung“ (Abschnitt „Einträge und Treffer“); Ringwertung und Foto-Link
-  nehmen nur Ringscheiben (`ringTargets`). Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf sie); die letzte Ringscheibe lässt sich nicht löschen.
+  Rasterscheibe …“), im Tagebuch gehört sie zur Wertung „Streuung“ (Abschnitt „Einträge und Treffer“); die Ringwertung
+  nimmt nur Ringscheiben (`ringTargets`). Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf sie); die letzte Ringscheibe lässt sich nicht löschen.
   Datenformat 23: ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen
   (verworfen: Rasterscheibe als Ringscheibe ohne Maße tarnen, damit ältere sie verwerfen – verwirrt die Umwandlung alter Scheiben).
 - **Fleck-Assistent „Neu einschießen“** (Nutzer 2027-01-02, E1–E7 A): Der Assistent beginnt mit der Wahl „Neu einschießen“ oder „Für
@@ -460,9 +465,8 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Fleck-Assistent „Link einfügen“** (Nutzer 2027-01-02, E4 A, E5 A): Bei den Treffern beider Wege ein Feld für die ganze KI-Antwort
   (`extractShotLink`, `parseShotLink`); die Treffer ersetzen die aktuelle Serie (höchstens 10), Scheibe mit dem Kürzel des Links
   (Rasterscheibe zuerst) und Kaliber werden vorgewählt, fehlt die Scheibe, bleibt die gewählte (`wizardLinkShots`). Der Foto-Auftrag nennt
-  Rasterscheiben mit Maßen (ohne Ringe, „Raster“ statt Ring, keine Summe), nur wenn es welche gibt. Ein angetippter Link, dessen Kürzel nur
-  zu einer Rasterscheibe passt (`isGridLink`), legt keinen Eintrag an, sondern zeigt den Hinweis „… im Fleck-Assistenten einfügen“
-  (verworfen: direkt den Assistenten öffnen, E5 B).
+  Rasterscheiben mit Maßen (ohne Ringe, „Raster“ statt Ring, keine Summe), nur wenn es welche gibt. Ein angetippter Link mit
+  Rasterscheibe öffnet das Trefferbild im Tagebuch (Abschnitt „Einträge und Treffer“, „Wertung Streuung“; verworfen: direkt den Assistenten öffnen, E5 B).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

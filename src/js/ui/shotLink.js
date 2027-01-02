@@ -5,13 +5,12 @@ import { PAGES_URL } from '../core/appinfo.js';
 import { isCardLink } from '../core/cards.js';
 import { getTodayIso } from '../core/model.js';
 import {
-  acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isGridLink, isShotLink, parseShotLink,
+  acceptsLinkShots, buildPhotoInstructions, describeLinkFormat, extractShotLink, getLinkDay, isShotLink, parseShotLink,
   planLinkFormat, prepareStateForLink
 } from '../core/shotLink.js';
 import { isOpticLink } from '../core/opticLink.js';
 import { isReticleLink } from '../core/reticleLink.js';
 import { isWatchLink } from '../core/watchLink.js';
-import { ringTargets } from '../core/targets.js';
 import { store } from '../store.js';
 import { openAmmoLink } from './ammoLink.js';
 import { openCardLink, openCardShots } from './cardLink.js';
@@ -60,19 +59,17 @@ export function importShotLink(hash) {
   if (isWatchLink(hash)) return openWatchLink(hash);
   const link = parseShotLink(hash);
   if (!link.ok) return showToast(link.error);
-  // Rasterscheibe (E5 A): Treffer gehören in den Fleck-Assistenten, nicht ins Tagebuch
-  if (isGridLink(link, store.targets)) return showToast(GRID_LINK_HINT, { ms: 9000 });
   const on = getLinkDay(link, getTodayIso());
   if (link.card) return openCardShots(link, on, () => importWithoutCard(link, on));
   importWithoutCard(link, on);
 }
 
 function importWithoutCard(link, on) {
-  if (link.code && !ringTargets(store.targets).some(t => t.code === link.code)) {
+  if (link.code && !store.targets.some(t => t.code === link.code)) {
     showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben. Die Treffer werden auf der Scheibe des Eintrags angezeigt.`);
     link.code = '';
   }
-  if (acceptsLinkShots(store.state, on.day)) return openLinkShots(link, on);
+  if (acceptsLinkShots(store.state, on.day, link, store.targets)) return openLinkShots(link, on);
   confirmDiscard(() => openLinkShots(link, on), {
     title: 'Ungespeicherter Eintrag',
     message: 'Ein ungespeicherter Eintrag ist geöffnet, zu dem die Treffer nicht passen. Möchtest du ihn verwerfen und einen neuen Eintrag für die Treffer anlegen?',
@@ -80,8 +77,6 @@ function importWithoutCard(link, on) {
     cancelLabel: 'Abbrechen'
   });
 }
-
-export const GRID_LINK_HINT = 'Dieser Link ist für eine Rasterscheibe. Kopiere ihn und füge ihn im Fleck-Assistenten ein (Ballistik, goldenes Symbol neben „Kombination“, „Link einfügen“).';
 
 /** Treffer-, Karten-, Uhr-, Munitions-, Optik- oder Absehen-Link aus der Adresse nehmen (danach entfernt, damit er beim Neuladen nicht erneut übernommen wird) oder null. */
 export function takeShotLinkFromAddress() {

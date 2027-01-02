@@ -303,7 +303,7 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-IPMI: neuer Eintrag vorbereitet');
   await expect(page.locator('#stageListPanel')).toBeVisible();
   await go(page, shots('G17-9-TN-IPMI'));
-  await expect(page.locator('#toast')).toContainText('nur bei Ringscheiben möglich');
+  await expect(page.locator('#toast')).toContainText('nur bei Ring- und Rasterscheiben möglich');
   await expect(page.locator('#shotPlotModal')).toBeHidden();
   await go(page, '#start?karte=G17-9-TN-10-FS');
   await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-10-FS: neuer Eintrag vorbereitet');
@@ -311,6 +311,41 @@ test('Karten für IPSC (ohne Distanz) und Fallscheiben: anlegen, QR-Code, Treffe
   await expect(page.locator('#inputDistance')).toHaveValue('10m');
   await go(page, '#start?karte=G17-9-TN-10-FS');
   await expect(page.locator('#toast')).toContainText('passender Eintrag von heute geöffnet');
+});
+
+test('Karte mit Streuung (Rasterscheibe): anlegen, QR-Code, Treffer-Link öffnet das Trefferbild, KI-Auftrag nennt sie', async ({ page }) => {
+  await setup(page);
+  await newItem(page, 'targets');
+  await page.selectOption('#targetFormTemplate', 'tg_mrad_grid');
+  await page.click('#btnTargetFormSave');
+  await backToList(page);
+  await newItem(page, 'profiles');
+  await page.fill('#profileFormName', 'Raster');
+  await page.click('[data-profile-mode="group"]');
+  await page.click('#btnProfileFormSave');
+  await backToList(page);
+  await newItem(page, 'cards');
+  await page.selectOption('#cardFormCaliber', '9 mm');
+  await page.selectOption('#cardFormProfile', { label: 'Raster' });
+  await page.fill('#cardFormDistance', '50');
+  await expect(page.locator('#cardFormKey')).toHaveText('G17-9-TN-50-STR');
+  await page.click('#btnCardFormSave');
+  await expect(page.locator('#toast')).toContainText('Bitte kopiere den KI-Auftrag erneut');
+  await expect(page.locator('#itemFacts')).toContainText('MRAD-Raster 26 × 26 cm');
+
+  await go(page, '#start?karte=G17-9-TN-50-STR');
+  await expect(page.locator('#toast')).toContainText('Karte G17-9-TN-50-STR: neuer Eintrag vorbereitet');
+  await visible(page, 'btnSpreadPlot');
+  await go(page, '#treffer?v=1&scheibe=mradraster&karte=G17-9-TN-50-STR&t=0,0;12,0;0,5');
+  await expect(page.locator('#shotPlotModal')).toBeVisible();
+  await expect(page.locator('#plotNote')).toContainText('passender Eintrag gefunden');
+  await apply(page);
+  await expect(page.locator('#uiRoundRow_0')).toContainText('13 mm');
+  await goHome(page);
+  await openSettingsPage(page, 'features');
+  await openFeature(page, 'featureKi');
+  await page.click('#btnShowPhotoInstructions');
+  await expect(page.locator('#photoInstructionsText')).toHaveValue(/G17-9-TN-50-STR \(scheibe=mradraster\)/);
 });
 
 /* ------------------------------ Karten drucken ------------------------------ */

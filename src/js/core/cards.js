@@ -1,5 +1,5 @@
 // Stammdaten Scheibenkarten: fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus (mit Scheibe,
-// IPSC ohne Distanz oder Fallscheiben; Treffer aus dem Foto gibt es nur mit Scheibe) unter einem Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
+// Streuung mit Rasterscheibe, IPSC ohne Distanz oder Fallscheiben; Treffer aus dem Foto gibt es nur mit Scheibe) unter einem Kürzel (= Name), das die App aus den Kürzeln der Stammdaten zusammensetzt (core/shortCodes.js). Gedruckt liegt die Karte neben der Scheibe: Die KI liest das Kürzel am Foto (Treffer-Link „karte=“),
 // der QR-Code öffnet die App mit dem passenden Eintrag (Link „#start?karte=…“). Dazu die Regel, welcher Eintrag zur Karte
 // passt, und der neue Eintrag aus einer Karte (reine Funktionen).
 // Anschlag (Nutzer 2027-01-01): Eine Karte kann Körperhaltung, Auflage vorne/hinten und bewegtes Ziel festlegen; sie stehen als Zusätze
@@ -50,8 +50,11 @@ export function normalizeCardDistance(raw) {
 /** Bei IPSC speichert die App keine Distanz: Die Karte hat dann keine, ihr Schlüssel nur vier Teile. */
 export const profileHasDistance = (profile) => !profile || profile.mode !== 'ipsc';
 
-/** Geht der Wertungsmodus auf eine Karte? Mit Ringscheibe, IPSC und Fallscheiben (Nutzer 2026-12-26); nur Höchstwert ohne Scheibe nicht, Streuung noch nicht (docs/Offene-Themen.md). */
-export const profileFitsCard = (profile, targets) => Boolean(profile) && profile.mode !== 'group' && (profile.mode !== 'rings' || Boolean(getProfileTarget(profile, targets)));
+/** Treffer aus dem Foto gibt es mit Ringscheibe und mit Rasterscheibe (Streuung), nicht bei IPSC und Fallscheiben. */
+export const isPhotoMode = (mode) => mode === 'rings' || mode === 'group';
+
+/** Geht der Wertungsmodus auf eine Karte? Mit Ringscheibe, Streuung mit Rasterscheibe, IPSC und Fallscheiben (Nutzer 2026-12-26); nur Höchstwert ohne Scheibe nicht. */
+export const profileFitsCard = (profile, targets) => Boolean(profile) && (!isPhotoMode(profile.mode) || Boolean(getProfileTarget(profile, targets)));
 
 export function sanitizeCard(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -108,7 +111,7 @@ export function resolveCard(card, { ranges = [], weapons = [], profiles = [], ta
   if (!out.range) missing.push('Schießstand');
   if (!out.weapon) missing.push('Waffe');
   if (!profile) missing.push('Wertungsmodus');
-  else if (!profileFitsCard(profile, targets)) missing.push(profile.mode === 'group' ? 'ein Wertungsmodus ohne Streuung' : 'Scheibe im Wertungsmodus');
+  else if (!profileFitsCard(profile, targets)) missing.push('Scheibe im Wertungsmodus');
   if (profile && profileHasDistance(profile) && !card.distance) missing.push('Distanz');
   return { ...out, missing };
 }
@@ -133,12 +136,12 @@ const cardCaliber = (card, weapon) => card.caliber || weapon.calibers[0] || '';
 
 /* --------------------------- Passender Eintrag zur Karte --------------------------- */
 
-// Gleiche Wertung: bei Ringen Scheibe und Punkte, bei IPSC der Faktor, bei Fallscheiben die Art; die ID des Modus zählt nicht
+// Gleiche Wertung: bei Ringen Scheibe und Punkte, bei Streuung die Scheibe, bei IPSC der Faktor, bei Fallscheiben die Art; die ID des Modus zählt nicht
 function sameScoring(entry, profile) {
   if (!profile || entry.scoringMode !== profile.mode) return false;
   if (profile.mode === 'ipsc') return entry.ipscFactor === profile.ipscFactor;
   if (profile.mode === 'plates') return true;
-  return Boolean(getPlotFace(entry)) && entry.target.id === profile.targetId && entry.innerScoring === profile.innerScoring;
+  return Boolean(getPlotFace(entry)) && entry.target.id === profile.targetId && (profile.mode === 'group' || entry.innerScoring === profile.innerScoring);
 }
 
 /** Gleiche Waffe und gleiches Kaliber wie auf der Karte */

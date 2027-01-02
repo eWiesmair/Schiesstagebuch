@@ -4,12 +4,12 @@ import { formatCount, formatShortDate, escapeHtml, plural } from '../core/format
 import { getCompetitionName } from '../core/competition.js';
 import { aggregateByWeapon } from '../core/analysis.js';
 import {
-  averageValue, collectPlot, compareAmmo, compareFeelings, compareRearSupport, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
+  averageSpread, averageValue, collectPlot, compareAmmo, compareFeelings, compareRearSupport, describeDiscipline, disciplineTrend, filterDiscipline, getMetric, groupByDiscipline, maxValue,
   measuredItems, seriesAverages, shortVerdict
 } from '../core/disciplines.js';
 import { feelingLabel, getFeeling } from '../core/feeling.js';
 import { getSessionType } from '../core/sessionType.js';
-import { getViewRadius, ringRadius } from '../core/shotPlot.js';
+import { getViewRadius, missText, ringRadius } from '../core/shotPlot.js';
 import { aggregateYearly, TREND_CHART_YEARLY_FROM } from '../core/trend.js';
 import { store } from '../store.js';
 import { addLine, byId, setChipOn } from './dom.js';
@@ -34,7 +34,8 @@ function thumbnail(discipline, trend) {
   if (plot && plot.center) {
     const { face } = plot;
     const far = Math.hypot(plot.center.meanX, plot.center.meanY) * 1.25;
-    return renderTargetSvg(face, { R: Math.max(ringRadius(face, Math.max(1, face.top - 3)), far), mean: centerPoint(plot), meanScale: 3, thumbnail: true, className: cls });
+    const R = face.kind === 'grid' ? getViewRadius(face, [centerPoint(plot)]) : Math.max(ringRadius(face, Math.max(1, face.top - 3)), far);
+    return renderTargetSvg(face, { R, mean: centerPoint(plot), meanScale: 3, thumbnail: true, className: cls });
   }
   if (discipline.target) return renderTargetPreview(discipline.target, { className: cls });
   return `<span class="flex h-full items-center justify-center bg-tactical-950 px-1 text-center text-xs font-bold text-gold-400">${discipline.mode === 'ipsc' ? 'IPSC' : 'Platten'}</span>`;
@@ -134,6 +135,7 @@ function renderVerdict(discipline, trend) {
 // Trefferlage der Auswahl mit Treffpunkt; bei den letzten Einträgen auch der Treffpunkt davor
 function renderPlot(discipline, trend, items) {
   const plot = collectPlot(discipline, items);
+  const grid = discipline.mode === 'group';
   const has = Boolean(plot && plot.center);
   byId('statsPlot').classList.toggle('hidden', !has);
   const before = has && trend.blockSize && store.statsDetail.span === 'recent' ? centerPoint(collectPlot(discipline, trend.previous)) : null;
@@ -148,7 +150,7 @@ function renderPlot(discipline, trend, items) {
   byId('statsPlotBefore').classList.toggle('hidden', !before);
   const missing = plot ? plot.shots - (has ? plot.center.count : 0) : 0;
   byId('statsPlotMissing').classList.toggle('hidden', !missing);
-  byId('statsPlotMissing').textContent = has
+  byId('statsPlotMissing').textContent = has && grid ? `${missText(missing)}, nicht in der Trefferlage enthalten.` : has
     ? `${formatCount(missing)} von ${formatCount(plot.shots)} Treffern haben keine Lage und fehlen hier.`
     : 'Keine Trefferlage vorhanden, da diese Einträge kein Trefferbild enthalten.';
 
@@ -156,7 +158,8 @@ function renderPlot(discipline, trend, items) {
   const value = averageValue(items);
   const numbers = [[value === null ? '–' : metric.format(value), metric.label]];
   if (has) {
-    numbers.push([`${Math.round(plot.center.meanRadius)} mm`, 'Streuung (mittlerer Abstand)']);
+    const spread = grid ? averageSpread(items) : plot.center.meanRadius;
+    numbers.push([spread === null ? '–' : `${Math.round(spread)} mm`, grid ? 'Ø Streukreis je Runde' : 'Streuung (mittlerer Abstand)']);
     numbers.push([`${Math.round(Math.hypot(plot.center.meanX, plot.center.meanY))} mm`, 'Treffpunkt neben der Mitte']);
   } else {
     numbers.push([formatCount(items.length), 'Einträge'], [formatCount(items.reduce((a, i) => a + i.shots, 0)), 'Schüsse']);
@@ -186,22 +189,23 @@ function renderTrendChart(discipline) {
   byId('statsChartTitle').textContent = `Verlauf: ${metric.label} je Eintrag`;
   if (!items.length) {
     container.innerHTML = '';
-    byId('chartHint').textContent = discipline.mode === 'ipsc' ? 'Der Hit Factor wird nur bei Einträgen mit Zeit berechnet.' : 'Keine Treffer eingetragen.';
+    byId('chartHint').textContent = { ipsc: 'Der Hit Factor wird nur bei Einträgen mit Zeit berechnet.', group: 'Der Abstand wird ab 2 Treffern je Runde berechnet.' }[discipline.mode] || 'Keine Treffer eingetragen.';
     return;
   }
+  const better = metric.lowerIsBetter ? 'Kleiner ist besser. ' : '';
   // Viele Einträge über mehrere Jahre: Jahresmittel statt einzelner Punkte
   const years = items.length >= TREND_CHART_YEARLY_FROM
     ? aggregateYearly(items.map(i => ({ date: i.session.date, value: i.value, weight: i.weight }))) : [];
   if (years.length > 1) {
     byId('statsChartTitle').textContent = `Verlauf: ${metric.label} je Jahr`;
-    byId('chartHint').textContent = `Jahresmittel (ab ${TREND_CHART_YEARLY_FROM} Einträgen), in Klammern die Anzahl der Einträge`;
+    byId('chartHint').textContent = `${better}Jahresmittel (ab ${TREND_CHART_YEARLY_FROM} Einträgen), in Klammern die Anzahl der Einträge`;
     drawChart(container, discipline, years.map(y => ({
       value: y.value, label: `${y.year} (${y.count})`, title: `${y.year}: ${metric.label} ${metric.format(y.value)} aus ${plural(y.count, 'Eintrag', 'Einträgen')}`
     })), `Verlauf ${metric.label} je Jahr`);
     return;
   }
   const points = items.map(i => entryPoint(metric, i));
-  byId('chartHint').textContent = `Tippe auf einen Punkt, um den Eintrag zu öffnen.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}${points.some(p => p.icon) ? ' Gesicht = Gefühl.' : ''}`;
+  byId('chartHint').textContent = `${better}Tippe auf einen Punkt, um den Eintrag zu öffnen.${points.some(p => p.diamond) ? ' Raute = Bewerb.' : ''}${points.some(p => p.icon) ? ' Gesicht = Gefühl.' : ''}`;
   drawChart(container, discipline, points, `Verlauf ${metric.label} je Eintrag`);
 }
 
@@ -210,15 +214,21 @@ function renderSeries(discipline, items) {
   const series = seriesAverages(discipline, items);
   byId('statsSeries').classList.toggle('hidden', series.length < 2);
   if (series.length < 2) return;
+  byId('statsSeriesHint').textContent = `Mittelwert der gewählten Einträge. Eine ${metric.lowerIsBetter ? 'steigende' : 'fallende'} Linie zeigt nachlassende Ergebnisse gegen Ende.`;
   byId('statsSeriesTitle').textContent = `Innerhalb des Trainings: ${metric.label} je Serie`;
   drawChart(byId('statsSeriesChart'), discipline, series.map(s => ({
     value: s.value, label: `Serie ${s.index}`, title: `Serie ${s.index}: ${metric.format(s.value)}`
   })), `${metric.label} je Serie`);
 }
 
-// Vergleichstabelle (Munition, Auflage hinten): ab zwei Zeilen sichtbar; id: Karte, dazu …Metric und …Body
+// Vergleichstabelle (Munition, Auflage hinten): ab zwei Zeilen sichtbar; id: Karte, dazu …Metric, …Spread, …Note und …Body.
+// Letzte Spalte: mittlerer Abstand vom Treffpunkt, bei der Wertung Streuung der Streukreis (der Abstand ist dort die Kennzahl)
 function renderComparison(id, discipline, rows) {
   const metric = getMetric(discipline);
+  const grid = discipline.mode === 'group';
+  const spreadOf = (r) => (grid ? r.avgSpread : r.meanRadius);
+  byId(`${id}Spread`).textContent = grid ? 'Ø Streukreis' : 'Streuung';
+  byId(`${id}Note`).textContent = grid ? 'Alle Einträge. Ø Abstand = mittlerer Abstand zum Treffpunkt der Runde, kleiner ist besser.' : 'Alle Einträge. Streuung = mittlerer Abstand vom Treffpunkt.';
   byId(id).classList.toggle('hidden', rows.length < 2);
   byId(`${id}Metric`).textContent = metric.label;
   byId(`${id}Body`).innerHTML = rows.map(r => `
@@ -226,7 +236,7 @@ function renderComparison(id, discipline, rows) {
       <td class="py-2.5 pr-2 font-semibold text-white break-words">${escapeHtml(r.name)}</td>
       <td class="${CELL} text-slate-300">${formatCount(r.shots)}</td>
       <td class="${CELL} font-bold text-gold-400">${metric.format(r.value)}</td>
-      <td class="${CELL} pr-0 text-slate-300">${r.meanRadius === null ? '–' : `${Math.round(r.meanRadius)} mm`}</td>
+      <td class="${CELL} pr-0 text-slate-300">${spreadOf(r) === null ? '–' : `${Math.round(spreadOf(r))} mm`}</td>
     </tr>`).join('');
 }
 

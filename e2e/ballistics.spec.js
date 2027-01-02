@@ -1714,7 +1714,7 @@ test('Fleck-Assistent „Neu einschießen“: ohne Fleck gleich los, Serien auf 
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0]).toMatchObject({ zeroDistanceM: 69, zeroGee: true });
 });
 
-test('Fleck-Assistent „Link einfügen“: KI-Antwort einfügen setzt die Serie auf die Rasterscheibe, in beiden Wegen; angetippter Raster-Link nur mit Hinweis', async ({ page }) => {
+test('Fleck-Assistent „Link einfügen“: KI-Antwort einfügen setzt die Serie auf die Rasterscheibe, in beiden Wegen; angetippter Raster-Link öffnet das Trefferbild im Tagebuch', async ({ page }) => {
   await seedDefaultMasterData(page);
   await enableBallistics(page);
   await createKkCombo(page, { zero: '25' });
@@ -1760,11 +1760,14 @@ test('Fleck-Assistent „Link einfügen“: KI-Antwort einfügen setzt die Serie
   await expect(page.locator('#zwWhere')).toContainText('Soll');
   await page.click('#btnZwClose');
 
-  // Angetippter Link mit Rasterscheibe (E5 A): Hinweis, kein Eintrag
+  // Angetippter Link mit Rasterscheibe: Trefferbild im Tagebuch, Wertung „Streuung“ (Rasterscheibe im Tagebuch, E6 A)
   await page.evaluate(() => { location.hash = '#treffer?v=1&scheibe=mradraster&t=1,2;3,4;5,6'; });
-  await expect(page.locator('#toast')).toContainText('Dieser Link ist für eine Rasterscheibe. Kopiere ihn und füge ihn im Fleck-Assistenten ein');
+  await expect(page.locator('#shotPlotModal')).toBeVisible();
+  await expect(page.locator('#shotPlotModal')).toContainText('Streukreis 6 mm');
+  await page.click('#btnPlotApply');
   await expect(page.locator('#shotPlotModal')).toBeHidden();
-  await expect(page.locator('#viewBallistics')).toBeVisible();
+  await expect(page.locator('#viewEditor')).toBeVisible();
+  await expect(page.locator('#uiRoundRow_0')).toContainText('6 mm');
 });
 
 // Stelle auf der Scheibe (mm ab Mitte, y nach oben) in Bildschirm-Koordinaten
