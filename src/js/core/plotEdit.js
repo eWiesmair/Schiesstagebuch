@@ -327,7 +327,8 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     notes.push(`${shots.length} von ${size} Schuss erkannt.`);
   }
   if (used.length > 1) {
-    notes.push('Die Reihenfolge im Link sagt nichts über die Serien: Die Aufteilung auf die Runden ist willkürlich. Summe, Trefferbild und Streuung stimmen.');
+    notes.push(`Die Reihenfolge im Link sagt nichts über die Serien: Die Aufteilung auf die Runden ist willkürlich. ${isGrid(edit)
+      ? 'Das Trefferbild stimmt, der Streukreis je Runde nur, wenn ihre Treffer zusammengehören.' : 'Summe, Trefferbild und Streuung stimmen.'}`);
   }
   if (dropped) notes.push(`${dropped} ungültige Angabe(n) im Link übersprungen.`);
 

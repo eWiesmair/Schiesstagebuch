@@ -95,7 +95,7 @@ describe('KI-Foto-Link (Fleck-Assistent, Nutzer 2027-01-02, E4 A, E5 A)', () => 
 
   it('Foto-Auftrag nennt die Rasterscheiben nur, wenn es welche gibt', () => {
     const text = buildPhotoInstructions(base, [ring, grid]);
-    expect(text).toContain('# Rasterscheiben (zum Einschießen)');
+    expect(text).toContain('# Rasterscheiben\n');
     expect(text).toContain('- mradraster („MRAD-Raster 26 × 26 cm“): keine Ringe. Karoraster bis 90 mm ab der Mitte, Linien alle 10 mm, dicke Linien alle 50 mm und durch die Mitte.');
     expect(text).toContain('In der Mitte: schwarze Raute (Spitzen 26 mm ab der Mitte), weiße Innenraute (Spitzen 11,5 mm), weißer Ring (Radius 15 mm).');
     expect(text).toContain('statt des Rings „Raster“');
@@ -104,9 +104,10 @@ describe('KI-Foto-Link (Fleck-Assistent, Nutzer 2027-01-02, E4 A, E5 A)', () => 
     const plain = buildPhotoInstructions(base, [ring]);
     expect(plain).not.toContain('Rasterscheibe');
     expect(plain).toContain('Fotos von Pistolen-Zielscheiben.');
+    expect(text).toContain('Fotos von Zielscheiben (Ringscheiben und Rasterscheiben).');
   });
 
-  it('Link einer Rasterscheibe: Hinweis statt Tagebuch, im Assistenten bis 10 Treffer mit Scheibe und Kaliber', () => {
+  it('Link einer Rasterscheibe: an der Kennung erkannt, im Assistenten bis 10 Treffer mit Scheibe und Kaliber', () => {
     const shots = Array.from({ length: 12 }, (_, i) => ({ x: i - 6, y: -20 + i }));
     const link = parseShotLink(buildShotLink(base, { code: 'mradraster', caliberMm: 5.6, series: 2, shots }).split('.html')[1]);
     expect(link.ok).toBe(true);

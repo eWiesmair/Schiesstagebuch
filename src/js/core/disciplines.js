@@ -1,5 +1,5 @@
 // Analyse je Disziplin: Einträge mit gleicher Waffe, gleichem Kaliber, gleicher Distanz, Scheibe und gleichem Anschlag (Körperhaltung, Auflage vorne, bewegtes Ziel) gehören zusammen und
-// werden nie mit anderen gemischt (Nutzer 2026-12-25). Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
+// werden nie mit anderen gemischt (Nutzer 2026-12-25). Streuung (Rasterscheibe, Nutzer 2027-01-02, E5 A): mittlerer Abstand zum Treffpunkt der Runde, kleiner = besser. Die Disziplin ergibt sich aus dem Eintrag, nichts wird gespeichert.
 // Fallscheiben: Waffe + Kaliber + Distanz + Anschlag · Anschlag nur bei Langwaffen, ohne Angabe eine eigene Disziplin (Nutzer 2026-12-30) · IPSC: Waffe + Kaliber + Faktor (keine Distanz).
 // Innenzone als X bzw. als eigene Zahl (Einstellungen → Analyse, core/analysisOptions.js; Nutzer 2027-01-01): Die Trefferlage zählt immer aus beiden
 // Wertungen derselben Scheibe; auf Wunsch auch alles andere, dann in einer Disziplin mit umgerechneten Ringen (X ↔ höchster Ring + 1).
@@ -8,22 +8,23 @@ import { normalizeCaliber } from './ammo.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
 import { describeStance, getStance, rearSupportLabel } from './position.js';
-import { isGroup, normalizeScoringMode } from './scoring.js';
+import { normalizeScoringMode } from './scoring.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from './session.js';
 import { getSessionType, isShootingSession } from './sessionType.js';
 import {
   computeGroupCenter, describeOffset, describeSightCorrection, getPlotCaliberMm, getSightCorrection, normalizeShotPlots, parseDistance, scoreShot
 } from './shotPlot.js';
+import { averageRadius, measureRounds } from './spread.js';
 import { getShotValueForMode } from './stats.js';
 import { resolveSessionScoring } from './scoringSplit.js';
-import { describeScoredTarget, describeScoring, getTargetGeometry, resolveScoring } from './targets.js';
+import { describeScoredTarget, describeScoring, getGridGeometry, getTargetGeometry, gridTargetOrDefault, resolveScoring } from './targets.js';
 import { analyzeTrend, TREND_MIN_ENTRIES } from './trend.js';
 import { getActiveCaliber } from './weapons.js';
 
 /*
  * Kennzahl je Wertungsart: value = Wert eines Eintrags (null = keiner), weight = Gewicht im Mittel (Schusszahl),
  * stable = Unterschied zum früheren Mittel, der noch als „gleich“ gilt (Ringe: 1,5 % vom Höchstwert, Trefferquote: 1,5 %-Punkte,
- * Hit Factor: 5 %, weil jede Übung anders ist), onStrongDays = Satz zum Unterschied zwischen starken und schwachen Tagen.
+ * Hit Factor: 5 %, weil jede Übung anders ist, Streuung: 10 % wie beim Vergleich der Trefferlage), lowerIsBetter = kleiner ist besser, onStrongDays = Satz zum Unterschied zwischen starken und schwachen Tagen.
  */
 const METRICS = {
   rings: {
@@ -40,10 +41,15 @@ const METRICS = {
     label: 'Hit Factor', minSpan: 1, axis: (v) => formatUpTo(v, 2), format: formatHitFactor, short: (v) => formatFixed(v, 2),
     value: (st) => st.hitFactor, weight: () => 1, stable: (d, previous) => previous * 0.05,
     onStrongDays: (diff, more) => `An starken Tagen ist dein Hit Factor um ${formatFixed(diff, 2)} ${more ? 'höher' : 'niedriger'} als an schwachen.`
+  },
+  group: {
+    label: 'Ø Abstand', minSpan: 2, axis: (v) => `${formatUpTo(v, 1)} mm`, format: (v) => `${formatFixed(v, 1)} mm`, short: (v) => `${formatFixed(v, 1)} mm`,
+    stable: (d, previous) => previous * 0.1, lowerIsBetter: true,
+    onStrongDays: (diff, more) => `An starken Tagen ist der Ø Abstand ${formatFixed(diff, 1)} mm ${more ? 'größer' : 'kleiner'} als an schwachen.`
   }
 };
 
-/** Kennzahl der Disziplin: { label, format, short, axis (Achsentext), minSpan (kleinste Spanne im Diagramm) } */
+/** Kennzahl der Disziplin: { label, format, short, axis (Achsentext), minSpan (kleinste Spanne im Diagramm), lowerIsBetter } */
 export const getMetric = (discipline) => METRICS[discipline.mode];
 
 // Distanz: „25m“, „25 m“ und „25“ sind gleich; Unlesbares bleibt als Text, leer = ohne Distanz
@@ -76,6 +82,11 @@ function identify(session, weapons, { innerZone }) {
   if (mode === 'plates') {
     const key = `${weaponKey}|plates|${dist.key}${end}`;
     return { ...base, key, plotKey: key, title, subtitle: 'Fallscheiben' };
+  }
+  if (mode === 'group') {
+    const target = gridTargetOrDefault(session.target);
+    const key = `${weaponKey}|group|${dist.key}|${target.id}${end}`;
+    return { ...base, target, key, plotKey: key, title, subtitle: `${target.name}, Streuung` };
   }
   const own = resolveSessionScoring(session);
   const { target } = own;
@@ -112,6 +123,10 @@ function convertedAvg(discipline, session, own, stats) {
 function toItem(discipline, session) {
   const metric = METRICS[discipline.mode];
   const stats = getSessionSummary(session);
+  if (discipline.mode === 'group') {
+    const rounds = measureRounds(session);
+    return { session, shots: stats.totalShots, value: averageRadius(rounds), weight: rounds.reduce((a, r) => a + r.hits, 0), own: null, rounds };
+  }
   const converted = discipline.mode === 'rings' && discipline.own && discipline.own.innerScoring !== discipline.innerScoring;
   const value = converted && stats.totalShots > 0 ? convertedAvg(discipline, session, discipline.own, stats) : metric.value(stats);
   return { session, shots: stats.totalShots, value, weight: metric.weight(stats), own: discipline.own };
@@ -127,14 +142,13 @@ function describeConverted(discipline) {
  * Einträge (Training und Bewerb mit Ablauf) nach Disziplin, zuletzt geschossene zuerst. weapons: Stammdaten (für Kaliber).
  * options: Einstellung analysisOptions (core/analysisOptions.js).
  * [{ key, mode, weaponKey, weapon („Glock 17 · 9 mm“), weaponName, title („25 m“, „100 m · Liegend · Zweibein“ bzw. „IPSC“), subtitle (Scheibe mit Punkten), target (null = ohne Scheibe), innerScoring, ringMax,
- *    converted („inkl. 1–10 + X, umgerechnet“ oder ''), items: [{ session, shots, value, weight, own }] (älteste zuerst),
+ *    converted („inkl. 1–10 + X, umgerechnet“ oder ''), items: [{ session, shots, value, weight, own, rounds (nur Streuung: measureRounds) }] (älteste zuerst),
  *    pool: Einträge mit gemeinsamer Trefferlage (auch die anderer Wertung der Innenzone), älteste zuerst }] – Beschriftung und Maße vom neuesten Eintrag.
  */
 export function groupByDiscipline(sessions, weapons = [], options = DEFAULT_ANALYSIS_OPTIONS) {
   const map = new Map();
   const pools = new Map();
-  // Streuung kommt als eigene Disziplin dazu (docs/Offene-Themen.md, „Rasterscheibe im Tagebuch“); bis dahin nur im Tagebuch
-  (sessions || []).filter(s => isShootingSession(s) && !isGroup(s)).sort(chronological).forEach(s => {
+  (sessions || []).filter(isShootingSession).sort(chronological).forEach(s => {
     const id = identify(s, weapons, options || DEFAULT_ANALYSIS_OPTIONS);
     const items = map.get(id.key)?.items || [];
     const item = toItem(id, s);
@@ -162,7 +176,8 @@ export const measuredItems = (discipline) => discipline.items.filter(i => i.valu
 /** Entwicklung der Disziplin (analyzeTrend); recent/previous: die verglichenen Einträge (ohne Vergleich: alle bzw. keine). */
 export function disciplineTrend(discipline) {
   const items = measuredItems(discipline);
-  const trend = analyzeTrend(items, (previous) => METRICS[discipline.mode].stable(discipline, previous));
+  const { stable, lowerIsBetter } = METRICS[discipline.mode];
+  const trend = analyzeTrend(items, (previous) => stable(discipline, previous), { lowerIsBetter });
   const n = trend.blockSize;
   return { ...trend, recent: n ? items.slice(-n) : items, previous: n ? items.slice(-2 * n, -n) : [] };
 }
@@ -188,26 +203,34 @@ export function averageValue(items) {
   return weight > 0 ? items.reduce((a, i) => a + i.value * i.weight, 0) / weight : null;
 }
 
+/** Streuung: durchschnittlicher Streukreis aller Runden der Einträge in mm oder null */
+export function averageSpread(items) {
+  const spreads = items.flatMap(i => (i.rounds || []).map(r => r.spread));
+  return spreads.length ? spreads.reduce((a, v) => a + v, 0) / spreads.length : null;
+}
+
 /* ------------------------------ Trefferlage ------------------------------ */
 
 const sameFace = (a, b) => Boolean(a) && ['rings', 'topDiameter', 'ringWidth', 'innerDiameter'].every(k => a[k] === b[k]);
 
 // Treffer mit Lage genau dieser Einträge (collectPlot ohne die Einträge der anderen Wertung der Innenzone)
 function plotOf(discipline, items) {
-  const face = discipline.mode === 'rings' ? getTargetGeometry(discipline.target, discipline.innerScoring) : null;
+  const grid = discipline.mode === 'group';
+  const face = grid ? getGridGeometry(discipline.target) : discipline.mode === 'rings' ? getTargetGeometry(discipline.target, discipline.innerScoring) : null;
   if (!face) return null;
   const groups = [];
   const points = [];
   const others = { points: 0, label: '' };
   items.forEach(({ session }) => {
-    const scoring = resolveSessionScoring(session);
-    if (!session.shotPlots || !session.shotPlots.length || !sameFace(scoring.target, discipline.target)) return;
+    if (!session.shotPlots || !session.shotPlots.length) return;
+    const scoring = grid ? null : resolveSessionScoring(session); // Raster: Die Lage gilt ab der Mitte, geänderte Maße der Scheibe stören nicht
+    if (scoring && !sameFace(scoring.target, discipline.target)) return;
     const caliberMm = getPlotCaliberMm(session);
     const own = normalizeShotPlots(session.shotPlots, session.rounds).map(({ x, y }) => ({ x, y, caliberMm }));
     if (!own.length) return;
     points.push(...own);
     groups.push(computeGroupCenter(own));
-    if (scoring.innerScoring !== discipline.innerScoring) {
+    if (scoring && scoring.innerScoring !== discipline.innerScoring) {
       others.points += own.length;
       others.label = describeScoring(discipline.target, scoring);
     }
@@ -278,10 +301,10 @@ const isOffCenter = (plot) => enough(plot)
 
 /**
  * Was der verschobene Treffpunkt kostet: Ringe je Schuss, die dieselben Treffer mit Treffpunkt in der Mitte mehr brächten.
- * null bei zu wenigen Treffern oder wenn die Abweichung von der Mitte Zufall sein kann.
+ * null bei zu wenigen Treffern, ohne Ringe (Streuung) oder wenn die Abweichung von der Mitte Zufall sein kann.
  */
 export function centeringGain(plot, ringMax) {
-  if (!isOffCenter(plot)) return null;
+  if (!isOffCenter(plot) || plot.face.kind === 'grid') return null;
   const { center, face, points } = plot;
   const sum = (dx, dy) => points.reduce((a, p) => a + getShotValueForMode(scoreShot(face, p.x - dx, p.y - dy, p.caliberMm).token, 'rings', '', ringMax), 0);
   return (sum(center.meanX, center.meanY) - sum(0, 0)) / points.length;
@@ -289,29 +312,34 @@ export function centeringGain(plot, ringMax) {
 
 /* ------------------------------ Serien und Munition ------------------------------ */
 
-/** Ø je Serie (Ringe bzw. Trefferquote): [{ index (ab 1), value }] – nur Serien, die in mindestens der Hälfte der Einträge vorkommen. */
+/** Ø je Serie (Ringe, Trefferquote bzw. Ø Abstand): [{ index (ab 1), value }] – nur Serien, die in mindestens der Hälfte der Einträge vorkommen. */
 export function seriesAverages(discipline, items) {
   if (discipline.mode === 'ipsc') return [];
   const series = [];
-  items.forEach(({ session, own }) => {
+  const add = (r, sum, weight) => {
+    const s = series[r] || (series[r] = { sum: 0, weight: 0, entries: 0 });
+    s.sum += sum;
+    s.weight += weight;
+    s.entries += 1;
+  };
+  items.forEach(({ session, own, rounds }) => {
+    if (discipline.mode === 'group') return rounds.forEach(({ r, radius, hits }) => add(r, radius * hits, hits));
     const token = tokenMapper(discipline, own);
     (session.rounds || []).forEach((row, r) => {
       const values = row.map(t => getShotValueForMode(token(t), discipline.mode, '', discipline.ringMax)).filter(v => v !== null);
       if (!values.length) return;
-      const s = series[r] || (series[r] = { sum: 0, shots: 0, entries: 0 });
-      s.sum += values.reduce((a, v) => a + v, 0);
-      s.shots += values.length;
-      s.entries += 1;
+      add(r, values.reduce((a, v) => a + v, 0), values.length);
     });
   });
   const factor = discipline.mode === 'plates' ? 100 : 1;
   return series
-    .map((s, r) => ({ index: r + 1, value: (s.sum / s.shots) * factor, entries: s.entries }))
+    .map((s, r) => ({ index: r + 1, value: (s.sum / s.weight) * factor, entries: s.entries }))
     .filter(s => s.entries * 2 >= items.length)
     .map(({ index, value }) => ({ index, value }));
 }
 
-// Einträge mit Wert nach einem Merkmal zusammenfassen: [{ name, shots, value, meanRadius (mm oder null) }], meiste Schuss zuerst.
+// Einträge mit Wert nach einem Merkmal zusammenfassen: [{ name, shots, value, meanRadius (mm oder null), avgSpread }], meiste Schuss zuerst.
+// avgSpread: durchschnittlicher Streukreis, nur bei der Wertung Streuung (der Abstand ist dort schon value).
 // Die Streuung zählt auch die Einträge der anderen Wertung der Innenzone mit diesem Merkmal.
 function compareGroups(discipline, keyOf, nameOf) {
   const byKey = (list) => {
@@ -330,7 +358,8 @@ function compareGroups(discipline, keyOf, nameOf) {
       name: nameOf(items[items.length - 1].session) || 'ohne Angabe',
       shots: items.reduce((a, i) => a + i.shots, 0),
       value: averageValue(items),
-      meanRadius: enough(plot) ? plot.center.meanRadius : null
+      meanRadius: enough(plot) ? plot.center.meanRadius : null,
+      avgSpread: averageSpread(items)
     };
   }).sort((a, b) => b.shots - a.shots);
 }
@@ -424,7 +453,7 @@ function describePlot(discipline, trend) {
     return lines;
   }
   const before = collectPlot(discipline, trend.previous);
-  const spread = compareSpread(before, now);
+  const spread = discipline.mode === 'group' ? null : compareSpread(before, now); // dort steht die Streuung schon im Urteil
   if (spread) {
     const range = `(${mm(before.center.meanRadius)} → ${mm(now.center.meanRadius)})`;
     lines.push({ tighter: `Die Streuung ist kleiner geworden ${range}.`, wider: `Die Streuung ist größer geworden ${range}.`, same: `Die Streuung ist etwa gleich ${range}.` }[spread]);

@@ -2,15 +2,16 @@
 // Mitte, ab 2 Treffern mit Lage –, für den Eintrag der Durchschnitt aller Runden, dazu die beste (kleinste). Millimeter zuerst, MOA und
 // mrad dazu, wenn die Distanz lesbar ist. Ein Fehlschuss zählt als Schuss, aber nicht im Streukreis.
 import { formatFixed } from './format.js';
-import { computeGroupStats, missText, MISS_TOKEN, MOA_PER_MRAD, normalizeShotPlots, parseDistance } from './shotPlot.js';
+import { computeGroupCenter, computeGroupStats, missText, MISS_TOKEN, MOA_PER_MRAD, normalizeShotPlots, parseDistance } from './shotPlot.js';
 import { roundTo } from './util.js';
 
 const MIN_SPREAD_SHOTS = 2;
-const average = (list) => (list.length ? roundTo(list.reduce((a, v) => a + v, 0) / list.length, 1) : null);
+const roundOrNull = (v) => (v === null ? null : roundTo(v, 1));
+const average = (list) => roundOrNull(list.length ? list.reduce((a, v) => a + v, 0) / list.length : null);
 
 /**
  * Kennzahlen eines Eintrags mit Streuung (für core/stats.js). roundStats: je Runde { sum: 0, count (Schüsse samt Fehlschüssen), misses,
- * spread, meanRadius (mm, null unter 2 Treffern), isAboveAvg: besser = kleiner als der Durchschnitt }; avgSpread, bestSpread, avgRadius
+ * spread (mm, null unter 2 Treffern), isAboveAvg: besser = kleiner als der Durchschnitt }; avgSpread, bestSpread, avgRadius (wie in der Analyse)
  * (mm oder null). Punkte gibt es keine: Summen und Höchstwert sind 0.
  */
 export function computeSpreadStats(state) {
@@ -20,7 +21,7 @@ export function computeSpreadStats(state) {
     const measured = Boolean(group) && group.count >= MIN_SPREAD_SHOTS;
     return {
       sum: 0, count: row.filter(Boolean).length, misses: row.filter(t => t === MISS_TOKEN).length,
-      spread: measured ? group.spread : null, meanRadius: measured ? group.meanRadius : null, isAboveAvg: false
+      spread: measured ? group.spread : null, isAboveAvg: false
     };
   });
   const measured = roundStats.filter(rs => rs.spread !== null);
@@ -31,8 +32,30 @@ export function computeSpreadStats(state) {
     maxTotal: 0, maxPerShot: 0, hitPoints: 0, xCount: 0, scoredShots: shots, roundStats,
     activeRoundsCount: roundStats.filter(rs => rs.count > 0).length,
     misses: roundStats.reduce((a, rs) => a + rs.misses, 0),
-    avgSpread, bestSpread: measured.length ? Math.min(...measured.map(rs => rs.spread)) : null, avgRadius: average(measured.map(rs => rs.meanRadius))
+    avgSpread, bestSpread: measured.length ? Math.min(...measured.map(rs => rs.spread)) : null,
+    avgRadius: roundOrNull(averageRadius(measureRounds(state)))
   };
+}
+
+/**
+ * Runden ab 2 Treffern für die Analyse (Nutzer 2027-01-02, E5 A): [{ r, hits, radius, spread }] – radius: mittlerer Abstand zum Treffpunkt
+ * der Runde in mm. Wenige Schuss liegen ihrem eigenen Treffpunkt zu nah; der Faktor √(n/(n−1)) rechnet das heraus, damit Runden mit
+ * 3 und mit 10 Schuss vergleichbar sind. Ungerundet, spread = Streukreis wie im Eintrag.
+ */
+export function measureRounds(session) {
+  const plots = normalizeShotPlots(session.shotPlots, session.rounds);
+  return (session.rounds || []).flatMap((_, r) => {
+    const points = plots.filter(p => p.r === r);
+    const n = points.length;
+    if (n < MIN_SPREAD_SHOTS) return [];
+    return [{ r, hits: n, radius: computeGroupCenter(points).meanRadius * Math.sqrt(n / (n - 1)), spread: computeGroupStats(points).spread }];
+  });
+}
+
+/** Mittlerer Abstand über mehrere Runden (measureRounds), nach Treffern gewichtet; null ohne Runde */
+export function averageRadius(rounds) {
+  const hits = rounds.reduce((a, r) => a + r.hits, 0);
+  return hits ? rounds.reduce((a, r) => a + r.radius * r.hits, 0) / hits : null;
 }
 
 /** „17 mm“, ohne Streukreis „–“ */

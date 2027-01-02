@@ -29,6 +29,13 @@ describe('Trend-Analyse', () => {
     expect(analyzeTrend(series([85, 86, 85, 86, 85, 86]), LIMIT).verdict).toBe('stable');
   });
 
+  it('kleiner ist besser (Streuung): Urteil umgekehrt, Werte und Unterschied bleiben', () => {
+    const low = { lowerIsBetter: true };
+    expect(analyzeTrend(series([8, 8, 8, 6, 6, 6]), LIMIT, low)).toMatchObject({ verdict: 'better', previousAvg: 8, recentAvg: 6, delta: -2 });
+    expect(analyzeTrend(series([6, 6, 6, 8, 8, 8]), LIMIT, low).verdict).toBe('worse');
+    expect(analyzeTrend(series([6, 6, 6, 7, 7, 7]), LIMIT, low).verdict).toBe('stable');
+  });
+
   it('vergleicht höchstens die letzten 5 mit den 5 davor', () => {
     const t = analyzeTrend(series([50, 50, 80, 80, 80, 80, 80, 90, 90, 90, 90, 90]), LIMIT);
     expect(t).toMatchObject({ blockSize: 5, recentAvg: 90, previousAvg: 80, delta: 10 });

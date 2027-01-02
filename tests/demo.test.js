@@ -58,7 +58,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
 
   it('zeigt von allem etwas: alle Arten, Wertungen, MantisX und Laser Academy', () => {
     expect(new Set(sessions.map(s => s.sessionType))).toEqual(new Set(SESSION_TYPE_IDS));
-    expect(new Set(sessions.map(s => s.scoringMode))).toEqual(new Set(['rings', 'ipsc', 'plates']));
+    expect(new Set(sessions.map(s => s.scoringMode))).toEqual(new Set(['rings', 'ipsc', 'plates', 'group']));
     expect(sessions.some(isLaserEntry)).toBe(true);
     expect(sessions.some(s => s.sensorRuns.some(r => r.mantisShots))).toBe(true);
   });
@@ -109,7 +109,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
   it('Verweise passen: Einträge zu den Stammdaten, Ringwerte zur Lage, Kombination vollständig', () => {
     const master = { weapons: meta.customWeapons, ammo: meta.customAmmo, ranges: meta.customRanges };
     sessions.forEach(s => expect(resolveSessionRefs(s, master), s.id).toEqual({}));
-    const plotted = sessions.filter(s => s.shotPlots.length);
+    const plotted = sessions.filter(s => s.shotPlots.length && s.scoringMode === 'rings');
     expect(plotted.length).toBeGreaterThan(20);
     plotted.forEach(s => {
       const caliber = { '9 mm': 9, '.308 Win': 7.8, '.22 lr': 5.6 }[s.weaponCaliber];
@@ -127,6 +127,7 @@ describe('Demo-Datei (public/vorlagen/demo.json, node scripts/demo.mjs)', () => 
       'Demo-Pistole · 25 m · Präzision 1–10 + X': 'better',
       'Demo-Pistole · 25 m · Schnellfeuer 1–10 + X': 'stable',
       'Demo-Büchse · 100 m · Liegend · Zweibein · Präzision 1–10 + X': 'worse',
+      'Demo-Büchse · 100 m · Liegend · Zweibein · MRAD-Raster 26 × 26 cm, Streuung': 'better',
       'Demo-KK-Pistole · 25 m · Präzision 1–10 + X': 'insufficient',
       'Demo-Pistole · 10 m · Fallscheiben': 'better',
       'Demo-Pistole · IPSC · Minor': 'better'

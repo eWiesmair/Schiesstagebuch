@@ -16,10 +16,10 @@ function fitCode(ctx, code, maxWidth, maxSize) {
   ctx.font = `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 }
 
-// photo false (IPSC, Fallscheiben): Treffer kommen nicht aus dem Foto, nur der QR-Code zählt.
+// photo false (IPSC, Fallscheiben): Treffer kommen nicht aus dem Foto, nur der QR-Code zählt. grid: Rasterscheibe (Streuung).
 // extras: Zusätze der Karte [{ code: 'KH=LI', text: 'Liegend' }] (core/keyExtras.js; Nutzer 2027-01-01, F4 D): eine Zeile „/KH=LI/AV=BP“
 // linksbündig unter dem Kürzel, kleiner als dieses; daneben der Klartext statt des Hinweises. Ohne Zusätze bleibt die Karte wie bisher.
-function drawCard(ctx, { code, link, photo = true, extras = [] }, x, y) {
+function drawCard(ctx, { code, link, photo = true, grid = false, extras = [] }, x, y) {
   const pad = mm(3);
   const line = extras.map(e => `/${e.code}`).join('');
   ctx.fillStyle = '#fff';
@@ -42,7 +42,7 @@ function drawCard(ctx, { code, link, photo = true, extras = [] }, x, y) {
   ctx.fillStyle = '#333';
   ctx.textAlign = 'left';
   const left = x + pad + qr + mm(3);
-  const lines = line ? extras.map(e => e.text) : ['Schießtagebuch', ...(photo ? ['Neben die Ringe legen,', 'Kürzel lesbar im Foto'] : ['QR-Code scannen', 'öffnet den Eintrag'])];
+  const lines = line ? extras.map(e => e.text) : ['Schießtagebuch', ...(photo ? [`Neben ${grid ? 'das Raster' : 'die Ringe'} legen,`, 'Kürzel lesbar im Foto'] : ['QR-Code scannen', 'öffnet den Eintrag'])];
   const step = lines.length > 3 ? mm(5.6) : mm(6);
   lines.forEach((text, i) => {
     fitText(ctx, text, CARD.w - pad - (left - x), mm(4.6));
@@ -57,7 +57,7 @@ function fitText(ctx, text, maxWidth, size) {
   if (width > maxWidth) ctx.font = `500 ${Math.floor((size * maxWidth) / width)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
 }
 
-/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link, photo, extras } */
+/** Eine Karte als Zeichenfläche (Vorschau). card: { code, link, photo, grid, extras } */
 export function drawCardImage(canvas, card) {
   canvas.width = CARD.w;
   canvas.height = CARD.h;

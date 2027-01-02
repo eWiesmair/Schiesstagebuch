@@ -6,7 +6,7 @@ Wahl, die Fotos auswerten kann. Das Schießtagebuch braucht dafür keinen API-Sc
 die Trefferlagen; das Foto schickst du selbst an deinen KI-Anbieter, dafür gelten dessen Bedingungen.
 
 Voraussetzung: Training oder Bewerb mit Ablauf und ein Wertungsmodus mit Ringwertung und **Scheibe**
-(Stammdaten → Scheiben, im Wertungsmodus gewählt). Gleiche Kreise können verschieden gewertet werden – dafür gibt es je
+(Stammdaten → Scheiben, im Wertungsmodus gewählt) oder „Streuung“ mit Rasterscheibe ([unten](#rasterscheibe)). Gleiche Kreise können verschieden gewertet werden – dafür gibt es je
 Wertung einen eigenen Wertungsmodus, die Scheibe bleibt dieselbe. Vorlagen:
 
 | Scheibe (Kennung) | Punkte im Wertungsmodus (Höchstwert) | Maße |
@@ -84,7 +84,7 @@ Was nicht hineinpasst, nennt der Hinweis im Trefferbild.
 ## Scheibenkarten: der richtige Eintrag von selbst
 
 Eine **Scheibenkarte** steht für eine fertige Kombination aus Waffe, Kaliber, Schießstand, Distanz und Wertungsmodus (optional
-Munition). Sie liegt ausgedruckt neben den Ringen im Bild; die KI liest das große **Kürzel** (z. B. „CS2-K-FSV-25-P10“) und
+Munition). Sie liegt ausgedruckt neben der Scheibe im Bild; die KI liest das große **Kürzel** (z. B. „CS2-K-FSV-25-P10“) und
 gibt es im Link als `karte` weiter.
 
 Das Kürzel setzt die App zusammen: **Waffe-Kaliber-Stand-Distanz-Wertungsmodus**, fünf Teile, Distanz bis 9999 m; bei IPSC vier, ohne Distanz. Die Teile stehen
@@ -97,7 +97,7 @@ Kürzel vergeben. Der Schlüssel gilt auch ohne angelegte Karte (Link, QR-Code),
 2. **„Druckbogen speichern“**: A4-Bild mit bis zu 10 Karten (85 × 55 mm) und Schnittlinien. In Originalgröße drucken.
 3. **Auftrag neu kopieren** (Einstellungen → Funktionen → KI-Trefferauswertung) und in der KI-App ersetzen – nach
    jeder neuen oder geänderten Karte. Der Auftrag enthält nur Kürzel und Scheibe der Karten, nicht Waffe oder Stand.
-4. Am Stand die Karte so hinlegen, dass sie keinen Ring und keinen Treffer verdeckt, und mitfotografieren.
+4. Am Stand die Karte so hinlegen, dass sie keinen Ring, kein Raster und keinen Treffer verdeckt, und mitfotografieren.
 
 **Welcher Eintrag bekommt die Treffer?** Der vom selben Tag mit gleichem Stand, gleicher Waffe, gleichem Kaliber, gleicher Distanz,
 Scheibe und Wertung – zuerst der offene, sonst der zuletzt angelegte im Tagebuch. Andere **Munition** ergibt keinen eigenen
@@ -144,14 +144,19 @@ Scheibe gehen nicht auf eine Karte.
   ersten; jede Wertwahl bestätigt ihn (Kachel grün) und springt zum nächsten offenen, auch in die nächste Runde. Bestätigte
   Grenzfälle bleiben gespeichert grün und behalten ihren Wert bei einem anderen Kaliber; ein verschobener Treffer ist wieder offen.
 
-## Rasterscheibe im Fleck-Assistenten
+## Rasterscheibe
 
 Liegt unter Stammdaten → Scheiben eine Rasterscheibe (z. B. „MRAD-Raster 26 × 26 cm“, Kürzel `mradraster`), nennt der Auftrag
 sie mit ihren Maßen. Die KI bestimmt Mitte und Maßstab dann an den Rasterlinien und schreibt statt des Rings „Raster“.
-Den Link nicht antippen, sondern **kopieren**: Im Fleck-Assistenten (Ballistik, goldenes Symbol neben „Kombination“)
+
+**Im Tagebuch:** Link antippen wie bei Ringscheiben. Das Trefferbild öffnet sich in einem Eintrag mit der Wertung „Streuung“: im
+offenen Eintrag von heute, sonst in einem neuen. Hat der offene Eintrag schon Treffer mit Ringwertung, entsteht ebenfalls ein neuer.
+Die Treffer sollten zu einer Runde gehören, sonst stimmt der Streukreis je Runde nicht. Eine Scheibenkarte mit dem Wertungsmodus
+„Streuung“ (Kürzel endet auf `STR`) ordnet sie dem richtigen Eintrag zu.
+
+**Zum Einschießen:** Den Link nicht antippen, sondern **kopieren**: Im Fleck-Assistenten (Ballistik, goldenes Symbol neben „Kombination“)
 bei den Treffern **„Link einfügen“**, die ganze Antwort einfügen, **„Treffer übernehmen“**. Die Treffer ersetzen die aktuelle
-Serie (höchstens 10), Scheibe und Kaliber aus dem Link werden vorgewählt. Ein angetippter Raster-Link legt keinen Eintrag an
-und zeigt nur diesen Hinweis. Gespeichert wird nichts davon, nur am Ende der Fleck.
+Serie (höchstens 10), Scheibe und Kaliber aus dem Link werden vorgewählt. Gespeichert wird nichts davon, nur am Ende der Fleck.
 
 ## Trefferbild als PNG
 
@@ -178,8 +183,8 @@ Eine volle Runde bleibt hier voll; der Ablauf steht unter „Angaben“.
 | Teil | Bedeutung |
 |---|---|
 | `v` | Format-Version (1). Höhere Versionen weist die App mit dem Hinweis „App aktualisieren“ ab |
-| `scheibe` | „Kennung im Foto-Link“ der Scheibe aus den Stammdaten (nicht das Karten-Kürzel), z. B. `praezision`, `duell`, `lp` (optional; auch `luftpistole`, `precision`) |
-| `max` | Höchstwert der Wertung (optional), wählt die Punkte zur Scheibe, z. B. `11` = Präzision 1–11 |
+| `scheibe` | „Kennung im Foto-Link“ der Scheibe aus den Stammdaten (nicht das Karten-Kürzel), z. B. `praezision`, `duell`, `lp`, `mradraster` (optional; auch `luftpistole`, `precision`) |
+| `max` | Höchstwert der Wertung (optional), wählt die Punkte zur Scheibe, z. B. `11` = Präzision 1–11; bei einer Rasterscheibe ohne Wirkung |
 | `kal` | Geschossdurchmesser in mm (optional, 4–13) |
 | `serie` | Runde 1–20 (optional; ohne: nächste freie Runde) |
 | `karte` | Kürzel der Scheibenkarte (optional), z. B. `CS2-K-FSV-25-P10`; bestimmt den Eintrag |
@@ -201,4 +206,3 @@ Die Daten stehen nach dem `#` und werden deshalb nicht an GitHub übertragen. Di
 - Am iPhone öffnet ein Link Safari statt der App vom Home-Bildschirm (eigene Datenbank). Dort die Antwort
   kopieren und in der App unter „Antwort einfügen“ einsetzen.
 - Scheiben ohne Maße, IPSC und Fallscheiben haben kein Trefferbild.
-- Im Tagebuch gibt es die Rasterscheibe mit der Wertung „Streuung“; der Link aus dem Foto geht dort noch nicht.

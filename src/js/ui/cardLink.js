@@ -97,7 +97,7 @@ function showShots(card, link, on, result) {
   const { target } = store.state;
   const opened = describeOpened(result, { fresh: 'neuer Eintrag angelegt', found: 'passender Eintrag gefunden' });
   if (!target) { // IPSC, Fallscheiben: kein Trefferbild, der Eintrag ist trotzdem der richtige
-    return showToast(`Karte ${card.name}: Treffer aus einem Foto sind nur bei Ringscheiben möglich. Bitte trage sie manuell ein.${saved ? ` ${SAVED_NOTE}` : ''}`, { ms: 6000 });
+    return showToast(`Karte ${card.name}: Treffer aus einem Foto sind nur bei Ring- und Rasterscheiben möglich. Bitte trage sie manuell ein.${saved ? ` ${SAVED_NOTE}` : ''}`, { ms: 6000 });
   }
   const intro = [`Karte ${card.name}: ${opened}.`, on.note];
   if (saved) intro.push(SAVED_NOTE);

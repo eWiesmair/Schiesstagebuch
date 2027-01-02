@@ -1,20 +1,20 @@
 // Treffer per Link übernehmen (z. B. aus einer Fotoauswertung in einer KI-App):
 //   …/Schiesstagebuch.html#treffer?v=1&scheibe=praezision&max=11&kal=9&serie=2&t=-12.5,30;40,-5;3,-8
-// scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …);
+// scheibe: Kürzel einer Scheibe aus den Stammdaten (praezision, duell, lp …); eine Rasterscheibe öffnet einen Eintrag mit der Wertung „Streuung“;
 // max (optional): Höchstwert der Wertung (z. B. 11 = Innenzehner zählt 11) – wählt den Wertungsmodus zur Scheibe.
 // t: Treffer als „x,y“ in mm ab Scheibenmitte (x rechts, y oben), mit „;“ getrennt.
 // karte (optional): Kürzel der Scheibenkarte neben der Scheibe (core/cards.js) – bestimmt den Eintrag;
 // datum (optional): Tag des Fotos (JJJJ-MM-TT), sonst heute.
 // Die Daten stehen nach dem „#“ und werden daher nicht an den Server übertragen.
 import { MAX_RING_MAX, MAX_ROUNDS, MAX_SHOTS_PER_ROUND, MIN_RING_MAX } from './constants.js';
-import { normalizeCardCode, resolveCard } from './cards.js';
+import { isPhotoMode, normalizeCardCode, resolveCard } from './cards.js';
 import { createNewEditorState, pickTemplateFields } from './model.js';
 import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
-import { getRoundsCount, getShotsPerRound, isRingMode } from './scoring.js';
+import { getRoundsCount, getShotsPerRound, isGroup } from './scoring.js';
 import {
-  defaultTargets, describeScoring, getTargetGeometry, isGridTarget, ringTargets, scoringOptions, targetCodeFromName
+  defaultTargets, describeScoring, getTargetGeometry, gridTargets, isGridTarget, ringTargets, scoringOptions, targetCodeFromName
 } from './targets.js';
 import { cleanText, formatMm1, formatShortDate, isIsoDate, plural } from './format.js';
 import { parseDecimal } from './util.js';
@@ -112,29 +112,36 @@ export function parseShotLink(hash) {
 
 /* ------------------------------- Eintrag für den Import ------------------------------- */
 
-// Nur Ringwertung: Ein Eintrag mit Streuung (Rasterscheibe) nimmt noch keine Treffer aus dem Link an (docs/Offene-Themen.md)
-const linkFace = (state) => (isRingMode(state) ? getPlotFace(state) : null);
+/** Ist der Link für eine Rasterscheibe (Kürzel nur bei Rasterscheiben)? Er gehört zu einem Eintrag mit der Wertung „Streuung“ (Nutzer 2027-01-02, E6 A). */
+export const isGridLink = (link, targets = []) => Boolean(link && link.code)
+  && targets.some(t => isGridTarget(t) && t.code === link.code) && !ringTargets(targets).some(t => t.code === link.code);
+
+const hasHits = (state) => (state.rounds || []).some(row => row.some(Boolean));
 
 // Scheibe und Punkte passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
 // dieser Scheibe, sonst direkt. Ohne passenden Höchstwert gelten die Punkte des Eintrags. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
 // Vorlage – sie steckt dann nur im Eintrag, Stammdaten werden nicht angelegt. Sonst bleibt der Eintrag unverändert.
 function setLinkTarget(state, { code, ringMax }, targets, profiles) {
-  const current = state.scoringMode === 'rings' ? state.target : null;
+  const current = getPlotFace(state) ? state.target : null;
   const wanted = code || (current && current.code) || 'praezision';
-  const optionFor = (t) => (ringMax ? scoringOptions(t).find(o => o.ringMax === ringMax) : null);
+  const optionFor = (t) => (ringMax && !isGridTarget(t) ? scoringOptions(t).find(o => o.ringMax === ringMax) : null);
   const find = (list) => {
     const fit = list.filter(t => t.code === wanted).sort((a, b) => (current ? (b.id === current.id) - (a.id === current.id) : 0));
     return fit.find(optionFor) || fit[0] || null;
   };
-  const target = find(ringTargets(targets)) || find(defaultTargets());
+  const target = find(ringTargets(targets)) || find(gridTargets(targets)) || find(defaultTargets());
   if (!target) return;
   const { innerScoring } = optionFor(target) || (current && current.id === target.id ? state : { innerScoring: '' });
   applyTargetToState(state, target, { innerScoring, profiles, targets });
 }
 
-/** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe. */
-export function acceptsLinkShots(state, today) {
-  return isShootingSession(state) && state.withFormat && Boolean(linkFace(state)) && state.date === today;
+/**
+ * Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe. Hat er schon Treffer, muss auch die Wertung zur
+ * Scheibe im Link passen: Ringe und Streuung stehen nie im selben Eintrag.
+ */
+export function acceptsLinkShots(state, today, link = null, targets = []) {
+  if (!isShootingSession(state) || !state.withFormat || !getPlotFace(state) || state.date !== today) return false;
+  return !link || !link.code || !hasHits(state) || isGroup(state) === isGridLink(link, targets);
 }
 
 /**
@@ -142,22 +149,23 @@ export function acceptsLinkShots(state, today) {
  * Einstellungen. Scheibe/Wertung aus dem Link nur, solange der Eintrag noch keine Treffer hat.
  */
 export function prepareStateForLink(state, link, { targets = [], profiles = [], sensor = false, today }) {
-  const fits = (s) => linkFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.ringMax === link.ringMax);
-  const next = acceptsLinkShots(state, today) ? state : createNewEditorState({
+  const fits = (s) => getPlotFace(s) && (!link.code || (s.target.code === link.code && isGroup(s) === isGridLink(link, targets)))
+    && (!link.ringMax || isGroup(s) || s.ringMax === link.ringMax);
+  const next = acceptsLinkShots(state, today, link, targets) ? state : createNewEditorState({
     ...pickTemplateFields(state, { sensor }), date: today, sessionType: isShootingSession(state) ? state.sessionType : 'training', withFormat: true
   });
-  if (!fits(next) && !next.rounds.some(row => row.some(Boolean))) setLinkTarget(next, link, targets, profiles);
+  if (!fits(next) && !hasHits(next)) setLinkTarget(next, link, targets, profiles);
   return next;
 }
 
 /**
  * Mehr Treffer als Schuss je Runde in einem Eintrag ohne Treffer: Ablauf zur Wahl (Nutzer 2026-12-29), sonst null.
- * Ergebnis: { count: Treffer, perRound: Schuss je Runde jetzt, options: [{ roundsCount, shotsPerRound, lost }] } –
+ * Ergebnis: { count: Treffer, perRound: Schuss je Runde jetzt, group?: Wertung „Streuung“, options: [{ roundsCount, shotsPerRound, lost }] } –
  * zuerst „erhöhen“ (so viele Schuss wie Treffer, höchstens 30), dann „bleiben“; die Rundenzahl genau so groß wie nötig
  * (ab der Serie aus dem Link, höchstens 20), lost: Treffer, die auch dann nicht hineinpassen.
  */
 export function planLinkFormat(state, { shots, series, extra = 0 }) {
-  if (!getPlotFace(state) || (state.rounds || []).some(row => row.some(Boolean))) return null;
+  if (!getPlotFace(state) || hasHits(state)) return null;
   const perRound = getShotsPerRound(state);
   const count = shots.length + extra;
   if (shots.length <= perRound) return null;
@@ -170,11 +178,11 @@ export function planLinkFormat(state, { shots, series, extra = 0 }) {
   const options = bigger > perRound ? [option(bigger), option(perRound)] : [option(perRound)];
   // Nur „bleiben“ und nichts ändert sich: keine Frage
   if (options.length === 1 && options[0].roundsCount === getRoundsCount(state)) return null;
-  return { count, perRound, options };
+  return { count, perRound, ...(isGroup(state) ? { group: true } : {}), options };
 }
 
 /** Texte der Frage zu planLinkFormat: { title, message, choices: [{ label, format }] } (erste Wahl = Empfehlung). */
-export function describeLinkFormat({ count, perRound, options }) {
+export function describeLinkFormat({ count, perRound, group = false, options }) {
   const choices = options.map(o => {
     const rounds = plural(o.roundsCount, 'Runde', 'Runden');
     const lost = o.lost ? `, ${o.lost} Treffer fehlen` : '';
@@ -184,7 +192,8 @@ export function describeLinkFormat({ count, perRound, options }) {
   return {
     title: 'Mehr Treffer als Schuss je Runde',
     message: `Der Link enthält ${count} Treffer, eine Runde hat ${perRound} Schuss. Wie viele Schuss soll eine Runde haben?\n\n`
-      + 'Die Treffer werden der Reihe nach auf die Runden verteilt. Die Aufteilung ist willkürlich, Summe, Trefferbild und Streuung stimmen.',
+      + 'Die Treffer werden der Reihe nach auf die Runden verteilt. '
+      + (group ? 'Der Streukreis je Runde stimmt nur, wenn alle Treffer einer Runde auch zusammengehören.' : 'Die Aufteilung ist willkürlich, Summe, Trefferbild und Streuung stimmen.'),
     choices
   };
 }
@@ -238,11 +247,7 @@ function describeTargetsForPhoto(targets) {
   }).join('\n');
 }
 
-/** Ist der Link für eine Rasterscheibe (Kürzel nur bei Rasterscheiben)? Solche Treffer gehören in den Fleck-Assistenten (E5 A). */
-export const isGridLink = (link, targets = []) => Boolean(link && link.code)
-  && targets.some(t => isGridTarget(t) && t.code === link.code) && !ringTargets(targets).some(t => t.code === link.code);
-
-// Rasterscheiben (Fleck-Assistent, Nutzer 2027-01-02, E5 A): Aufbau und Maße, keine Ringe
+// Rasterscheiben (Wertung „Streuung“ und Fleck-Assistent, Nutzer 2027-01-02, E5 A): Aufbau und Maße, keine Ringe
 function describeGridsForPhoto(grids) {
   const mm = (n) => `${formatMm1(n)} mm`;
   const list = grids.map(t => {
@@ -256,13 +261,13 @@ function describeGridsForPhoto(grids) {
   }).join('\n');
   return `
 
-# Rasterscheiben (zum Einschießen)
+# Rasterscheiben
 ${list}
 Bei einer Rasterscheibe bestimmst du Mitte und Maßstab an den Rasterlinien. In der Liste steht statt des Rings „Raster“, Summe und max entfallen, kein ⚠.`;
 }
 
-// Karten von IPSC und Fallscheiben haben keine Ringe zum Auswerten
-const isPhotoCard = (card, profiles) => ((profiles.find(p => p.id === card.profileId) || {}).mode || 'rings') === 'rings';
+// Karten von IPSC und Fallscheiben haben keine Scheibe zum Auswerten
+const isPhotoCard = (card, profiles) => isPhotoMode((profiles.find(p => p.id === card.profileId) || {}).mode || 'rings');
 
 // Abschnitt über die Scheibenkarten: Kürzel mit der Scheibe der Karte (ohne Waffe und Stand – die kennt nur die App)
 function describeCardsForPhoto(cards, profiles, targets) {
@@ -283,13 +288,13 @@ Neben der Scheibe kann eine weiße Karte mit QR-Code und großem Kürzel liegen.
 /**
  * Auftrag für die KI-App (feste Anweisung), damit die Antwort einen passenden Link enthält.
  * targets: Scheiben aus den Stammdaten (ohne Angabe die Vorlagen).
- * cards: Scheibenkarten, genannt werden die mit Ringscheibe (ohne solche entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
+ * cards: Scheibenkarten, genannt werden die mit Ring- oder Rasterscheibe (ohne solche entfällt der Teil dazu); profiles: Wertungsmodi der Karten.
  */
 export function buildPhotoInstructions(appUrl, targets = defaultTargets(), allCards = [], profiles = []) {
   const cards = allCards.filter(c => isPhotoCard(c, profiles));
-  const grids = (targets || []).filter(isGridTarget);
+  const grids = gridTargets(targets);
   return `# Aufgabe
-Du bist die Trefferauswertung für mein Schießtagebuch. Ich schicke dir Fotos von ${grids.length ? 'Zielscheiben (Pistole, auch Rasterscheiben zum Einschießen)' : 'Pistolen-Zielscheiben'}. Du bestimmst die Lage jedes neuen Treffers und antwortest mit einer kurzen Liste und einem Link, der die Treffer in die App übernimmt.
+Du bist die Trefferauswertung für mein Schießtagebuch. Ich schicke dir Fotos von ${grids.length ? 'Zielscheiben (Ringscheiben und Rasterscheiben)' : 'Pistolen-Zielscheiben'}. Du bestimmst die Lage jedes neuen Treffers und antwortest mit einer kurzen Liste und einem Link, der die Treffer in die App übernimmt.
 Genauigkeit geht vor Vollständigkeit: Erfinde nie einen Treffer. Was du nicht sicher erkennst, nennst du.
 
 # Was ich dir schicke

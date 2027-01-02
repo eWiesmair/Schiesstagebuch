@@ -1,6 +1,6 @@
 // Erzeugt die Demo-Daten der App (public/vorlagen/demo.json): node scripts/demo.mjs
 // Alles erfunden, mit festem Startwert (gleiche Datei bei jedem Lauf). Gezielte Fälle statt reinem Zufall:
-// besser / gewandert / gleich / zu wenige Einträge, zwei Munitionen, Training und Bewerb, Fallscheiben, IPSC,
+// besser / gewandert / gleich / zu wenige Einträge, zwei Munitionen, Training und Bewerb, Streuung auf der Rasterscheibe, Fallscheiben, IPSC,
 // DryFire (MantisX, Laser Academy), Ballistik mit Messpunkten, Termine. Datumswerte als „@-<Tage>“ (Tage vor dem Laden)
 // bzw. „@+<Tage>“ (danach), siehe core/demo.js. Nach Änderungen an Einträgen/Stammdaten hier nachziehen; tests/demo.test.js prüft die Datei.
 import fs from 'node:fs';
@@ -8,12 +8,13 @@ import { buildSetup, computeShots } from '../src/js/core/ballistics/shots.js';
 import { sanitizeCombo } from '../src/js/core/combos.js';
 import { sanitizeAmmoRecord } from '../src/js/core/ammo.js';
 import { getLaserTarget, laserTargetSize } from '../src/js/core/laser.js';
+import { GROUP_HIT } from '../src/js/core/constants.js';
 import { createNewEditorState } from '../src/js/core/model.js';
 import { findCatalogOptic, sanitizeOptic } from '../src/js/core/optics.js';
 import { parseWindRows, sanitizeReticle } from '../src/js/core/ownReticles.js';
 import { DEFAULT_SCORING_PROFILES } from '../src/js/core/profiles.js';
-import { scoreShot } from '../src/js/core/shotPlot.js';
-import { defaultTargets, getTargetGeometry } from '../src/js/core/targets.js';
+import { MISS_TOKEN, scoreShot } from '../src/js/core/shotPlot.js';
+import { defaultTargets, getTargetGeometry, GRID_TARGET_TEMPLATES, sanitizeTarget } from '../src/js/core/targets.js';
 import { adoptSuggestions, buildCardKey, resolveShortCodes } from '../src/js/core/shortCodes.js';
 import { sanitizeWeapon } from '../src/js/core/weapons.js';
 
@@ -69,10 +70,10 @@ const ranges = [
 const [P9, KK, B308] = weapons;
 const [A124, A147, AKK, A168] = ammo;
 const profiles = [
-  ...DEFAULT_SCORING_PROFILES.filter(p => p.mode !== 'group'), // Streuung: noch ohne Demo-Einträge (docs/Offene-Themen.md)
+  ...DEFAULT_SCORING_PROFILES,
   { ...DEFAULT_SCORING_PROFILES[0], id: 'demo_sp_duel', name: 'Schnellfeuer', targetId: 'tg_duel' }
 ];
-const targets = defaultTargets();
+const targets = [...defaultTargets(), ...GRID_TARGET_TEMPLATES.map(sanitizeTarget)];
 const T = Object.fromEntries(targets.map(t => [t.id, t]));
 
 // Kombination: Messpunkte passend zur Rechnung der App (kleine Abweichung wie auf dem Stand)
@@ -215,12 +216,28 @@ add(40, createNewEditorState({
   placement: 5, participants: 38, awardResult: 1068, awardMax: 1200, shotCount: 120
 }));
 
-/* ---------- Kürzel und Scheibenkarte ---------- */
+// Büchse 100 m auf der Rasterscheibe (Streuung), liegend mit Zweibein und Sack: wird enger; verschieden viele Schuss je Runde, ein Fehlschuss
+list(8, i => {
+  const [roundsCount, shotsPerRound] = i % 3 === 2 ? [5, 3] : [3, 5];
+  const state = createNewEditorState({
+    ...profile('sp_group'), ...AT_RANGE, ...gun(B308), ...shells(A168), distance: '100m', roundsCount, shotsPerRound, feeling: i < 4 ? 4 : 3,
+    position: 'prone', supportFront: 'bipod', supportRear: 'bag'
+  });
+  const sd = between(4.5, 9, i, 8);
+  const shotPlots = list(roundsCount * shotsPerRound, n => ({ r: Math.floor(n / shotsPerRound), s: n % shotsPerRound, x: around(4, sd, 1), y: around(7, sd, 1) }))
+    .filter(p => !(i === 4 && p.r === 1 && p.s === 4));
+  const rounds = list(roundsCount, r => list(shotsPerRound, s => (shotPlots.some(p => p.r === r && p.s === s) ? GROUP_HIT : MISS_TOKEN)));
+  add(9 + i * 16, { ...state, rounds, shotPlots });
+});
+
+/* ---------- Kürzel und Scheibenkarten ---------- */
 const refs = { weapons, ranges, profiles, targets, ammo };
 const shortCodes = adoptSuggestions({}, resolveShortCodes({}, refs));
 const card = { id: 'demo_t_1', rangeId: ranges[0].id, weaponId: P9.id, caliber: '9 mm', distance: '25m', profileId: 'sp_rings' };
 // Büchse mit Anschlag (Zusätze /KH=LI/AV=BP hinter dem Schlüssel, core/keyExtras.js)
 const rifleCard = { id: 'demo_t_2', rangeId: ranges[0].id, weaponId: 'demo_w_308', caliber: '.308 Win', distance: '100m', profileId: 'sp_rings', position: 'prone', supportFront: 'bipod' };
+// Büchse auf der Rasterscheibe (Streuung)
+const gridCard = { id: 'demo_t_3', rangeId: ranges[0].id, weaponId: B308.id, caliber: '.308 Win', distance: '100m', profileId: 'sp_group' };
 
 /* ---------- Termine ---------- */
 // Titel wie in Outlook (core/appointments.js), Kürzel von oben; der erste ist am Tag des Ladens und lässt sich gleich starten
@@ -248,7 +265,7 @@ const demo = {
   authorityLog: [{
     id: 'demo_b_1', date: '@-120', type: 'check', authority: 'Demo-Behörde', subject: 'Überprüfung der Verwahrung', result: 'ok', updatedAt: '@-120T12:00:00.000Z'
   }],
-  targetCards: [card, rifleCard].map(c => ({ ...c, name: buildCardKey(c, resolveShortCodes(shortCodes, refs), profiles).key })),
+  targetCards: [card, rifleCard, gridCard].map(c => ({ ...c, name: buildCardKey(c, resolveShortCodes(shortCodes, refs), profiles).key })),
   scoringProfiles: profiles, targets, appointments,
   entries
 };
