@@ -47,7 +47,7 @@ export function planMasterRemoval(kind, id, data = {}) {
     if (combos.length) blockers.push({ label: combos.length === 1 ? 'Kombination' : 'Kombinationen', names: combos.map(c => comboLabel(c, refs)) });
   }
   if (rule.profileTarget) {
-    const profiles = (data.scoringProfiles || []).filter(p => p && p.mode === 'rings' && p.targetId === id);
+    const profiles = (data.scoringProfiles || []).filter(p => p && ['rings', 'group'].includes(p.mode) && p.targetId === id);
     if (profiles.length) blockers.push({ label: profiles.length === 1 ? 'Wertungsmodus' : 'Wertungsmodi', names: profiles.map(p => p.name) });
   }
   if (rule.cardKey) {

@@ -2,8 +2,9 @@
 // gezeichnet nebeneinander in einem Kasten mit Reiter.
 import { awardResultUnit, formatMatchPercent, getAwardResultParts, getPlacementColor, getPlacementParts, isCompetition } from '../competition.js';
 import { formatGermanDecimal, formatHitFactor, formatSeconds } from '../format.js';
-import { getScoreUnit, getXLabel } from '../scoring.js';
+import { getScoreUnit, getXLabel, isGroup } from '../scoring.js';
 import { formatSensorScore, getSensorKpis, getSensorName, hasSensor, isDryfire, summarizeSensor } from '../sensor.js';
+import { formatAvgSpread, formatSpread, formatSpreadMoa } from '../spread.js';
 import { getStages, hasTargets } from '../stages.js';
 import { COLOR, PAGE, drawPanel, drawValue } from './style.js';
 
@@ -57,6 +58,16 @@ function platesColumns(stats) {
   ];
 }
 
+// Streuung: Ø Streukreis und beste Runde (dazu der Winkel, wenn die Distanz bekannt ist), Schusszahl
+function spreadColumns(stats, state) {
+  const label = (text, mm) => [text, formatSpreadMoa(state, mm)].filter(Boolean).join('  •  ');
+  return [
+    { value: formatAvgSpread(stats) || '–', color: COLOR.score, label: label('STREUKREIS', stats.avgSpread) },
+    grey({ value: formatSpread(stats.bestSpread), label: label('BESTE RUNDE', stats.bestSpread) }),
+    grey({ value: String(stats.totalShots), label: 'SCHÜSSE GESAMT' })
+  ];
+}
+
 // Ringe/Punkte: Schusszahl und Durchschnitte
 const ringColumns = (stats, unit) => [
   grey({ value: String(stats.totalShots), label: 'SCHÜSSE GESAMT' }),
@@ -75,6 +86,7 @@ export function getSummaryColumns(stats, state) {
   }];
   if (mode === 'ipsc') columns.push(...ipscColumns(stats, state, columns.pop()));
   else if (mode === 'plates') columns.push(...platesColumns(stats));
+  else if (isGroup(state)) columns.splice(0, 1, ...spreadColumns(stats, state));
   else columns.push(...ringColumns(stats, unit));
 
   const placement = getPlacementParts(state);
@@ -98,7 +110,7 @@ export function getAwardColumns(state) {
       value: result ? result.value : '–',
       suffix: result && result.max ? ` / ${result.max}` : '',
       color: result ? COLOR.highlight : COLOR.white,
-      label: state.scoringMode === 'ipsc' ? unit : `GESAMT${unit}`
+      label: state.scoringMode === 'ipsc' ? unit : isGroup(state) ? 'STREUKREIS IN MM' : `GESAMT${unit}`
     }
   ];
 }

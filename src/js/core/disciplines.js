@@ -8,7 +8,7 @@ import { normalizeCaliber } from './ammo.js';
 import { feelingLabel, getFeeling } from './feeling.js';
 import { formatFixed, formatHitFactor, formatPercent, formatUpTo, plural } from './format.js';
 import { describeStance, getStance, rearSupportLabel } from './position.js';
-import { normalizeScoringMode } from './scoring.js';
+import { isGroup, normalizeScoringMode } from './scoring.js';
 import { chronological, getSessionSummary, summaryAvgPerShot } from './session.js';
 import { getSessionType, isShootingSession } from './sessionType.js';
 import {
@@ -133,7 +133,8 @@ function describeConverted(discipline) {
 export function groupByDiscipline(sessions, weapons = [], options = DEFAULT_ANALYSIS_OPTIONS) {
   const map = new Map();
   const pools = new Map();
-  (sessions || []).filter(isShootingSession).sort(chronological).forEach(s => {
+  // Streuung kommt als eigene Disziplin dazu (docs/Offene-Themen.md, „Rasterscheibe im Tagebuch“); bis dahin nur im Tagebuch
+  (sessions || []).filter(s => isShootingSession(s) && !isGroup(s)).sort(chronological).forEach(s => {
     const id = identify(s, weapons, options || DEFAULT_ANALYSIS_OPTIONS);
     const items = map.get(id.key)?.items || [];
     const item = toItem(id, s);

@@ -1,6 +1,6 @@
 // Bedienelemente des Editors: Speichern/Zurück, Tabs, Tastenfeld, Setup-Felder, Tastatur, Warnung beim Schließen.
 import { clearRows, getTargetPlan, getTodayIso, normalizeRows } from '../core/model.js';
-import { getRoundsCount, getShotsPerRound } from '../core/scoring.js';
+import { getRoundsCount, getShotsPerRound, isGroup } from '../core/scoring.js';
 import { usesStages } from '../core/stages.js';
 import { store } from '../store.js';
 import { bindFeelingEvents } from './feeling.js';
@@ -51,6 +51,7 @@ export function bindEditorEvents() {
     const mode = st.scoringMode;
     if (usesStages(st)) { clearStage(); return; }
     const before = st.rounds;
+    const plots = st.shotPlots;
     deleteWithUndo({
       title: 'Alle Treffer leeren?',
       message: 'Alle eingetragenen Treffer dieses Eintrags entfernen?',
@@ -59,6 +60,7 @@ export function bindEditorEvents() {
       undone: 'Treffer wiederhergestellt',
       remove: () => {
         st.rounds = clearRows(before);
+        st.shotPlots = [];
         store.activeRound = 0; store.activeShot = 0;
         commitEditorChange();
       },
@@ -66,6 +68,7 @@ export function bindEditorEvents() {
       undo: () => {
         if (store.state !== st || st.scoringMode !== mode) return false;
         st.rounds = normalizeRows(before, getTargetPlan(st));
+        st.shotPlots = plots;
         commitEditorChange();
         return true;
       }
@@ -169,6 +172,7 @@ export function bindEditorEvents() {
     if (!showsHitGrid()) return; // IPSC: Liste der Stages oder Stage ohne Ziele
     if (isShotPlotOpen()) return; // Trefferbild offen: Tasten nicht ins Raster tippen
 
+    if (isGroup(store.state) && !['ArrowDown', 'ArrowUp'].includes(e.key)) return; // Streuung: Treffer nur auf der Scheibe
     if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); selectSlot(store.activeRound, store.activeShot, true); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); selectSlot(store.activeRound, store.activeShot, true); return; }

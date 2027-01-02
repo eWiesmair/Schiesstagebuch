@@ -157,6 +157,10 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     **Wertungsmodus** (Anzeige unter „Angaben“ mit Bild, z. B. „Präzision · Wertung 1–10 + X“);
     IPSC: Ziele je Stage, siehe unten – ohne Distanz und ohne „Ablauf festlegen“; **Fallscheiben**: Runden × Fallscheiben je Runde, je Scheibe
     S = getroffen (1 Treffer) oder M = Fehler (0, ohne Abzug) – Ergebnis in Treffern, Fehler und Trefferquote
+  - **Streuung** (Wertungsmodus mit Rasterscheibe): keine Punkte, je Runde der Streukreis in mm (größter Abstand zweier Treffer, Mitte zu Mitte, ab 2 Treffern),
+    dazu MOA und mrad bei lesbarer Distanz. Ergebnis: Ø Streukreis aller Runden und beste Runde. Eingabe nur im Trefferbild (Runde antippen, kein Tastenfeld);
+    ein Fehlschuss zählt als Schuss, aber nicht im Streukreis. Ein Ergebnisbild: links die Scheibe, rechts jede Runde.
+    Analyse, Scheibenkarten und KI-Link gibt es dafür noch nicht
   - **IPSC-Stages**: Ein Eintrag enthält das ganze Match bzw. Training. Der Reiter „Treffer“ heißt dann **„Stages“** (Bewerb) oder
     **„Durchgänge“** (Training) und zeigt je Zeile Schuss, Zeit und Hit Factor, darüber die Summen; bis zu 30 je Eintrag. „+ Stage“ legt eine
     leere an, „Letzte wiederholen“ dieselbe Übung mit denselben Zielen und derselben Schießhand. Antippen öffnet eine Stage (↑ ↓ blättert, Zurück führt zur Liste):
@@ -198,7 +202,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Analyse, nicht auf Bildern und nicht im Nachweis; „Als Vorlage“ übernimmt es nicht
   - Treffer per Touch-Tastenfeld oder Tastatur (0–9, T = 10, E = 11, X; IPSC: A/C/D/M bzw. S/M;
     Fallscheiben: S/T/1 = Treffer, M/F/0 = Fehler)
-  - **Runde löschen** (Ringe/Punkte und Fallscheiben): Runde antippen, im Tastenfeld „Runde 03 löschen“. Die folgenden Runden rücken samt Trefferbild
+  - **Runde löschen** (Ringe/Punkte, Fallscheiben und Streuung): Runde antippen, im Tastenfeld „Runde 03 löschen“. Die folgenden Runden rücken samt Trefferbild
     nach, der Ablauf hat eine Runde weniger; Rückfrage nur bei eingetragenen Treffern, danach „Rückgängig“. Die einzige Runde bleibt
   - **Trefferbild** (Training und Bewerb mit Ablauf; Ringwertung mit einer Scheibe aus den Stammdaten, z. B.
     Präzision/Schnellfeuer „1–10 + X“ oder „1–11“, Luftpistole „1–11 + X“ oder „1–12“): Treffer auf einer maßstabsgetreuen Scheibe
@@ -305,11 +309,11 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
   Stand der Uhr-App: [Garmin-Ballistik-Konzept.md](docs/Garmin-Ballistik-Konzept.md)), **Schießstände** (Adresse mit Länderauswahl – Standard Österreich –, Homepage,
   Telefon, E-Mail, Distanzen als Checkboxen 25m/50m/100m/200m/300m/IPSC, Öffnungszeiten je Wochentag mit
   Von/Bis – in den Details jeder Tag eine Zeile –, Checkboxen „An Feiertagen geschlossen“ und „Nur nach Voranmeldung“ plus weitere Hinweise; „Navigation“ öffnet die Route in Google Maps), **Scheiben** (Maße – höchster Ring, Ø, Ringbreite, Ø Innenzone, Spiegel, übliches Kaliber 4–13 mm, leer = 9 mm; gezeichnetes Bild;
-  Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole, Luftpistole 10 m ISSF; Art **Raster** für den Fleck-Assistenten – Rasterweite,
+  Vorlagen Präzision, Schnellfeuer (Duell-Maße), Luftpistole, Luftpistole 10 m ISSF; Art **Raster** für die Wertung „Streuung“ und den Fleck-Assistenten – Rasterweite,
   Raster von der Mitte, dicke Linie alle n Felder, Raute mit Innenraute und Ring in der Mitte, Vorlage „MRAD-Raster 26 × 26 cm“ mit 1 cm
-  Raster; Rasterscheiben werten nicht und stehen vorerst nicht im Tagebuch; eine von einem Wertungsmodus
+  Raster; eine von einem Wertungsmodus
   verwendete Scheibe lässt sich nicht löschen) und Wertungsmodi (Ringe/Punkte mit **Scheibe** und **Punkten** – Innenzone als X, z. B. „1–10 + X“, oder
-  als eigene Zahl, z. B. „1–11“; ohne Scheibe nur ein Höchstwert, kein Trefferbild –, IPSC Minor/Major oder Fallscheiben, Zielscheiben-Icon
+  als eigene Zahl, z. B. „1–11“; ohne Scheibe nur ein Höchstwert, kein Trefferbild –, IPSC Minor/Major, Fallscheiben oder Streuung mit Rasterscheibe, Zielscheiben-Icon
   inkl. „Fallscheibe“, Darstellung). Im Eintrag wird nur noch ausgewählt; er speichert eine Kopie der Scheibe und die Punkte. **Umstellung (2026-12-26):** Bis dahin wertete die Scheibe selbst. Ältere Daten – lokal, aus der
   Cloud, Backup, Stammdaten-Datei – wandelt die App von selbst um (gleiche Scheiben zusammengelegt, `core/scoringSplit.js`) und zeigt einmal eine Übersicht.
   **Neue App startet leer:** Es werden keine Wertungsmodi oder Scheiben mehr automatisch angelegt (nichts zum Abgleichen,
@@ -483,7 +487,7 @@ Wertungsmodus wie im Tagebuch zugeordnet (auch mit alter ID, wenn der Modus neu 
     Backup: ohne Cloud-Abgleich nach 14 Tagen oder 5 Änderungen, mit Cloud-Abgleich höchstens einmal im Monat; je Gerät
     abschaltbar (Schalter direkt auf „Daten & Sicherung“). Nach dem Speichern eines Eintrags erscheint nur ein Hinweis (kein Backup-/PNG-Angebot mehr).
 - **Stammdaten-Vorlage** – `public/vorlagen/stammdaten.json` (eine mit „Stammdaten teilen“ erzeugte Datei; nur
-  Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben; keine
+  Scheiben – alle eingebauten – und die Wertungsmodi Ringwertung, IPSC Minor, Fallscheiben, Streuung; keine
   Personennamen oder Mitgliedsdaten, da öffentlich abrufbar) liegt neben
   der App auf GitHub Pages und wird nur auf Knopfdruck geladen (nicht im App-HTML, nicht im Offline-Cache; nur mit
   Internet). Aktualisieren: Datei im Git ersetzen und mergen – kein App-Update nötig.
@@ -647,7 +651,7 @@ src/
       model.js        Datenmodell eines Eintrags
       rounds.js       Treffer-Raster und Ablauf (Runden, Ziele), Zeit, Schusszahl prüfen
       stages.js       IPSC-Stages/Durchgänge: Format, Schüsse laut Zielen, Schießhand, Umwandlung älterer Einträge, Vorlage; Dauer des Eintrags
-      stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben)
+      stats.js        Wertung & Statistik (Ringe, IPSC Minor/Major, Fallscheiben, Streuung)
       session.js      gespeichertes Format, Kennzahlen, Schema-Version
       backup.js       JSON-Backup, Import-Normalisierung, Änderungszeiten (changedAt)
       backupPlan.js   Backup wiederherstellen: Abgleich-Plan je Bereich (neu/geändert/gleich/nur hier), Auswahl anwenden
@@ -676,6 +680,7 @@ src/
       ammo.js         Munition (Bezeichnung, HV/SV, V0, Los) & Kaliber-Erkennung
       shotPlot.js     Trefferbild: Ring aus Lage + Kaliber (Maße aus der Scheibe), Grenzfälle, Treffpunkt/Streuung,
                       Distanz lesen, Visierkorrektur und Streuung als Winkel (mrad/MOA)
+      spread.js       Wertung „Streuung“: Streukreis je Runde, Durchschnitt, beste Runde und ihre Texte
       targets.js      Scheiben (Stammdaten): Maße, Vorlagen, Kennung für den Link; Regeln der Punkte (Innenzone, Höchstwert); Rasterscheiben (kind „grid“)
       scoringSplit.js Umstellung „Scheibe und Wertung trennen“: Stammdaten, Karten, Kürzel, Einträge und Dateien alter Form umwandeln
       cards.js        Scheibenkarten: Kürzel, passender Eintrag, neuer Eintrag aus der Karte, Link im QR-Code (#start?…)
@@ -701,7 +706,7 @@ src/
       canvas.js       Zeichnen der 1920×1080-Grafik (Einstieg)
       canvas/         shapes (Hintergrund, Formen), weaponIcon/targetIcons (Symbole), frame (Rahmen), header (Kopf), summary (Kennzahlen),
                       text (Umbruch, Kürzen), textBox (Bericht, Eckdaten),
-                      grid (Treffer-Raster), report (Bewerbsbericht), plot (Trefferbild-PNG), cardSheet (Scheibenkarten, Druckbogen), activity (Arten ohne Schussdaten),
+                      grid (Treffer-Raster), spread (Scheibe und Streukreis je Runde), report (Bewerbsbericht), plot (Trefferbild-PNG), cardSheet (Scheibenkarten, Druckbogen), activity (Arten ohne Schussdaten),
                       style (Schriften FONT, Farben COLOR, Kasten mit Reiter drawPanel, Kennzahl drawValue – für alle Grafiken)
       db.js           IndexedDB
     ui/               Ansichten: Home, Erfassen (Editor), Tagebuch, Eintrag (Ansicht), Stammdaten, Analyse, Nachweis (proof), Ballistik (Rechner + Schusstafel),

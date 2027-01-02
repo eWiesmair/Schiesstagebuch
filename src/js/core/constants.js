@@ -16,7 +16,7 @@ export const DEMO_META_KEY = 'demoData';
 export const DRAFT_STORAGE_KEY = 'schiesstagebuch_draft_v3';
 
 // Version des Datensatz-Formats eines Trainings (für spätere Migrationen)
-export const SESSION_SCHEMA_VERSION = 23; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js) · 16: Anschlag bei Langwaffen (position, core/position.js) · 17: Verknüpfung mit dem Termin (appointment, core/appointmentLink.js) · 18: Auflage vorne/hinten und bewegtes Ziel bei Langwaffen, zwei weitere Körperhaltungen (core/position.js) · 19: Schießhand je IPSC-Stage (hand, core/stages.js) · 20: Absehen als Stammdaten (customReticles, core/ownReticles.js; ältere Versionen verwerfen den Verweis der Optik) · 21: GEE an der Kombination (zeroGee, geeCheckM) und GEE laut Hersteller an der Munition (ballistics.geeM; ältere Versionen verwerfen beides) · 22: Anschlag an der Scheibenkarte (position, supportFront, supportRear, movingTarget) und Zusätze im Kürzel (/KH=LI, core/keyExtras.js; ältere Versionen verwerfen den Anschlag und entfernen / und = aus dem Kürzel) · 23: Rasterscheibe (kind „grid“, core/targets.js; ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen)
+export const SESSION_SCHEMA_VERSION = 24; // 5: Trefferbild (shotPlots, plotCaliberMm) · 6: Ballistik-Stammdaten (Optiken, Laufdaten, Munition-Ballistik) · 7: Messpunkte und Abgleich an der Kombination · 8: Wartung an der Waffe · 9: Kürzel, fünfteilige Scheibenkarten (ältere Versionen kürzen sie auf 12 Zeichen) · 10: Scheibe nur Maße, Punkte im Wertungsmodus (core/scoringSplit.js) · 11: Scheibenkarten für IPSC ohne Distanz (ältere Versionen verwerfen sie) · 12: Gefühl (feeling, core/feeling.js) · 13: bis 30 Schuss je Runde (ältere Versionen schneiden ab dem 21. ab) · 14: IPSC mit Stages (stages, core/stages.js) und Match-Prozent (ältere Versionen zeigten nur einen leeren Ablauf) · 15: Dauer des IPSC-Eintrags (duration, core/stages.js) · 16: Anschlag bei Langwaffen (position, core/position.js) · 17: Verknüpfung mit dem Termin (appointment, core/appointmentLink.js) · 18: Auflage vorne/hinten und bewegtes Ziel bei Langwaffen, zwei weitere Körperhaltungen (core/position.js) · 19: Schießhand je IPSC-Stage (hand, core/stages.js) · 20: Absehen als Stammdaten (customReticles, core/ownReticles.js; ältere Versionen verwerfen den Verweis der Optik) · 21: GEE an der Kombination (zeroGee, geeCheckM) und GEE laut Hersteller an der Munition (ballistics.geeM; ältere Versionen verwerfen beides) · 22: Anschlag an der Scheibenkarte (position, supportFront, supportRear, movingTarget) und Zusätze im Kürzel (/KH=LI, core/keyExtras.js; ältere Versionen verwerfen den Anschlag und entfernen / und = aus dem Kürzel) · 23: Rasterscheibe (kind „grid“, core/targets.js; ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen) · 24: Wertungsart „Streuung“ (group) mit Rasterscheibe (core/spread.js; ältere Versionen übernehmen solche Einträge und Wertungsmodi aus der Cloud nicht, aus Backup oder Datei als Ringwertung)
 
 // Ablauf eines Trainings: Anzahl Runden (Serien) × Schuss je Runde, frei wählbar.
 export const DEFAULT_ROUNDS_COUNT = 10;
@@ -45,8 +45,8 @@ export const MAX_STAGES = 30;
 export const STAGE_NAME_MAX = 40;
 export const MAX_DURATION = 1440; // Dauer eines IPSC-Eintrags in Minuten (ein Tag)
 
-// Wertungsarten: Ringe/Punkte, IPSC (Papier + Stahl), Fallscheiben (Treffer / Fehler)
-export const SCORING_MODES = ['rings', 'ipsc', 'plates'];
+// Wertungsarten: Ringe/Punkte, IPSC (Papier + Stahl), Fallscheiben (Treffer / Fehler), Streuung (Streukreis auf der Rasterscheibe, keine Punkte)
+export const SCORING_MODES = ['rings', 'ipsc', 'plates', 'group'];
 
 // Ringwertung: Werte 0 (Fehlschuss) bis Höchstwert, X zählt wie der Höchstwert.
 export const DEFAULT_RING_MAX = 10;
@@ -190,6 +190,14 @@ export const IPSC_TILE_STYLES = {
 export const PLATE_HIT = 'S';
 export const PLATE_MISS = 'M';
 export const PLATE_POINTS = { [PLATE_HIT]: 1, [PLATE_MISS]: 0 };
+
+// Streuung: je Schuss ein Feld – T = Treffer (immer mit Lage auf der Scheibe), 0 = Fehlschuss (kein Loch auf der Scheibe)
+export const GROUP_HIT = 'T';
+export const GROUP_MISS = '0';
+export const GROUP_TILE_STYLES = {
+  [GROUP_HIT]: { top: '#38BDF8', bottom: '#0E7FB3', border: '#7DD3FC', text: '#06202E' },
+  [GROUP_MISS]: { top: '#7F1D1D', bottom: '#571313', border: '#B45353', text: '#FECACA' }
+};
 
 export const IPSC_POINTS = {
   minor: { A: 5, C: 3, D: 1, M: 0, S: 5 },

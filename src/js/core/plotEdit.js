@@ -1,9 +1,10 @@
 // Arbeitsstand des Trefferbild-Dialogs: Kopie der Runden und Lagen eines Eintrags. Treffer setzen, verschieben,
 // werten und aus einem Treffer-Link einsetzen; erst plotEditResult liefert die Werte für den Eintrag.
-import { MAX_ROUNDS, MAX_SHOTS_PER_ROUND } from './constants.js';
+import { GROUP_HIT, MAX_ROUNDS, MAX_SHOTS_PER_ROUND } from './constants.js';
 import { createEmptyRounds, getTargetPlan } from './model.js';
 import { formatMm1 } from './format.js';
 import { getRowLabel } from './scoring.js';
+import { formatSpreadMoa } from './spread.js';
 import {
   computeGroupStats, describeOffset, getPlotCaliberMm, getPlotFace, isSamePlotValue, MAX_PLOT_MM, MISS_TOKEN, missText, normalizeCaliberMm,
   normalizeShotPlots, scoreShot
@@ -12,7 +13,8 @@ import { getShotValueForMode } from './stats.js';
 
 /*
  * edit = {
- *   face, ringMax,       Maße der Scheibe, Höchstwert
+ *   face, ringMax,       Maße der Scheibe, Höchstwert; Rasterscheibe (face.kind 'grid', Wertungsart Streuung): keine Ringe, keine Grenzfälle
+ *   distance             Distanz des Eintrags (Streukreis als Winkel)
  *   rounds, labels,      Werte je Runde und ihre Bezeichnungen („Runde 01“)
  *   shots,               Map 'r:s' → { r, s, x, y, manual, ok } – manual: Wert weicht von der Lage ab (von Hand gewählt),
  *                        ok: Grenzfall bestätigt (wird gespeichert); beide werden nicht neu gewertet
@@ -28,6 +30,11 @@ const key = (r, s) => `${r}:${s}`;
 const clampIndex = (i, list) => Math.max(0, Math.min(list.length - 1, i));
 const roundLabel = (i) => getRowLabel({ kind: 'round', index: i + 1 }).long;
 
+const isGrid = (edit) => edit.face.kind === 'grid';
+
+// Wert an einer Stelle: auf der Rasterscheibe immer „T“, sonst Ringe und Grenzfall
+const scoreAt = (edit, { x, y }) => (isGrid(edit) ? { token: GROUP_HIT, borderline: null, distance: Math.hypot(x, y) } : scoreShot(edit.face, x, y, edit.caliber));
+
 /** Arbeitsstand aus einem Eintrag; null ohne Scheibe mit Maßen. */
 export function createPlotEdit(state, round = 0) {
   const face = getPlotFace(state);
@@ -37,10 +44,10 @@ export function createPlotEdit(state, round = 0) {
   const caliber = getPlotCaliberMm(state);
   // Treffer, deren Wert nicht zur Lage passt (Grenzfall von Hand entschieden), bleiben unverändert
   const shots = new Map(normalizeShotPlots(state.shotPlots, rounds).map(p => [
-    key(p.r, p.s), { ...p, manual: !isSamePlotValue(face, scoreShot(face, p.x, p.y, caliber).token, rounds[p.r][p.s]), ok: p.ok === true }
+    key(p.r, p.s), { ...p, manual: face.kind !== 'grid' && !isSamePlotValue(face, scoreShot(face, p.x, p.y, caliber).token, rounds[p.r][p.s]), ok: p.ok === true }
   ]));
   return {
-    face, ringMax: face.ringMax, rounds, shots, caliber, note: '', selected: null, round: clampIndex(round, rounds),
+    face, ringMax: face.ringMax, distance: state.distance, rounds, shots, caliber, note: '', selected: null, round: clampIndex(round, rounds),
     labels: rounds.map((_, i) => getRowLabel(plan[i] || { kind: 'round', index: i + 1 }).long)
   };
 }
@@ -51,12 +58,12 @@ export const getEditShot = (edit, s) => edit.shots.get(key(edit.round, s)) || nu
 const isMiss = (edit, s) => edit.rounds[edit.round][s] === MISS_TOKEN && !getEditShot(edit, s);
 
 const rescore = (edit, shot) => {
-  if (!shot.manual && !shot.ok) edit.rounds[shot.r][shot.s] = scoreShot(edit.face, shot.x, shot.y, edit.caliber).token;
+  if (!shot.manual && !shot.ok) edit.rounds[shot.r][shot.s] = scoreAt(edit, shot).token;
 };
 
 /** Grenzfall-Stand eines Treffers: 'open' (gelb, offen), 'ok' (grün, bestätigt oder von Hand gewählt), null = kein Grenzfall. */
 export function getBorderStatus(edit, shot) {
-  if (!shot || !scoreShot(edit.face, shot.x, shot.y, edit.caliber).borderline) return null;
+  if (!shot || !scoreAt(edit, shot).borderline) return null;
   return shot.manual || shot.ok ? 'ok' : 'open';
 }
 
@@ -278,7 +285,7 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
     return appendRound(edit);
   };
   if (caliberMm) edit.caliber = caliberMm;
-  if (ringMax && ringMax !== edit.ringMax) {
+  if (ringMax && !isGrid(edit) && ringMax !== edit.ringMax) {
     notes.push(`Wertung bis ${ringMax} aus dem Link nicht übernommen. Es gilt „${targetName}“ (bis ${edit.ringMax}).`);
   }
   const isEmpty = (row) => row.every(v => !v);
@@ -331,9 +338,19 @@ export function insertLinkShots(edit, { shots, ringMax, caliberMm, series, dropp
   edit.link = { rounds: used, canGrow, shots: size, count: rounds.length, format: edit.format || null, note: edit.note, moved: '' };
 }
 
+const sumRings = (edit, row) => row.reduce((a, t) => a + (getShotValueForMode(t, 'rings', '', edit.ringMax) || 0), 0);
+
+// „Streukreis 17 mm (0,6 MOA)“, unter 2 Treffern „Streukreis ab 2 Treffern“
+function describeSpread(edit, group) {
+  if (!group || group.count < 2) return 'Streukreis ab 2 Treffern';
+  const moa = formatSpreadMoa(edit, group.spread);
+  return `Streukreis ${Math.round(group.spread)} mm${moa ? ` (${moa})` : ''}`;
+}
+
 /**
  * Was der Dialog zeigt: alle Treffer für die Scheibe (andere Runden 'other', Grenzfälle 'border'), Gruppe der
- * gewählten Runde, mittlerer Treffpunkt (ab 2 Treffern) und die Textzeile mit Ringen, Treffpunkt und Streuung.
+ * gewählten Runde, mittlerer Treffpunkt (ab 2 Treffern) und die Textzeile mit Ringen, Treffpunkt und Streuung
+ * (Rasterscheibe: Streukreis statt Ringen).
  */
 export function describePlotEdit(edit) {
   const all = [...edit.shots.values()];
@@ -348,11 +365,11 @@ export function describePlotEdit(edit) {
   const row = edit.rounds[edit.round];
   const borders = shots.filter(shot => shot.kind === 'border').length;
   const openTotal = listBorders(edit).filter(b => b.status === 'open').length;
-  const sum = row.reduce((a, t) => a + (getShotValueForMode(t, 'rings', '', edit.ringMax) || 0), 0);
-  const stats = [`${edit.labels[edit.round]}: ${sum} Ringe`];
+  const stats = [`${edit.labels[edit.round]}: ${isGrid(edit) ? describeSpread(edit, group) : `${sumRings(edit, row)} Ringe`}`];
   const misses = row.filter((_, s) => isMiss(edit, s)).length;
   if (misses) stats.push(missText(misses));
-  if (isGroup) stats.push(`Treffpunkt ${describeOffset(group.meanX, group.meanY)}`, `Streuung ${Math.round(group.spread)} mm`);
+  if (isGroup) stats.push(`Treffpunkt ${describeOffset(group.meanX, group.meanY)}`);
+  if (isGroup && !isGrid(edit)) stats.push(`Streuung ${Math.round(group.spread)} mm`);
   if (borders) stats.push(`⚠ ${borders} ${borders === 1 ? 'Grenzfall' : 'Grenzfälle'} offen (gelb)`);
   return {
     title: `${edit.labels[edit.round]} (${row.filter(Boolean).length}/${row.length})`,
@@ -372,8 +389,8 @@ export function describeSelected(edit) {
   const shot = edit.selected === null ? null : getEditShot(edit, edit.selected);
   if (!shot) return null;
   const token = edit.rounds[shot.r][shot.s];
-  const { distance, borderline } = scoreShot(edit.face, shot.x, shot.y, edit.caliber);
-  const info = [`Schuss ${shot.s + 1}: ${token || '–'}`, `${formatMm1(distance)} mm von der Mitte`];
+  const { distance, borderline } = scoreAt(edit, shot);
+  const info = [`Schuss ${shot.s + 1}${isGrid(edit) ? '' : `: ${token || '–'}`}`, `${formatMm1(distance)} mm von der Mitte`];
   if (borderline) info.push(`${formatMm1(borderline.gap)} mm an der Linie ${borderline.options.join('/')}`);
   const borders = borderline ? listBorders(edit) : [];
   const index = borders.findIndex(b => b.r === shot.r && b.s === shot.s);

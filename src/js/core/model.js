@@ -8,9 +8,9 @@ import { clearRows, getTargetPlan, normalizeRows, normalizeShotCount, resolveFor
 import { getStance } from './position.js';
 import { getMantisIds, isLaserEntry, normalizeMantisIdList, normalizeSensorRuns, normalizeSensor } from './sensor.js';
 import { getRingMax, normalizeScoringMode } from './scoring.js';
-import { iconFaceForTarget } from './targets.js';
+import { gridTargetOrDefault, iconFaceForTarget } from './targets.js';
 import { resolveSessionScoring } from './scoringSplit.js';
-import { getPlotFace, normalizeCaliberMm, normalizeShotPlots } from './shotPlot.js';
+import { getPlotFace, normalizeCaliberMm, normalizeShotPlots, syncGroupRounds } from './shotPlot.js';
 import { canDefineFormat, getSessionTypeConfig, normalizeSessionType } from './sessionType.js';
 import { copyStages, getDuration, normalizeStages, usesStages } from './stages.js';
 
@@ -60,9 +60,11 @@ export function cloneSessionToEditor(src = {}) {
   const sessionType = normalizeSessionType(src.sessionType);
   const targetType = TARGET_TYPES.includes(src.targetType) ? src.targetType : defaultTargetType(scoringMode);
   // Ringwertung: Scheibe (Kopie der Maße aus den Stammdaten, null = ohne Scheibe) und Punkte (Innenzone, Höchstwert) –
-  // beides kommt über den Wertungsmodus
+  // beides kommt über den Wertungsmodus. Streuung: nur die Rasterscheibe
   const rings = scoringMode === 'rings';
-  const { target, innerScoring, ringMax } = rings ? resolveSessionScoring(src, targetType) : { target: null, innerScoring: '', ringMax: getRingMax(src) };
+  const group = scoringMode === 'group';
+  const { target, innerScoring, ringMax } = rings ? resolveSessionScoring(src, targetType)
+    : { target: group ? gridTargetOrDefault(src.target) : null, innerScoring: '', ringMax: getRingMax(src) };
   const out = {
     id: src.id ? text(src.id, 100) : null,
     createdAt: src.createdAt ? text(src.createdAt, 40) : null,
@@ -84,8 +86,8 @@ export function cloneSessionToEditor(src = {}) {
     ipscFactor: src.ipscFactor === 'major' ? 'major' : 'minor',
     targetType,
     target,
-    innerScoring, // 'x' | 'plus' ('' bei IPSC und Fallscheiben)
-    targetFace: rings && targetType === 'target' ? iconFaceForTarget(target) : '', // Symbol der Zielscheibe ('' bei Wild/IPSC)
+    innerScoring, // 'x' | 'plus' ('' bei IPSC, Fallscheiben und Streuung)
+    targetFace: (rings || group) && targetType === 'target' ? iconFaceForTarget(target) : '', // Symbol der Zielscheibe ('' bei Wild/IPSC)
     sortRoundHitsDesc: src.sortRoundHitsDesc !== undefined ? Boolean(src.sortRoundHitsDesc) : true,
     showXCount: src.showXCount !== undefined ? Boolean(src.showXCount) : scoringMode === 'rings',
     distance: ipsc ? '' : text(src.distance, 40), // bei IPSC ohne Bedeutung
@@ -127,9 +129,10 @@ export function cloneSessionToEditor(src = {}) {
   // Dauer in Minuten: nur IPSC mit Stages und nur mit Angabe
   const duration = getDuration({ ...src, scoringMode, sessionType });
   if (duration !== null) out.duration = duration;
-  // Trefferbild: Lage je Treffer in mm [{ r, s, x, y, ok? }] (ok: Grenzfall bestätigt; nur Ringwertung mit Scheibe)
+  // Trefferbild: Lage je Treffer in mm [{ r, s, x, y, ok? }] (ok: Grenzfall bestätigt; nur Ringwertung mit Scheibe und Streuung)
   // und das Kaliber für die Linienberührung (mm, '' = aus Waffe/Munition)
   out.shotPlots = getPlotFace(out) ? normalizeShotPlots(src.shotPlots, out.rounds) : [];
+  if (group) out.rounds = syncGroupRounds(out.rounds, out.shotPlots);
   out.plotCaliberMm = out.shotPlots.length && src.plotCaliberMm ? normalizeCaliberMm(src.plotCaliberMm) : '';
   return out;
 }
@@ -144,7 +147,7 @@ export function renormalizeState(state, changes = {}) {
 /**
  * DryFire, Weiterbildung, Siegerehrung: ohne Schussdaten (Treffer, Munition, Distanz);
  * Training/Bewerb ohne Ablauf: ohne Treffer, Munition und Distanz bleiben.
- * Schusszahl von Hand nur bei Weiterbildung, Siegerehrung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung und beim Bewerb ohne Ablauf (Höchstwert nur ohne IPSC);
+ * Schusszahl von Hand nur bei Weiterbildung, Siegerehrung und ohne Ablauf; Gesamtergebnis nur bei der Siegerehrung und beim Bewerb ohne Ablauf (Höchstwert nur bei Punkten);
  * Hit Factor von Hand und Match-Prozent nur beim IPSC-Bewerb. Wertungsmodus und Ablauf bleiben
  * als Einstellung erhalten (Siegerehrung: Punkte oder Hit Factor; Wechsel zurück zu Training).
  * Sensor-Daten nur bei DryFire und Training (Durchgänge nur mit gewähltem Sensor).
@@ -154,7 +157,7 @@ function stripUnusedFields(state) {
   if (!type.sensor) state.sensor = '';
   if (!state.sensor) state.sensorRuns = [];
   if (!type.result) state.awardResult = '';
-  if (!type.result || state.scoringMode === 'ipsc') state.awardMax = '';
+  if (!type.result || state.scoringMode === 'ipsc' || state.scoringMode === 'group') state.awardMax = '';
   if (!type.shooting || state.sessionType !== 'competition' || state.scoringMode !== 'ipsc') state.manualHitFactor = '';
   if (!type.shotCount) state.shotCount = '';
   if (type.shooting) return state;

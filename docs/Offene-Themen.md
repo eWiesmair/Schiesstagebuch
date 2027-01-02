@@ -26,7 +26,7 @@ Stand: 2027-01-02. Es ist kein konkreter Fehler bekannt.
 | Fleck vergleichen | am Handy: Link neben „Kombination“ gut treffbar, Tippen in die Kurve, Zurück-Taste führt zum Rechner; mit eigener Kombination plausibel? |
 | Kurz einschießen (25 m → 100 m) | am Stand mit dem Fleck-Assistenten: neu einschießen auf 25 m (Klicks zur Mitte prüfen), Klicks für 100 m drehen, Kontrollschüsse auf 25 m antippen, umstellen, danach auf 100 m prüfen, ob die Rechnung stimmt (bei KK V0 messen); Antippen kleiner Gruppen auf großen Ringscheiben am Handy prüfen |
 | KI-Auftrag mit Rasterscheibe (#333) | mit echten Fotos der Rasterscheibe prüfen: Mitte und Maßstab an den Rasterlinien, Lage der Treffer, Link mit `scheibe=mradraster`; im Fleck-Assistenten einfügen |
-| Rasterscheibe im Tagebuch | Rasterscheiben (Fleck-Assistent) gibt es vorerst nur im Assistenten; Einträge, Trefferbild und Wertung mit Rasterscheibe sind ein eigenes Thema (Konzept-Karte) |
+| Rasterscheibe im Tagebuch | am Stand mit der Wertung „Streuung“: Treffer am Handy auf dem Raster antippen, Streukreis mit dem Lineal vergleichen, Fehlschuss, Ergebnisbild. Danach zweiter Schritt (Konzept freigegeben, Beginn auf Zuruf): Analyse, Scheibenkarten, angetippter KI-Link, Demo-Daten – Einzelheiten in `docs/Entscheidungen.md`, „Einträge und Treffer“ |
 | GEE (Jagd) | am Handy: Häkchen an der Kombination, Einschießhilfe mit eigener Jagd-Kombination und Herstellerangabe vergleichen; „Übernehmen“ nach geänderter V0 |
 | Ballistik-Rechner (#300, #304) | ohne Scrollen bis zum Absehen, „Details“, Steiner 4A-I in Turm und Absehen, Knöpfe im Vollbild |
 | Trefferbild: Grenzfälle (#305) | am Handy mit einer echten Sammelscheibe durchklicken: Rahmen gut sichtbar, Sprung in die nächste Runde, nach dem Speichern grün |

@@ -7,7 +7,7 @@
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import { cleanText } from './format.js';
 import {
-  describeScoring, geometryKey, INNER_SCORING, resolveScoring, ringTargets, sanitizeTarget, TARGET_TEMPLATES, templateForGeometry
+  describeScoring, geometryKey, INNER_SCORING, isGridTarget, resolveScoring, ringTargets, sanitizeTarget, TARGET_TEMPLATES, templateForGeometry
 } from './targets.js';
 
 /* --------------------------- Eingebaute Scheiben alter Form --------------------------- */
@@ -66,7 +66,7 @@ export function resolveSessionScoring(src, targetType = (src && src.targetType) 
     }
     return split;
   }
-  const target = own ? sanitizeTarget(own) : null;
+  const target = own && !isGridTarget(own) ? sanitizeTarget(own) : null; // Rasterscheibe (Wechsel von Streuung): keine Ringe
   if (target || (src && INNER_SCORING.includes(src.innerScoring))) return { target, ...resolveScoring(target, src) };
   const face = targetType === 'target' ? FACES[(src && src.targetFace) || 'precision'] : null;
   if (face) return builtinTarget(face[src && src.ringMax] || face.default);
@@ -74,7 +74,7 @@ export function resolveSessionScoring(src, targetType = (src && src.targetType) 
 }
 
 const byId = (list) => [...(list || [])].sort((a, b) => (a.id < b.id ? -1 : 1));
-const isRings = (x) => !['ipsc', 'plates'].includes(x.mode === undefined ? x.scoringMode : x.mode);
+const isRings = (x) => !['ipsc', 'plates', 'group'].includes(x.mode === undefined ? x.scoringMode : x.mode);
 
 const isOldSession = (s) => isRings(s) && (isOldTarget(s.target) || !INNER_SCORING.includes(s.innerScoring));
 

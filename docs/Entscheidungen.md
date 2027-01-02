@@ -75,6 +75,15 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Fehlschuss** (Nutzer 2026-12-30): Wert 0 ohne Lage (`countMisses` in `core/shotPlot.js`), kein neues Feld; gilt deshalb auch für ältere Einträge und das Tastenfeld.
   0 mit Lage ist ein Loch neben den Ringen und zählt als Treffer mit Lage. Leeres Feld = undefiniert, keine Nachfrage beim „Übernehmen“. Angabe auch im
   Eintrag und auf dem Trefferbild-PNG, weil „1 ohne Lage“ den Fehlschuss als Treffer mitzählte. Treffpunkt und Streuung rechnen nur mit Löchern.
+- **Wertung „Streuung“ mit Rasterscheibe** (Nutzer 2027-01-02, E1–E8 je A): eigene Wertungsart `group` mit Streukreis statt Punkten (`core/spread.js`), nur mit
+  Rasterscheiben (E2; verworfen: auch auf Ringscheiben). Ergebnis ist der Ø Streukreis aller Runden, dazu die beste Runde (E1; verworfen: nur die beste Runde,
+  ein Streukreis über alle Treffer). Eingabe nur auf der Scheibe, kein Tastenfeld (E3): In `rounds` steht `T` für einen Treffer genau dann, wenn es eine Lage in
+  `shotPlots` gibt (`syncGroupRounds`), `0` = Fehlschuss ohne Lage. mm groß, MOA klein, mrad in den Eckdaten; ohne lesbare Distanz nur mm (E4).
+  Ein Ergebnisbild mit Scheibe und allen Runden statt Trefferbild-PNG (E7). Keine Umrechnung zwischen Streuung und den anderen Wertungsarten: Beim Wechsel werden
+  Treffer und ein eingetragenes Gesamtergebnis geleert. Fehlt die Rasterscheibe im Eintrag, gilt die Vorlage.
+  - Datenformat 24: ältere App-Versionen übernehmen solche Einträge und Wertungsmodi aus der Cloud erst nach dem Update, aus einem Backup lesen sie sie als Ringwertung.
+  - Zwei PRs (E8). Der zweite: Analyse mit mittlerem Abstand zum Treffpunkt der Runde, Schusszahl herausgerechnet (√(n/(n−1))), kleiner = besser (E5; verworfen:
+    Streukreis, weil er mit der Schusszahl wächst); angetippter KI-Link mit Raster öffnet das Trefferbild im Tagebuch (E6).
 - Die ID des Wertungsmodus wird in Einträgen nicht nachgeführt (anders als Waffe/Munition/Schießstand in `core/refs.js`): Zuordnung immer über
   `findProfileForState`, Zählen nur über `countSessionsWithProfile`. DryFire/Weiterbildung zählen nur bei gleicher ID (zeigen keine Wertung).
 - Ablauf bis 20 Runden × 30 Schuss (Nutzer 2026-12-26, vorher 20). Höchstens 10 Schuss je Zeile, in der Eingabe und im Ergebnisbild. Verworfen: im Ergebnisbild
@@ -435,9 +444,9 @@ welche Datei was macht in der [README](../README.md#struktur).
 - **Rasterscheibe** (Nutzer 2027-01-02, E5 A, E6 A: eigener PR nach dem Assistenten): Scheibenart `kind: 'grid'` in den Stammdaten
   (`halfMm`, `stepMm`, `boldEvery`, `diamondMm`, `diamondInnerMm`, `ringMm`, `caliber`, `code`), Vorlage „MRAD-Raster 26 × 26 cm“ nach
   X-Targets „MRAD Target“, vom Nutzer an der echten Scheibe nachgemessen (Raster ±9 cm, 1 cm, dicke Linien bei 0 und ±5 cm, Raute 5,2 cm,
-  Innenraute 2,3 cm, Ring Ø 3,0 cm, Raster läuft weiß durch das Schwarze). Vorerst nur im Fleck-Assistenten (dort zuerst, „+ Neue
-  Rasterscheibe …“); Wertungsmodi, Einträge und Foto-Link nehmen nur Ringscheiben (`ringTargets`), im Tagebuch später eigenes Thema.
-  Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf Ringscheiben); die letzte Ringscheibe lässt sich nicht löschen.
+  Innenraute 2,3 cm, Ring Ø 3,0 cm, Raster läuft weiß durch das Schwarze). Im Fleck-Assistenten steht sie zuerst („+ Neue
+  Rasterscheibe …“), im Tagebuch gehört sie zur Wertung „Streuung“ (Abschnitt „Einträge und Treffer“); Ringwertung und Foto-Link
+  nehmen nur Ringscheiben (`ringTargets`). Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf sie); die letzte Ringscheibe lässt sich nicht löschen.
   Datenformat 23: ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen
   (verworfen: Rasterscheibe als Ringscheibe ohne Maße tarnen, damit ältere sie verwerfen – verwirrt die Umwandlung alter Scheiben).
 - **Fleck-Assistent „Neu einschießen“** (Nutzer 2027-01-02, E1–E7 A): Der Assistent beginnt mit der Wahl „Neu einschießen“ oder „Für

@@ -1,4 +1,4 @@
-// Scheiben-Symbol im Kopf und Scheiben-Wasserzeichen im Hintergrund: Zielscheibe (Präzision, Duell, Luftpistole),
+// Scheiben-Symbol im Kopf und Scheiben-Wasserzeichen im Hintergrund: Zielscheibe (Präzision, Duell, Luftpistole, Raster),
 // Wild, IPSC und Fallscheibe. Je Art eine Funktion in SHAPES; Umrisse als Punktlisten für outlinePath.
 import { circlePath, outlinePath } from './shapes.js';
 import { font } from './style.js';
@@ -36,7 +36,32 @@ const WATERMARK_FACES = {
 
 const faceSpec = (faces, face) => faces[face] || faces.precision;
 
+// Rasterscheibe: quadratisches Blatt mit Linien je Feld und Raute mit heller Mitte (Anteile des Radius)
+function drawGridSheet(c, cx, cy, r, { paper, line, lineWidth, mark, center }) {
+  const h = r * 0.86;
+  c.fillStyle = paper;
+  c.fillRect(cx - h, cy - h, 2 * h, 2 * h);
+  c.strokeStyle = line;
+  c.lineWidth = lineWidth;
+  [-0.67, -0.33, 0, 0.33, 0.67, -1, 1].forEach(f => {
+    c.beginPath();
+    c.moveTo(cx + h * f, cy - h); c.lineTo(cx + h * f, cy + h);
+    c.moveTo(cx - h, cy + h * f); c.lineTo(cx + h, cy + h * f);
+    c.stroke();
+  });
+  [[0.5, mark], [0.2, center]].forEach(([f, color]) => {
+    const d = h * f;
+    c.fillStyle = color;
+    outlinePath(c, [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]]);
+    c.fill();
+  });
+}
+
 function drawFaceIcon(c, cx, cy, r, face) {
+  if (face === 'grid') {
+    drawGridSheet(c, cx, cy, r, { paper: GOLD, line: 'rgba(42, 38, 35, 0.65)', lineWidth: 1.4, mark: DARK, center: LIGHT });
+    return;
+  }
   const spec = faceSpec(ICON_FACES, face);
   c.fillStyle = GOLD;
   fillCircle(c, cx, cy, r);
@@ -54,8 +79,14 @@ function drawFaceIcon(c, cx, cy, r, face) {
 }
 
 function drawFaceWatermark(c, cx, cy, face) {
-  const spec = faceSpec(WATERMARK_FACES, face);
   c.globalAlpha = 0.22;
+  if (face === 'grid') { // rund begrenzt wie die anderen Scheiben
+    circlePath(c, cx, cy, 300);
+    c.clip();
+    drawGridSheet(c, cx, cy, 360, { paper: '#4A5059', line: 'rgba(15, 17, 20, 0.65)', lineWidth: 2, mark: '#0D0F12', center: 'rgba(220, 225, 232, 0.55)' });
+    return;
+  }
+  const spec = faceSpec(WATERMARK_FACES, face);
   const disc = c.createRadialGradient(cx, cy, 40, cx, cy, spec.disc);
   disc.addColorStop(0, '#6B727D');
   disc.addColorStop(1, '#3A3F47');

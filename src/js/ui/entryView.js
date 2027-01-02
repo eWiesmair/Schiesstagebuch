@@ -5,7 +5,7 @@ import { getReportTitle, hasCompetitionReport } from '../core/competition.js';
 import { describeEntryDetails } from '../core/entry.js';
 import { formatShortDate } from '../core/format.js';
 import { cloneSessionToEditor, countHits, getSlotColumns, getTargetPlan } from '../core/model.js';
-import { getRingMax } from '../core/scoring.js';
+import { getRingMax, isGroup } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import {
   computeGroupStats, countMisses, describeGroupAngles, describeOffset, getGroupAngles, getPlotCaliberMm, getPlotFace, getViewRadius, missText,
@@ -20,7 +20,7 @@ import { renderTabsUI } from './editor.js';
 import { registerView, switchView } from './router.js';
 import { renderTargetSvg } from './targetSvg.js';
 import { renderLaserView } from './laserView.js';
-import { buildRoundRow } from './roundsGrid.js';
+import { buildRoundRow, buildSpreadRow } from './roundsGrid.js';
 import { buildStageHead, buildStageRow } from './stageRows.js';
 import { bindEntryDopeEvents, entryCheckMark, renderEntryDope, setEntryCheckListener } from './entryDope.js';
 import { bindMantisShotsEvents, renderMantisShotsView } from './mantisShotsView.js';
@@ -77,7 +77,7 @@ function appendRounds(wrap, view) {
   const cols = getSlotColumns(rounds);
   const shown = rounds.map((row, r) => r).filter(r => rounds[r].some(Boolean));
   shown.forEach(r => {
-    wrap.appendChild(buildRoundRow({ index: r, tokens: rounds[r], rowStats: roundStats[r], target: plan[r], mode: view.scoringMode, ringMax, cols }));
+    wrap.appendChild(isGroup(view) ? buildSpreadRow({ state: view, index: r, tokens: rounds[r], rowStats: roundStats[r] }) : buildRoundRow({ index: r, tokens: rounds[r], rowStats: roundStats[r], target: plan[r], mode: view.scoringMode, ringMax, cols }));
   });
   return { shown: shown.length, hidden: rounds.length - shown.length };
 }
@@ -90,7 +90,7 @@ function renderRounds(state) {
   const { shown, hidden } = appendRounds(wrap, state);
   if (!shown) addLine(wrap, 'Keine Treffer eingetragen.', 'px-1 text-xs text-slate-400');
   byId('entryRoundsSummary').textContent = [
-    `${computeStatistics(state).totalShots} ${state.scoringMode === 'plates' ? 'Scheiben' : 'Schuss'} gewertet`,
+    `${computeStatistics(state).totalShots} ${state.scoringMode === 'plates' ? 'Scheiben gewertet' : isGroup(state) ? 'Schuss' : 'Schuss gewertet'}`,
     hidden && shown ? `${hidden} leere Runden ausgeblendet` : ''
   ].filter(Boolean).join(' • ');
 }
@@ -143,11 +143,12 @@ function renderPlot(state) {
   });
   const misses = countMisses(state.rounds, plots);
   const missing = countHits(state.rounds) - plots.length - misses;
+  byId('btnEntryPlotPng').classList.toggle('hidden', isGroup(state)); // die Ergebnisgrafik zeigt das Trefferbild schon
   byId('entryPlotStats').textContent = [
     `${g.count} Treffer`,
     missText(misses),
     g.count >= 2 ? `Treffpunkt ${describeOffset(g.meanX, g.meanY)}` : '',
-    g.count >= 2 ? `Streuung ${Math.round(g.spread)} mm` : '',
+    g.count >= 2 ? `${isGroup(state) && new Set(plots.map(p => p.r)).size > 1 ? 'Streukreis aller Runden zusammen' : 'Streuung'} ${Math.round(g.spread)} mm` : '',
     missing > 0 ? `${missing} ohne Lage` : ''
   ].filter(Boolean).join(' · ');
   const groupAngles = getGroupAngles(state, g);

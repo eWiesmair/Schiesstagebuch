@@ -50,8 +50,8 @@ export function normalizeCardDistance(raw) {
 /** Bei IPSC speichert die App keine Distanz: Die Karte hat dann keine, ihr Schlüssel nur vier Teile. */
 export const profileHasDistance = (profile) => !profile || profile.mode !== 'ipsc';
 
-/** Geht der Wertungsmodus auf eine Karte? Mit Scheibe, IPSC und Fallscheiben (Nutzer 2026-12-26); nur Höchstwert ohne Scheibe nicht. */
-export const profileFitsCard = (profile, targets) => Boolean(profile) && (profile.mode !== 'rings' || Boolean(getProfileTarget(profile, targets)));
+/** Geht der Wertungsmodus auf eine Karte? Mit Ringscheibe, IPSC und Fallscheiben (Nutzer 2026-12-26); nur Höchstwert ohne Scheibe nicht, Streuung noch nicht (docs/Offene-Themen.md). */
+export const profileFitsCard = (profile, targets) => Boolean(profile) && profile.mode !== 'group' && (profile.mode !== 'rings' || Boolean(getProfileTarget(profile, targets)));
 
 export function sanitizeCard(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -108,7 +108,7 @@ export function resolveCard(card, { ranges = [], weapons = [], profiles = [], ta
   if (!out.range) missing.push('Schießstand');
   if (!out.weapon) missing.push('Waffe');
   if (!profile) missing.push('Wertungsmodus');
-  else if (!profileFitsCard(profile, targets)) missing.push('Scheibe im Wertungsmodus');
+  else if (!profileFitsCard(profile, targets)) missing.push(profile.mode === 'group' ? 'ein Wertungsmodus ohne Streuung' : 'Scheibe im Wertungsmodus');
   if (profile && profileHasDistance(profile) && !card.distance) missing.push('Distanz');
   return { ...out, missing };
 }

@@ -90,9 +90,9 @@ export function sanitizeTargetList(list) {
 }
 
 /* ------------------------------ Rasterscheiben ------------------------------ */
-// Nutzer 2027-01-02 (Fleck-Assistent E5 A): Scheibe mit Zentimeter-Raster und Mittelmarke (Raute mit Ring) zum Einschießen, ohne
-// Ringe und ohne Punkte. Vorerst nur im Fleck-Assistenten; im Tagebuch braucht jede Scheibe eine Ringwertung (eigenes Thema), daher
-// bieten Wertungsmodi und Foto-Link sie nicht an (ringTargets). Maße in mm: halfMm = Raster von der Mitte bis zum Rand,
+// Nutzer 2027-01-02: Scheibe mit Zentimeter-Raster und Mittelmarke (Raute mit Ring), ohne Ringe und ohne Punkte. Für den
+// Fleck-Assistenten und im Tagebuch für die Wertungsart „Streuung“ (core/spread.js, nur Rasterscheiben: gridTargets); eine
+// Ringwertung nimmt nur Ringscheiben (ringTargets). Maße in mm: halfMm = Raster von der Mitte bis zum Rand,
 // stepMm = Rasterweite, boldEvery = dicke Linie alle n Felder (0 = keine), diamondMm/diamondInnerMm = schwarze Raute bzw. weiße
 // Innenraute von Spitze zu Spitze (0 = keine), ringMm = Ø des weißen Rings in der Raute (0 = keiner).
 
@@ -102,8 +102,15 @@ export const GRID_TARGET_TEMPLATES = [
 ];
 
 export const isGridTarget = (t) => Boolean(t) && t.kind === 'grid';
-/** Nur Ringscheiben (Wertung, Tagebuch, Foto-Link). */
+/** Nur Ringscheiben (Ringwertung, Foto-Link). */
 export const ringTargets = (list) => (list || []).filter(t => !isGridTarget(t));
+/** Nur Rasterscheiben (Streuung, Fleck-Assistent). */
+export const gridTargets = (list) => (list || []).filter(isGridTarget);
+/** Scheiben, die zu einer Wertungsart passen: Ringe → Ringscheiben, Streuung → Rasterscheiben, sonst keine. */
+export const targetsForMode = (mode, list) => (mode === 'rings' ? ringTargets(list) : mode === 'group' ? gridTargets(list) : []);
+
+/** Rasterscheibe eines Eintrags mit Streuung (geprüfte Kopie); ohne gültige gilt die Vorlage, damit jeder solche Eintrag eine hat. */
+export const gridTargetOrDefault = (target) => (isGridTarget(target) && sanitizeTarget(target)) || sanitizeTarget(GRID_TARGET_TEMPLATES[0]);
 
 function sanitizeGridTarget(raw) {
   const name = cleanText(raw.name, 60);
@@ -158,6 +165,7 @@ export function describeScoring(target, scoring) {
 
 /** Scheibe mit Punkten in einem Namen: „Präzision 1–11“, ohne Scheibe „Ringe 0–10“ (steht die Wertung schon im Namen, nur dieser). */
 export function describeScoredTarget(target, scoring) {
+  if (isGridTarget(target)) return target.name; // Raster: keine Punkte
   const points = describeScoring(target, scoring);
   if (!target) return `Ringe ${points}`;
   return target.name.endsWith(points) ? target.name : `${target.name} ${points}`;
@@ -202,9 +210,10 @@ export function describeTarget(target) {
   return `Ø ${formatPlain(round1(outer))} mm, Ringbreite ${formatPlain(target.ringWidth)} mm · ${target.rings} Ringe`;
 }
 
-/** Symbol in Grafik/Wasserzeichen: 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen; ohne Scheibe Präzision). */
+/** Symbol in Grafik/Wasserzeichen: 'grid' | 'duel' | 'lp' | 'precision' (nach Kürzel bzw. Maßen; ohne Scheibe Präzision). */
 export function iconFaceForTarget(target) {
   if (!target) return 'precision';
+  if (isGridTarget(target)) return 'grid';
   if (target.code === 'duell' || target.code === 'duel') return 'duel';
   if (target.code.startsWith('lp') || target.rings > 10) return 'lp';
   return 'precision';

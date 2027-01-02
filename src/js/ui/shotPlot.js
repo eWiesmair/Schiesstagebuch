@@ -13,7 +13,7 @@ import { showToast } from './dialogs.js';
 import { byId, setChipOn } from './dom.js';
 import { renderDisciplineUI } from './discipline.js';
 import { markDirty } from './draft.js';
-import { renderRoundsUI } from './hits.js';
+import { renderRoundsUI, setPlotOpener } from './hits.js';
 import { hideModal, showModal } from './modal.js';
 import { renderCanvas } from './preview.js';
 import { applyTileStyle } from './roundsGrid.js';
@@ -59,6 +59,9 @@ export function openShotPlot(imported = null, { addRound = false, intro = '', on
   byId('btnPlotNewEntry').textContent = newEntryLabel;
   byId('btnPlotNewEntry').classList.toggle('hidden', !newEntry);
   byId('inputPlotCaliber').value = formatMm1(work.caliber);
+  const grid = work.face.kind === 'grid'; // Streuung: keine Ringwerte, keine Grenzfälle
+  byId('plotLegendRings').classList.toggle('hidden', grid);
+  byId('plotLegendGrid').classList.toggle('hidden', !grid);
   showModal('shotPlotModal', { dismiss: closeShotPlot });
   byId('shotPlotModal').firstElementChild.scrollTop = 0; // Hinweis (welcher Eintrag) sichtbar, auch nach dem letzten „Übernehmen“ ganz unten
   renderShotPlot();
@@ -98,7 +101,7 @@ function renderTarget({ shots, mean } = describePlotEdit(work)) {
   byId('plotTargetWrap').innerHTML = renderTargetSvg(work.face, {
     R: viewHalf(view), cx: view.cx, cy: view.cy, shots, caliberMm: work.caliber, mean, className: 'w-full h-full block'
   });
-  byId('btnPlotFull').textContent = full ? 'Spiegel' : 'Ganze Scheibe';
+  byId('btnPlotFull').textContent = full ? (work.face.kind === 'grid' ? 'Ausschnitt' : 'Spiegel') : 'Ganze Scheibe';
   byId('plotZoomText').textContent = zoomText(view);
   byId('btnPlotZoomOut').disabled = view.z <= 1;
   byId('btnPlotZoomIn').disabled = view.z >= MAX_PLOT_ZOOM;
@@ -153,7 +156,7 @@ function renderSlots(status = []) {
     btn.className = `relative h-8 rounded-lg font-condensed font-bold text-sm flex items-center justify-center ${ring}`;
     if (state === 'miss') btn.dataset.miss = '';
     else if (state) btn.dataset.border = state;
-    const style = getTileStyle(token, 'rings', work.ringMax);
+    const style = getTileStyle(token, work.face.kind === 'grid' ? 'group' : 'rings', work.ringMax);
     if (style) {
       applyTileStyle(btn, style);
       btn.textContent = token;
@@ -223,6 +226,8 @@ function applyShotPlot() {
 export function bindShotPlotEvents() {
   const onClick = (id, fn) => byId(id).addEventListener('click', fn);
   onClick('btnOpenShotPlot', () => openShotPlot());
+  onClick('btnSpreadPlot', () => openShotPlot());
+  setPlotOpener(() => openShotPlot());
   onClick('btnPlotClose', closeShotPlot);
   onClick('btnPlotCancel', closeShotPlot);
   onClick('btnPlotApply', applyShotPlot);

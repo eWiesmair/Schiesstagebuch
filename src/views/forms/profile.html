@@ -5,11 +5,12 @@
           </div>
           <div class="space-y-1">
             <span class="field-label">Wertung</span>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
               <button type="button" data-profile-mode="rings" class="profile-mode-btn icon-choice-btn chip p-2.5 flex flex-col items-center justify-center gap-1.5 text-xs">Ringe / Punkte<span class="text-[10px] font-normal text-slate-400">0–Höchstwert + X</span></button>
               <button type="button" data-profile-mode="ipsc-minor" class="profile-mode-btn icon-choice-btn chip p-2.5 flex flex-col items-center justify-center gap-1.5 text-xs">IPSC Minor<span class="text-[10px] font-normal text-slate-400">A5 C3 D1 M0</span></button>
               <button type="button" data-profile-mode="ipsc-major" class="profile-mode-btn icon-choice-btn chip p-2.5 flex flex-col items-center justify-center gap-1.5 text-xs">IPSC Major<span class="text-[10px] font-normal text-slate-400">A5 C4 D2 M0</span></button>
               <button type="button" data-profile-mode="plates" class="profile-mode-btn icon-choice-btn chip p-2.5 flex flex-col items-center justify-center gap-1.5 text-xs">Fallscheiben<span class="text-[10px] font-normal text-slate-400">S Treffer / M Fehler</span></button>
+              <button type="button" data-profile-mode="group" class="col-span-2 sm:col-span-1 profile-mode-btn icon-choice-btn chip p-2.5 flex flex-col items-center justify-center gap-1.5 text-xs">Streuung<span class="text-[10px] font-normal text-slate-400">Streukreis, keine Punkte</span></button>
             </div>
           </div>
           <div class="space-y-1">
@@ -54,12 +55,12 @@
             <input id="profileFormRingMax" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="profileFormRingMaxHint" class="field-dim field-input bg-tactical-950" />
             <div id="profileFormRingMaxHint" class="field-hint"></div>
           </div>
-          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
-            <div>
+          <label id="profileFormSortWrap" class="flex items-center justify-between gap-3 cursor-pointer select-none [&.field-off]:cursor-default">
+            <div class="field-dim">
               <div class="text-sm font-semibold text-slate-100">Treffer je Runde absteigend sortieren</div>
               <div class="text-[11px] text-slate-400">Hohe Treffer stehen links in der Grafik</div>
             </div>
-            <div class="relative shrink-0">
+            <div class="field-dim relative shrink-0">
                   <input id="profileFormSort" type="checkbox" class="sr-only peer" />
                   <div class="w-11 h-6 rounded-full bg-tactical-700 peer-checked:bg-gold-500 transition-colors"></div>
                   <div class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></div>

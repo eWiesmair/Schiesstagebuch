@@ -372,7 +372,7 @@ test('Stammdaten: Wertungsmodus wählt Scheibe und Punkte, Setup zeigt beides', 
   await page.click('[data-profile-mode="ipsc-minor"]');
   await expect(page.locator('#profileFormTargetWrap')).toBeVisible(); // ausgegraut statt ausgeblendet
   await expect(page.locator('#profileFormTarget')).toBeDisabled();
-  await expect(page.locator('#profileFormTargetHint')).toHaveText('nur bei Ringwertung');
+  await expect(page.locator('#profileFormTargetHint')).toHaveText('nur bei Ringwertung und Streuung');
   await expect(page.locator('[data-inner-scoring="plus"]')).toBeDisabled();
   await page.click('[data-profile-mode="rings"]');
   await page.click('#btnProfileFormSave');
@@ -446,7 +446,7 @@ test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vo
   await expect(masterSummary(page, 'targets')).toHaveText('5');
 });
 
-test('Stammdaten: Rasterscheibe (Fleck-Assistent) – Vorlage, eigene Felder, nicht im Wertungsmodus', async ({ page }) => {
+test('Stammdaten: Rasterscheibe – Vorlage, eigene Felder, im Wertungsmodus nur bei Streuung', async ({ page }) => {
   await newItem(page, 'targets');
   await visible(page, 'targetForm');
   await expect(page.locator('#targetFormGridFields')).toBeHidden();
@@ -455,14 +455,14 @@ test('Stammdaten: Rasterscheibe (Fleck-Assistent) – Vorlage, eigene Felder, ni
   await expect(page.locator('#targetFormRingFields')).toBeHidden();
   await expect(page.locator('#targetFormStep')).toHaveValue('10');
   await expect(page.locator('#targetFormDiamond')).toHaveValue('52');
-  await expect(page.locator('#targetFormKindHint')).toContainText('nur im Fleck-Assistenten');
+  await expect(page.locator('#targetFormKindHint')).toContainText('für die Wertung „Streuung“ und den Fleck-Assistenten');
   await expect(page.locator('#targetFormSummary')).toHaveText('Raster 18 × 18 cm, Rasterweite 10 mm · Raute in der Mitte');
   await expect(page.locator('#targetFormPreview svg path[d="M0 -26 L26 0 L0 26 L-26 0Z"]')).toHaveCount(2); // Raute + Schnittmaske
   await page.fill('#targetFormStep', '5');
   await expect(page.locator('#targetFormSummary')).toHaveText('Raster 18 × 18 cm, Rasterweite 5 mm · Raute in der Mitte');
   await page.fill('#targetFormStep', '10');
   await page.click('#btnTargetFormSave');
-  await expect(page.locator('#itemFacts')).toContainText('Raster (nur Fleck-Assistent)');
+  await expect(page.locator('#itemFacts')).toContainText('Raster (Streuung, Fleck-Assistent)');
   await page.click('#btnItemEdit');
   await expect(page.locator('[data-target-kind="rings"]')).toBeDisabled(); // die Art bleibt
   await expect(page.locator('#targetFormTemplate option')).toHaveCount(2); // – keine – und das Raster
@@ -470,10 +470,17 @@ test('Stammdaten: Rasterscheibe (Fleck-Assistent) – Vorlage, eigene Felder, ni
   await backToList(page);
   await expect(masterSummary(page, 'targets')).toHaveText('5');
 
-  // Wertungsmodus: nur Ringscheiben zur Wahl
+  // Wertungsmodus: bei Ringwertung nur Ringscheiben zur Wahl, bei Streuung nur Rasterscheiben
   await newItem(page, 'profiles');
   await expect(page.locator('#profileFormTarget option')).toHaveCount(5); // ohne Scheibe + 4 Ringscheiben
   await expect(page.locator('#profileFormTarget')).not.toContainText('MRAD');
+  const ringTarget = await page.locator('#profileFormTarget').inputValue();
+  await page.click('[data-profile-mode="group"]');
+  await expect(page.locator('#profileFormTarget option')).toHaveText(['MRAD-Raster 26 × 26 cm']);
+  await expect(page.locator('#profileFormTargetHint')).toContainText('nur Rasterscheiben');
+  await expect(page.locator('#profileFormSort')).toBeDisabled();
+  await page.click('[data-profile-mode="rings"]');
+  await expect(page.locator('#profileFormTarget')).toHaveValue(ringTarget);
 });
 
 test('Stammdaten: Wertungsmodus ohne Scheibe hat einen Höchstwert und kein Trefferbild', async ({ page }) => {

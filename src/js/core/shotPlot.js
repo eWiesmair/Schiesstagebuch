@@ -1,8 +1,9 @@
 // Trefferbild: Lage der Treffer auf der Scheibe (mm), Ringwert aus Lage und Kaliber, Gruppen-Kennzahlen.
 // Koordinaten in mm ab Scheibenmitte: x nach rechts, y nach oben (positiv = hoch).
 import { formatFixed, formatPlain, plural } from './format.js';
-import { isRingMode } from './scoring.js';
-import { getTargetGeometry } from './targets.js';
+import { GROUP_HIT, GROUP_MISS } from './constants.js';
+import { isGroup, isRingMode } from './scoring.js';
+import { getGridGeometry, getTargetGeometry } from './targets.js';
 import { parseDecimal, roundTo } from './util.js';
 
 /*
@@ -26,8 +27,9 @@ export function isSamePlotValue(face, a, b) {
   return inner.includes(a) && inner.includes(b);
 }
 
-/** Scheibenmaße des Eintrags oder null (nur Ringwertung mit Scheibe). */
+/** Scheibenmaße des Eintrags oder null: Ringwertung mit Scheibe, Streuung mit Rasterscheibe (face.kind 'grid'). */
 export function getPlotFace(state) {
+  if (isGroup(state)) return getGridGeometry(state.target);
   if (!state || !isRingMode(state)) return null;
   return getTargetGeometry(state.target, state.innerScoring);
 }
@@ -142,6 +144,15 @@ export function normalizeShotPlots(raw, rounds) {
   return out.sort((a, b) => a.r - b.r || a.s - b.s);
 }
 
+/**
+ * Streuung: Jeder Treffer hat eine Lage. Felder mit Lage werden „T“, Fehlschüsse (0 ohne Lage) bleiben, alles andere (z. B. ein
+ * Treffer ohne Lage aus einer fremden Datei) wird leer.
+ */
+export function syncGroupRounds(rounds, plots) {
+  const placed = new Set(plots.map(p => `${p.r}:${p.s}`));
+  return rounds.map((row, r) => row.map((v, s) => (placed.has(`${r}:${s}`) ? GROUP_HIT : v === GROUP_MISS ? GROUP_MISS : '')));
+}
+
 const finitePoints = (points) => (points || []).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
 
 /** Mittlerer Treffpunkt (mm) und mittlerer Abstand davon, ungerundet: { count, meanX, meanY, meanRadius }. Ohne Treffer null. */
@@ -214,6 +225,16 @@ function gridViewRadius(face, points, full) {
 
 /** Farben der Scheibe: Papier, Spiegel, Linien und Zahlen auf dem Papier (dark) bzw. im Spiegel (light). */
 export const TARGET_COLORS = { paper: '#e9dfc7', black: '#15171b', light: '#f1ece0', dark: '#3a3a3a' };
+
+/** Farben der Rasterscheibe: Papier und Linien bzw. Raute. */
+export const GRID_COLORS = { paper: '#f6f4ef', ink: '#16181c' };
+
+/** Linien der Rasterscheibe je Richtung (für PNG und Bildschirm): [{ i (Feld ab der Mitte), at (mm), width (mm) }] – Mitte am dicksten, dann jede fette. */
+export function gridLines({ half, step, bold }) {
+  const n = Math.floor(half / step + 1e-9);
+  return Array.from({ length: 2 * n + 1 }, (_, k) => k - n)
+    .map(i => ({ i, at: i * step, width: i === 0 ? 0.9 : bold && i % bold === 0 ? 0.6 : 0.25 }));
+}
 
 /**
  * Was von der Scheibe zu zeichnen ist (für PNG und Bildschirm), Radien in mm im Ausschnitt R:

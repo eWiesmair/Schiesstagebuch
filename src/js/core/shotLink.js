@@ -12,7 +12,7 @@ import { createNewEditorState, pickTemplateFields } from './model.js';
 import { applyTargetToState } from './profiles.js';
 import { isShootingSession } from './sessionType.js';
 import { getPlotFace, MAX_PLOT_MM, normalizeCaliberMm, ringRadius } from './shotPlot.js';
-import { getRoundsCount, getShotsPerRound } from './scoring.js';
+import { getRoundsCount, getShotsPerRound, isRingMode } from './scoring.js';
 import {
   defaultTargets, describeScoring, getTargetGeometry, isGridTarget, ringTargets, scoringOptions, targetCodeFromName
 } from './targets.js';
@@ -112,6 +112,9 @@ export function parseShotLink(hash) {
 
 /* ------------------------------- Eintrag für den Import ------------------------------- */
 
+// Nur Ringwertung: Ein Eintrag mit Streuung (Rasterscheibe) nimmt noch keine Treffer aus dem Link an (docs/Offene-Themen.md)
+const linkFace = (state) => (isRingMode(state) ? getPlotFace(state) : null);
+
 // Scheibe und Punkte passend zum Link (Kürzel, Höchstwert) setzen – über einen Wertungsmodus mit
 // dieser Scheibe, sonst direkt. Ohne passenden Höchstwert gelten die Punkte des Eintrags. Ohne eigene Scheibe dieser Art (z. B. neue App ohne Scheiben) gilt die eingebaute
 // Vorlage – sie steckt dann nur im Eintrag, Stammdaten werden nicht angelegt. Sonst bleibt der Eintrag unverändert.
@@ -131,7 +134,7 @@ function setLinkTarget(state, { code, ringMax }, targets, profiles) {
 
 /** Passen Treffer aus einem Link in diesen Eintrag? Heute, mit Ablauf und Scheibe. */
 export function acceptsLinkShots(state, today) {
-  return isShootingSession(state) && state.withFormat && Boolean(getPlotFace(state)) && state.date === today;
+  return isShootingSession(state) && state.withFormat && Boolean(linkFace(state)) && state.date === today;
 }
 
 /**
@@ -139,7 +142,7 @@ export function acceptsLinkShots(state, today) {
  * Einstellungen. Scheibe/Wertung aus dem Link nur, solange der Eintrag noch keine Treffer hat.
  */
 export function prepareStateForLink(state, link, { targets = [], profiles = [], sensor = false, today }) {
-  const fits = (s) => getPlotFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.ringMax === link.ringMax);
+  const fits = (s) => linkFace(s) && (!link.code || s.target.code === link.code) && (!link.ringMax || s.ringMax === link.ringMax);
   const next = acceptsLinkShots(state, today) ? state : createNewEditorState({
     ...pickTemplateFields(state, { sensor }), date: today, sessionType: isShootingSession(state) ? state.sessionType : 'training', withFormat: true
   });

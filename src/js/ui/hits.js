@@ -1,7 +1,8 @@
 // Treffer-Raster, Tastenfeld und Treffer-Eingabe – für den Eintrag bzw. bei IPSC für die geöffnete Stage (ui/activeStage.js).
+// Streuung: statt Raster und Tastenfeld je Runde eine Zeile mit Streukreis; Antippen öffnet das Trefferbild (Nutzer 2027-01-02, E3 A).
 import { IPSC_NOT_SCORED, IPSC_POINTS, IPSC_TILE_STYLES } from '../core/constants.js';
 import { getSlotColumns, getTargetPlan } from '../core/model.js';
-import { getKeypadTokens as keypadTokensFor, getRingMax, getRowLabel, getTileStyle, isPlates, tokenForKey } from '../core/scoring.js';
+import { getKeypadTokens as keypadTokensFor, getRingMax, getRowLabel, getTileStyle, isGroup, isPlates, tokenForKey } from '../core/scoring.js';
 import { isShootingSession } from '../core/sessionType.js';
 import { getPlotFace } from '../core/shotPlot.js';
 import { computeStatistics } from '../core/stats.js';
@@ -10,8 +11,12 @@ import { getHitsState } from './activeStage.js';
 import { byId } from './dom.js';
 import { markDirty } from './draft.js';
 import { renderCanvas } from './preview.js';
-import { applyTileStyle, buildRoundRow } from './roundsGrid.js';
+import { applyTileStyle, buildRoundRow, buildSpreadRow } from './roundsGrid.js';
 import { renderStagesUI, showsHitGrid } from './stages.js';
+
+// Trefferbild einer Runde öffnen (ui/shotPlot.js meldet sich hier an, sonst entstünde ein Import-Kreis)
+let openPlot = () => {};
+export const setPlotOpener = (fn) => { openPlot = fn; };
 
 const rowLength = (r) => (getHitsState().rounds[r] || []).length;
 const activeRowKind = () => (getTargetPlan(getHitsState())[store.activeRound] || { kind: 'round' }).kind;
@@ -29,8 +34,12 @@ export function renderRoundsUI() {
   const ringMax = getRingMax(store.state);
   const cols = getSlotColumns(rounds);
   container.innerHTML = '';
+  const group = isGroup(store.state);
   rounds.forEach((tokens, r) => {
-    const row = buildRoundRow({
+    const row = group ? buildSpreadRow({
+      state: view, index: r, tokens, rowStats: stats.roundStats[r], current: r === store.activeRound,
+      onSelect: () => { selectSlot(r, 0); openPlot(); }
+    }) : buildRoundRow({
       index: r, tokens, rowStats: stats.roundStats[r], target: plan[r], mode: store.state.scoringMode, ringMax, cols,
       onSelect: selectSlot, current: r === store.activeRound, selectedShot: store.activeShot
     });
@@ -42,13 +51,16 @@ export function renderRoundsUI() {
   const isIpscMode = store.state.scoringMode === 'ipsc';
   const slotName = isIpscMode ? 'Treffer' : (isPlates(store.state) ? 'Scheibe' : 'Schuss');
   byId('activeSlotLabel').textContent =
-    `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
+    group ? getRowLabel(current).long : `${getRowLabel(current).long} • ${slotName} ${store.activeShot + 1} / ${rowLength(store.activeRound)}`;
   byId('btnKeyNextRoundLabel').textContent = isIpscMode ? 'Nächstes Ziel' : 'Nächste Runde';
   const removable = !isIpscMode && rounds.length > 1;
   byId('btnRemoveRound').textContent = `${getRowLabel(current).long} löschen`;
   byId('btnRemoveRound').classList.toggle('hidden', !removable);
-  byId('keypadHint').classList.toggle('hidden', removable);
-  renderKeypadUI();
+  byId('keypadHint').classList.toggle('hidden', removable || group);
+  ['keypadGrid', 'keypadActions'].forEach(id => byId(id).classList.toggle('hidden', group));
+  byId('btnSpreadPlot').classList.toggle('hidden', !group);
+  if (group) byId('keypadGrid').innerHTML = '';
+  else renderKeypadUI();
 }
 
 // Tasten der aktiven Zeile (core/scoring.js)
@@ -136,9 +148,9 @@ export function handleHitInput(token) {
   if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-// Knopf „Trefferbild“ in der Wertungs-Zeile des Treffer-Tabs: nur bei passender Scheibe
+// Knopf „Trefferbild“ in der Wertungs-Zeile des Treffer-Tabs: nur bei passender Scheibe; Streuung hat einen eigenen unter den Runden
 function renderShotPlotButton() {
-  byId('btnOpenShotPlot').classList.toggle('hidden', !getPlotFace(store.state) || !isShootingSession(store.state) || !store.state.withFormat);
+  byId('btnOpenShotPlot').classList.toggle('hidden', isGroup(store.state) || !getPlotFace(store.state) || !isShootingSession(store.state) || !store.state.withFormat);
 }
 
 // Geleertes Feld: Lage auf der Scheibe (Trefferbild) entfernen. Ein von Hand geänderter Wert behält seine Lage.
