@@ -22,6 +22,7 @@ Stand: 2026-12-29. Es ist kein konkreter Fehler bekannt.
 | KI-Auftrag (#291) | neuer Text, nur am Aufbau geprüft: mit 2–3 echten Fotos gegen den alten vergleichen, auch ein unbrauchbares Foto (soll ohne Link zurückkommen). Vor dem Verteilen der App |
 | Termine (#277, #279) | Notiz am echten Kalender: Neujahrsschießen zeigt zwei Einträge, Training „Statisch“ drei (KI-Auftrag neu kopieren); nach Aktualisieren aller Geräte „GroßkaliberCup - Runde 1“ (`2x30`) ohne Hinweis |
 | Ein Termin, ein Eintrag (#313) | am echten Kalender: Termin mit dem schon fertigen Eintrag (Scheibe und Runden ausgebessert) zeigt „Erfasst“ und öffnet ihn, vor und nach dem Ausbessern im Kalender |
+| Innenzone in der Analyse (#328) | Einstellungen › Analyse am Handy mit eigenen Einträgen (1–10 + X und 1–11) prüfen |
 | Fleck vergleichen | am Handy: Link neben „Kombination“ gut treffbar, Tippen in die Kurve, Zurück-Taste führt zum Rechner; mit eigener Kombination plausibel? |
 | Kurz einschießen (25 m → 100 m) | am Stand mit dem Fleck-Assistenten: neu einschießen auf 25 m (Klicks zur Mitte prüfen), Klicks für 100 m drehen, Kontrollschüsse auf 25 m antippen, umstellen, danach auf 100 m prüfen, ob die Rechnung stimmt (bei KK V0 messen); Antippen kleiner Gruppen auf großen Ringscheiben am Handy prüfen |
 | Rasterscheibe im Tagebuch | Rasterscheiben (Fleck-Assistent) gibt es vorerst nur im Assistenten; Einträge, Trefferbild und Wertung mit Rasterscheibe sind ein eigenes Thema (Konzept-Karte) |
