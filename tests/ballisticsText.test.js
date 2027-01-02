@@ -3,8 +3,8 @@ import { dopeTableRow } from '../src/js/core/ballistics/dopeCard.js';
 import { holdOutput } from '../src/js/core/ballistics/hold.js';
 import { drawableReticle, markScale } from '../src/js/core/ballistics/reticleDraw.js';
 import {
-  baseValueText, bdcText, causeText, clickText, dirMark, dopeCalcText, dopePointText, heightCauses, holdBoxText, holdOnlyText, holdTag,
-  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauses, signed, truingValueText, turretBoxText, turretClicksText, turretTag, windPerMsText, windShortText, huntMagText
+  baseValueText, bdcText, causeText, clickText, combinedHoldText, combinedTurretPart, dirMark, dopeCalcText, dopePointText, heightCauses, holdBoxText, holdOnlyText, holdTag,
+  combinedTurretTag, holdLimitText, holdText, magText, markTag, pointsText, sideCauses, signed, truingValueText, turretBoxText, turretTag, windPerMsText, windShortText, huntMagText
 } from '../src/js/core/ballistics/text.js';
 import { OPTIC_CATALOG, sanitizeOptic } from '../src/js/core/optics.js';
 
@@ -23,7 +23,6 @@ describe('Formatierer: Richtung, Klicks, Haltewert, Vorzeichen', () => {
     expect([30, -3, 0, null, undefined].map(n => clickText(n))).toEqual(['▲30', '▼3', '0', '–', '–']);
     expect([2, -2, 0].map(n => clickText(n, true))).toEqual(['R2', 'L2', '0']);
     expect([dirMark(0), dirMark(0, true)]).toEqual(['▲', 'R']);
-    expect(turretClicksText({ clicks: -4 })).toBe('▼ 4 Kl.');
   });
 
   it('Haltewert: unter 0,05 ohne Richtung', () => {
@@ -122,9 +121,9 @@ describe('Ergebnis-Kästen', () => {
         { name: 'Drall', value: '2 cm', dir: 'right', arrow: '▶', label: 'Drall 2 cm rechts' }
       ]
     });
-    expect(group(0, 0.022).items[0]).toEqual({ name: 'Wind', value: '0', dir: null, arrow: '', label: 'Wind 0' });
-    expect(cause(0, 0.022)).toBe('Grund Seite: Wind 0, Drall 2 cm rechts');
-    expect(cause(0, -0.022, 200, 'turret')).toBe('Grund Seite: Wind 0, Drall 2 cm links');
+    expect(group(0, 0.022).items[0]).toEqual({ name: 'Wind', value: '0 cm', dir: null, arrow: '', label: 'Wind 0 cm' });
+    expect(cause(0, 0.022)).toBe('Grund Seite: Wind 0 cm, Drall 2 cm rechts');
+    expect(cause(0, -0.022, 200, 'turret')).toBe('Grund Seite: Wind 0 cm, Drall 2 cm links');
     expect(cause(0.0042, -0.0019, 25)).toBe('Grund Seite: Wind 0,4 cm rechts, Drall 0,2 cm links');
     expect(cause(0.1, null)).toBe('Grund Seite: Wind 10 cm rechts');
     expect(cause(0.02, -0.02)).toBe('Grund Seite: Wind 2 cm rechts, Drall 2 cm links');
@@ -138,36 +137,35 @@ describe('Ergebnis-Kästen', () => {
     expect(windShortText(null, 3)).toBe('Wind 0');
   });
 
-  it('Grund Seite mit Erddrehung; Grund Höhe: Sprung und Coriolis mit ▲/▼, unter 0,05 mrad keine Gruppe', () => {
+  it('Grund Seite mit Erddrehung; Grund Höhe immer: Flugbahn, Sprung und Coriolis mit ▲/▼, zusammen = Treffer ohne Korrektur', () => {
     const r = { ...row(5.8, 1.07, 600), windM: -0.758, spinM: 0.09, coriolisRightM: 0.026 };
     expect(causeText(sideCauses(r, holdOutput(r, PARAGON, { mode: 'turret' })))).toBe('Grund Seite: Wind 76 cm links, Drall 9 cm rechts, Coriolis 3 cm rechts');
-    const height = heightCauses({ range: 600, jumpM: -0.05, coriolisUpM: 0.023 });
-    expect(height.items.map(i => [i.name, i.value, i.arrow])).toEqual([['Sprung', '5 cm', '▼'], ['Coriolis', '2 cm', '▲']]);
-    expect(causeText(height)).toBe('Grund Höhe: Sprung 5 cm tief, Coriolis 2 cm hoch');
-    expect(heightCauses({ range: 100, jumpM: -0.004, coriolisUpM: null })).toBeNull(); // 0,04 mrad
-    expect(causeText(heightCauses({ range: 100, jumpM: 0.006, coriolisUpM: null }))).toBe('Grund Höhe: Sprung 0,6 cm hoch');
-    expect(causeText(heightCauses({ range: 600, jumpM: null, coriolisUpM: 0.04 }))).toBe('Grund Höhe: Coriolis 4 cm hoch');
-    expect(causeText(heightCauses({ range: 600, jumpM: 0, coriolisUpM: 0.04 }))).toBe('Grund Höhe: Sprung 0, Coriolis 4 cm hoch');
-    expect(heightCauses({ range: 600, jumpM: null, coriolisUpM: null })).toBeNull();
+    // dropM enthält Sprung und Coriolis → Flugbahn = Rest
+    const height = heightCauses({ range: 600, dropM: -3.53, jumpM: -0.05, coriolisUpM: 0.023 });
+    expect(height.items.map(i => [i.name, i.value, i.arrow])).toEqual([['Flugbahn', '350 cm', '▼'], ['Sprung', '5 cm', '▼'], ['Coriolis', '2 cm', '▲']]);
+    expect(causeText(height)).toBe('Grund Höhe: Flugbahn 350 cm tief, Sprung 5 cm tief, Coriolis 2 cm hoch');
+    // ohne Schwelle: auch kleine Werte, 0 als „0 cm“; ohne Angaben nur die Flugbahn
+    expect(causeText(heightCauses({ range: 200, dropM: -1.547, jumpM: 0, coriolisUpM: -0.007 }))).toBe('Grund Höhe: Flugbahn 154 cm tief, Sprung 0 cm, Coriolis 0,7 cm tief');
+    expect(causeText(heightCauses({ range: 25, dropM: 0.004, jumpM: null, coriolisUpM: null }))).toBe('Grund Höhe: Flugbahn 0,4 cm hoch');
+    expect(heightCauses({ range: 600, dropM: null, jumpM: null, coriolisUpM: null })).toBeNull();
   });
 
-  it('Kombiniert: Höhe auf dem Strich + Rest am Turm, Seite am Turm', () => {
+  it('Kombiniert in drei Kästen: Höhe und Seite wie „Turm“, Rest der Höhe im Absehen wie „Absehen“', () => {
     const o = holdOutput(row(4.37, 0.6, 150), PARAGON, { mode: 'combined', mag: 10 });
-    expect(holdBoxText(o, 10)).toMatchObject({
-      title: 'Turm + Absehen bei 10×', big: '▲ 4 Kl. + Marke 4,0 · R 6 Kl.',
-      sub: 'Turm 0,4 mrad · 4,0 mrad im Absehen · Seite 0,6 mrad rechts · wahr 4,4 mrad hoch'
-    });
+    expect(turretBoxText('Höhe', combinedTurretPart(o))).toMatchObject({ title: 'Höhe · Turm', big: '▲ 4 Klicks', sub: 'hoch · 0,4 mrad · 6 cm' });
+    expect(turretBoxText('Seite', o.windage, true)).toMatchObject({ title: 'Seite · Turm', big: 'R 6 Klicks' });
+    expect(combinedHoldText(o, 10)).toEqual({ title: 'Absehen bei 10× · Rest der Höhe', big: 'Marke 4,0', sub: '60 cm höher halten', bdc: null });
     expect(combinedTurretTag(o)).toBe('Turm ▲ 4 · R 6');
-    // nur Turm-Rest unter dem ersten Strich → Mitte; genau auf dem Strich ohne Wind → nur die Marke
-    expect(holdBoxText(holdOutput(row(0.2), PARAGON, { mode: 'combined', mag: 10 }), 10).big).toBe('▲ 2 Kl. + Mitte');
+    // nur Turm-Rest unter dem ersten Strich → Mitte; genau auf dem Strich → am Turm nichts zu drehen
+    expect(combinedHoldText(holdOutput(row(0.2), PARAGON, { mode: 'combined', mag: 10 }), 10)).toMatchObject({ big: 'Mitte', sub: 'Höhe ganz am Turm' });
     const on = holdOutput(row(4), PARAGON, { mode: 'combined', mag: 10 });
-    expect(holdBoxText(on, 10).big).toBe('Marke 4,0');
+    expect(combinedHoldText(on, 10).big).toBe('Marke 4,0');
+    expect(turretBoxText('Höhe', combinedTurretPart(on))).toMatchObject({ big: '0 Klicks', sub: 'bleibt auf Null' });
     expect(combinedTurretTag(on)).toBeNull();
-    // echte mrad bei 15×: Marke in echten mrad, Strich auf der Strichplatte
+    // echte mrad bei 15×: Marke in echten mrad, Strich auf der Strichplatte; Aufdruck abseits der Kalibrierung: wahr
     const real = holdOutput(row(2.6, 0, 150), PARAGON, { mode: 'combined', mag: 15 });
-    expect(holdBoxText(real, 15, { div: 1.5, real: true })).toMatchObject({
-      big: '▲ 3 Kl. + Marke 2,3 mrad', sub: 'Turm 0,3 mrad · Strich 3,5 auf der Strichplatte · Seite 0 · wahr 2,6 mrad hoch'
-    });
+    expect(combinedHoldText(real, 15, { div: 1.5, real: true })).toMatchObject({ big: 'Marke 2,3 mrad', sub: 'Strich 3,5 auf der Strichplatte · 35 cm höher halten' });
+    expect(combinedHoldText(real, 15)).toMatchObject({ big: 'Marke 3,5', sub: 'wahr 2,3 mrad · 35 cm höher halten' });
     expect(holdLimitText(6)).toBe('Strich 6,0');
     expect(holdLimitText(20, 1)).toBe('Strich 20');
     expect(holdLimitText(0)).toBe('0 – alles am Turm');
@@ -176,7 +174,9 @@ describe('Ergebnis-Kästen', () => {
   });
 
   it('Kombiniert mit Fallpunkten: Zeile zum Fallpunkt', () => {
-    expect(holdBoxText(holdOutput(row(3, 0, 500), VCO1, { mode: 'combined' }))).toMatchObject({ big: '▲ 2 Kl. + Marke 2,8', bdc: 'Fallpunkt 5 genau' });
+    const o = holdOutput(row(3, 0, 500), VCO1, { mode: 'combined' });
+    expect(combinedHoldText(o)).toMatchObject({ big: 'Marke 2,8', bdc: 'Fallpunkt 5 genau' });
+    expect(turretBoxText('Höhe', combinedTurretPart(o)).big).toBe('▲ 2 Klicks');
   });
 
   it('Absehen mit Fallpunkten (FFP): Zeile zur Haltemarke', () => {

@@ -383,6 +383,13 @@ welche Datei was macht in der [README](../README.md#struktur).
 - Gründe für Höhe und Seite als Liste (Nutzer 2027-01-02, E1–E4 A): je Grund eine Zeile „Name … Wert Pfeil“, Pfeile im Stil der App (▲ ▼ ◀ ▶),
   Grund mit Wert 0 ohne Pfeil; Turm: je im eigenen Kasten, Absehen/Kombiniert: zwei Spalten; bleibt in den Details (zugeklappt). Verworfen: Emoji-Pfeile
   (sehen je Handy anders aus), Fließtext unter den Kästen. Daten: `sideCauses`/`heightCauses` in `core/ballistics/text.js`, Anzeige `causeBlock` in `ui/ballistics/view.js`.
+- Grund Höhe steht immer da (Nutzer 2027-01-02): erste Zeile „Flugbahn“ (Fall gegenüber der Visierlinie, mit Fleck und Montagehöhe), dann Sprung und
+  Coriolis ohne Schwelle; zusammen = Treffer ohne Korrektur. Wert 0 als „0 cm“. Verworfen: nur Sprung/Coriolis ab 0,05 mrad (Höhe stand oft ohne Grund da), „Fall“
+  als Name (passt nicht vor dem Fleck, wo das Geschoss über der Visierlinie liegt).
+- Kombiniert in drei Kästen (Nutzer 2027-01-02): Höhe · Turm und Seite · Turm wie im Modus Turm (Gründe je Kasten, „Wind je 1 m/s“ bei der Seite), darunter
+  „Absehen · Rest der Höhe“ wie im Modus Absehen (Zahlen nach dem Schalter „Zahlen“, „… cm höher halten“). Verworfen: eine große Zeile
+  („▲ 37 Kl. + Marke 4,0 mrad · L 2 Kl.“, brach um und war schwer lesbar), ein Kasten mit drei Schritten.
+- Richtungszeichen am Turm (▲/▼ und L/R) bleiben vorerst (Nutzer 2027-01-02): ◀/▶ für die Seite verworfen, Buchstaben U/D wie auf den Türmen zurückgestellt.
 - Kombinations-Auswahl bleibt, wie sie ist (Nutzer 2026-12-27): Gegen lange Namen hilft „Name (optional)“ an der Kombination.
 - Abgleich mit einem Wert (V0 **oder** BC). Verworfen: beide gemeinsam, auf den geschossenen Distanzen nicht trennbar.
 - Abgelehnt (Nutzer 2026-12-18): Warnhinweis bei unplausibel niedrigem G1-BC, Fallpunkt-Beschriftung am X.

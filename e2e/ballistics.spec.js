@@ -441,24 +441,25 @@ test('Absehen-Grafik: X an der richtigen Stelle, Vollbild mit Zoom, Zurück schl
   await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(1);
   await expect(page.locator('#balRetCap')).toHaveText('Absehen-Mitte aufs Ziel legen – Höhe und Seite sind am Turm gedreht');
 
-  // ohne Wind und ohne Angaben zum Drall: kein Versatz, also kein Grund
-  await expect(page.locator('#balOut [data-causes]')).toHaveCount(0);
+  // ohne Wind und ohne Angaben zum Drall: kein Versatz zur Seite, also kein Grund dort; die Höhe nennt immer die Flugbahn
+  await expect(page.locator('#balOut > div').nth(1).locator('[data-causes]')).toHaveCount(0);
+  await expect(page.locator('#balOut > div').nth(0).locator('[data-cause="Flugbahn"]')).toHaveText(/^Flugbahn\d+ cm▼$/);
 
   // Wind von links (9 Uhr) → nach links halten → X rechts der Mitte; Fall auf 100 m → X unter der Mitte
   await openExtras(page);
   for (let i = 0; i < 6; i++) await page.click('#btnBalWindPlus');
   await page.click('#balClock [data-clock="9"]');
-  // Turm: Grund im Kasten „Seite“ als Liste mit Pfeil (Lage des Treffers), Höhe ohne Gründe
+  // Turm: Grund im Kasten „Seite“ als Liste mit Pfeil (Lage des Treffers), die Höhe im eigenen Kasten
   const sideBox = page.locator('#balOut > div').nth(1);
   await expect(sideBox.locator('[data-causes]')).toHaveAttribute('data-causes', 'Grund Seite');
   await expect(sideBox.locator('[data-cause="Wind"]')).toHaveAttribute('data-dir', 'right');
   await expect(sideBox.locator('[data-cause="Wind"]')).toHaveText(/^Wind\d+ cm▶$/);
   await expect(sideBox.locator('[role="group"]')).toHaveAttribute('aria-label', /^Grund Seite: Wind \d+ cm rechts$/);
-  await expect(page.locator('#balOut > div').nth(0).locator('[data-causes]')).toHaveCount(0);
+  await expect(page.locator('#balOut > div').nth(0).locator('[data-causes]')).toHaveAttribute('data-causes', 'Grund Höhe');
   await page.click('#balMode [data-mode="reticle"]');
   // Treffer ohne Korrektur liegt auf derselben Seite wie die Marke
-  await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund SeiteWind\d+ cm▶$/);
-  await expect(page.locator('#balOut [data-causes]')).toHaveAttribute('data-causes', 'Grund Seite');
+  await expect(page.locator('#balOut > div')).toContainText(/Marke \d+,\d · \d+,\d rechts\s*Ohne Korrektur: \d+ cm zu tief, \d+ cm zu weit rechts\s*Grund HöheFlugbahn\d+ cm▼Grund SeiteWind\d+ cm▶$/);
+  await expect(page.locator('#balOut [data-causes]')).toHaveAttribute('data-causes', 'Grund Höhe · Grund Seite');
   // Details zugeklappt (große Zeile bleibt), „Details ▾“ bzw. Tippen auf den Kasten klappt auf und wieder zu
   const details = page.locator('#balOut [data-detail]');
   await expect(details.first()).toBeHidden();
@@ -572,7 +573,14 @@ test('VPA-2 wie Vorlage: Kombiniert auf dem Strich mit Grenze, Schnellwahl, echt
   const xMark = page.locator('#balRetMini [data-mark="x"]');
   const held = Number(await xMark.getAttribute('data-y'));
   expect(held).toBe(Math.floor(hold * 2) / 2);
-  await expect(page.locator('#balOut > div').first()).toContainText(/▲ \d+ Kl\. \+ Marke/);
+  // drei Kästen: Höhe und Seite am Turm wie bei „Turm“, darunter der Rest der Höhe im Absehen (Nutzer 2027-01-02)
+  await expect(page.locator('#balOut > div')).toHaveCount(3);
+  await expect(page.locator('#balOut > div').nth(0).locator('[data-big]')).toHaveText(/^▲ \d+ Klicks$/);
+  await expect(page.locator('#balOut > div').nth(1)).toContainText('Seite · Turm');
+  await expect(page.locator('#balOut > div').nth(1)).toContainText('Wind je 1 m/s');
+  await expect(page.locator('#balOut > div').nth(2)).toContainText('Rest der Höhe');
+  await expect(page.locator('#balOut > div').nth(2).locator('[data-big]')).toHaveText(`Marke ${String(held.toFixed(1)).replace('.', ',')}`);
+  await expect(page.locator('#btnBalDetails')).toHaveText(/^Details/);
   await expect(page.locator('#balRetMini [data-turret="center"]')).toHaveCount(1);
   await expect(page.locator('#balRetMini [data-tag^="Turm ▲"]')).toHaveCount(1);
   await expect(page.locator('#balRetMini [data-ghost="x"]')).toHaveCount(0);
@@ -929,7 +937,7 @@ test('Erddrehung und Sprung: Schussrichtung von Hand und mit dem Kompass, Breite
   await expect(page.locator('#balAzChips [data-azimuth="90"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#balWeatherSummary')).toContainText('Richtung O 90° · 48° N');
   await expect(page.locator('#balNotes')).not.toContainText('Erddrehung ohne Schussrichtung');
-  await expect(page.locator('#balOut [role="group"]').first()).toHaveAttribute('aria-label', /^Grund Höhe: Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch$/);
+  await expect(page.locator('#balOut [role="group"]').first()).toHaveAttribute('aria-label', /^Grund Höhe: Flugbahn [\d,]+ cm tief, Sprung [\d,]+ cm tief, Coriolis [\d,]+ cm hoch$/);
   await expect.poll(() => page.locator('#balTableBody').innerText()).not.toBe(before);
   await openExtras(page);
   await page.fill('#balAzimuth', '275');
