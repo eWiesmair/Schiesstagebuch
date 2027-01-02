@@ -104,7 +104,9 @@ test('Laufzeit mit 5000 Einträgen (CPU 4× gedrosselt)', async ({ page }) => {
     { selector: '#logbookFilterSummary', text: '1250 von 5000 Einträgen · 50 angezeigt' }));
 
   await goHome(page);
-  check('stats', await timeInPage(page, { click: '#homeTrendsAll' }, { selector: '#kpiSessions', text: '5.000' }));
+  // Die Tabelle „Schüsse je Waffe“ wird zuletzt gefüllt (4 Waffen); jede Waffe hat eine Disziplin mit einem Viertel der Einträge
+  check('stats', await timeInPage(page, { click: '#homeTrendsAll' }, { selector: '#weaponStatsTableBody', minChildren: 4 }));
+  await expect(page.locator('#disciplineList button', { hasText: /1\.?250 Einträge/ })).toHaveCount(4);
 
   await goHome(page);
   await captureHits(page, ['9', 'T']);
