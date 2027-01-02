@@ -7,9 +7,8 @@ import {
 import { drawableReticle, reticleExtent } from '../../core/ballistics/reticleDraw.js';
 import { computeShots, resultNotes } from '../../core/ballistics/shots.js';
 import {
-  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText, zeroControlHint, zeroControlText
+  heightCauseText, holdBoxText, holdLimitText, holdOnlyText, huntMagText, magText, pointsText, sideCauseText, truingValueText, turretBoxText, windPerMsText, windShortText
 } from '../../core/ballistics/text.js';
-import { zeroControl } from '../../core/ballistics/zeroCheck.js';
 import { weatherClock } from '../../core/ballistics/weather.js';
 import { comboLabel } from '../../core/combos.js';
 import { formatFixed, formatShortDate } from '../../core/format.js';
@@ -273,7 +272,6 @@ function renderResult(combo) {
       if (o.mode === 'turret') detailLine(out, cause, 'col-span-2 px-1 text-xs text-slate-300 leading-snug');
       else detailLine(box, cause, 'text-xs text-slate-300 leading-snug pt-0.5');
     });
-    renderZeroControl(out, combo, optic, o, dist);
     addDetailsToggle(out);
     renderHoldBox(optic, o);
     const advice = renderReticle(combo, optic, o);
@@ -295,23 +293,6 @@ function renderResult(combo) {
   if (calc.truing) addLine(notes, `Abgeglichen am ${formatShortDate(calc.truing.at)} aus ${pointsText(calc.truing.points)}: ${truingValueText(calc.truing, calc.baseSetup)}.`, 'text-[11px] text-gold-300');
   [...resultNotes(result, setup), ...calc.hints].forEach(t => addLine(notes, t, 'text-[11px] text-slate-400'));
   renderTable(combo, tableRows, ranges, dist, optic);
-}
-
-// Kontrolle nach dem Drehen (Nutzer 2027-01-01, F1 A): im Modus „Turm“, sobald die Entfernung nicht der Fleck ist, in den
-// Details: wohin die gedrehten Klicks den Treffer auf dem Fleck verlegen. Umgestellt wird im Fleck-Assistenten (2027-01-02).
-function renderZeroControl(out, combo, optic, o, dist) {
-  const zeroM = combo.zeroDistanceM;
-  if (o.mode !== 'turret' || zeroM === null || dist === zeroM) return;
-  const up = o.elevation.stop ? o.elevation.stop.clicks : o.elevation.clicks;
-  const c = zeroControl({ upClicks: up, rightClicks: o.windage.clicks }, optic, zeroM);
-  if (!c) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'balZeroCheck';
-  wrap.dataset.detail = '';
-  wrap.className = `${detailsOpen ? '' : 'hidden '}col-span-2 rounded-xl bg-tactical-950 border border-gold-500/30 px-3 py-2 space-y-1.5`;
-  addLine(wrap, zeroControlText(c), 'text-sm text-gold-200 leading-snug');
-  if (!combo.zeroGee) addLine(wrap, zeroControlHint(), 'text-[11px] text-slate-400 leading-snug');
-  out.appendChild(wrap);
 }
 
 // Ergebnis-Kasten (Texte: core/ballistics/text.js). wide: eine Zeile über die ganze Breite (Absehen, Kombiniert),

@@ -1470,18 +1470,16 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await createKkCombo(page, { zero: '25' });
   await goHome(page);
 
-  // Rechner: Fleck 25 m, Entfernung startet mit 100 m; Kontrollzeile in den Details (F1 A)
+  // Rechner: Fleck 25 m, Entfernung startet mit 100 m; die Kontrollzeile gibt es nicht mehr (Nutzer 2027-01-02: der Assistent genügt)
   await page.click('#homeTileBallistics');
   await visible(page, 'viewBallistics');
   await expect(page.locator('#balDistance')).toHaveValue('100');
   const big = await page.locator('#balOut > div').first().locator('[data-big]').innerText();
   const clicks = Number(big.match(/▲ (\d+) Klicks/)[1]);
   expect(clicks).toBeGreaterThan(10);
-  const cm = (clicks * 0.25).toFixed(1).replace('.', ',');
-  await expect(page.locator('#balZeroCheck')).toBeHidden();
   await page.click('#btnBalDetails');
-  await expect(page.locator('#balZeroCheck')).toContainText(`Kontrolle auf 25 m: nach ▲ ${clicks} Klicks ${cm} cm hoch treffen`);
-  await expect(page.locator('#balZeroCheck')).toContainText('Der Fleck-Assistent (Symbol neben „Kombination“)');
+  await expect(page.locator('#balOut')).not.toContainText('Kontrolle auf 25 m');
+  await page.click('#btnBalDetails');
   await expect(page.locator('#btnBalZeroSwitch')).toHaveCount(0);
 
   // Kontrollschüsse auf 25 m: Gruppe 0,7 cm unter dem Soll (in mm)
@@ -1581,10 +1579,8 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect(page.locator('#zeroWizardModal')).toBeHidden();
   await expect(page.locator('#toast')).toContainText('Fleck 100 m gespeichert.');
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(100);
-  await expect(page.locator('#balZeroCheck')).toHaveCount(0);
   await page.click('#toastAction');
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(25);
-  await expect(page.locator('#balZeroCheck')).toContainText(`nach ▲ ${clicks} Klicks`);
   expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
 
   // „+ Neue Scheibe …“: Formular, danach geht der Assistent bei den Kontrollschüssen weiter; ✕ verwirft
