@@ -38,6 +38,7 @@ Stand: 2027-01-02, nach #338 Punkt für Punkt am Code abgeglichen. Es ist kein k
 - [ ] **KI-Absehen (#320):** Maßzeichnung an die KI, beide Links aus einer Antwort (Tippen und „Antwort einfügen“), Vorschau mit der Zeichnung vergleichen.
 
 ### Am Handy, ohne Stand
+- [ ] **Analyse-Übersicht (#340):** Auswahl der Waffe und neue Zeilen mit eigenen Einträgen; bricht noch etwas um?
 - [ ] **Ballistik ohne Scrollen (#338):** Ergebnis und ganzes Absehen am eigenen Handy ohne Scrollen sichtbar (Wetter darunter, Entfernung in einer Zeile,
   kleineres App-Symbol)?
 - [ ] **Ballistik-Rechner (#300, #304):** „Details“ und die Knöpfe im Vollbild.
