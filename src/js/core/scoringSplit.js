@@ -7,7 +7,7 @@
 import { SESSION_SCHEMA_VERSION } from './constants.js';
 import { cleanText } from './format.js';
 import {
-  describeScoring, geometryKey, INNER_SCORING, resolveScoring, sanitizeTarget, TARGET_TEMPLATES, templateForGeometry
+  describeScoring, geometryKey, INNER_SCORING, resolveScoring, ringTargets, sanitizeTarget, TARGET_TEMPLATES, templateForGeometry
 } from './targets.js';
 
 /* --------------------------- Eingebaute Scheiben alter Form --------------------------- */
@@ -82,8 +82,9 @@ const isOldSession = (s) => isRings(s) && (isOldTarget(s.target) || !INNER_SCORI
  * Gespeicherten Eintrag umwandeln und mit der Scheibe der Stammdaten verknüpfen (verändert das Objekt). true = geändert.
  * Gibt es die Scheibe des Eintrags nicht (mehr), gilt die mit denselben Maßen. moved: alte ID → heutige Scheibe (splitScoring).
  */
-export function linkSessionTarget(session, targets = [], moved = null) {
+export function linkSessionTarget(session, allTargets = [], moved = null) {
   if (!session || !isRings(session)) return false;
+  const targets = ringTargets(allTargets); // Rasterscheiben werten nicht (core/targets.js)
   const old = isOldSession(session);
   const oldId = (session.target && session.target.id) || '';
   const next = old ? resolveSessionScoring(session) : { target: session.target, innerScoring: session.innerScoring, ringMax: session.ringMax };

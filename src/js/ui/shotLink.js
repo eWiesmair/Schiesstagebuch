@@ -11,6 +11,7 @@ import {
 import { isOpticLink } from '../core/opticLink.js';
 import { isReticleLink } from '../core/reticleLink.js';
 import { isWatchLink } from '../core/watchLink.js';
+import { ringTargets } from '../core/targets.js';
 import { store } from '../store.js';
 import { openAmmoLink } from './ammoLink.js';
 import { openCardLink, openCardShots } from './cardLink.js';
@@ -65,7 +66,7 @@ export function importShotLink(hash) {
 }
 
 function importWithoutCard(link, on) {
-  if (link.code && !store.targets.some(t => t.code === link.code)) {
+  if (link.code && !ringTargets(store.targets).some(t => t.code === link.code)) {
     showToast(`Scheibe „${link.code}“ fehlt unter Stammdaten → Scheiben. Die Treffer werden auf der Scheibe des Eintrags angezeigt.`);
     link.code = '';
   }

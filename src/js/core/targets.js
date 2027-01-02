@@ -59,11 +59,13 @@ export function defaultTargets() {
 }
 
 /**
- * Scheibe prüfen und vervollständigen: { id, name, code, innerLabel, rings, topDiameter, ringWidth, innerDiameter, blackFrom, caliber }.
+ * Scheibe prüfen und vervollständigen: { id, name, code, innerLabel, rings, topDiameter, ringWidth, innerDiameter, blackFrom, caliber }
+ * bzw. Rasterscheibe (kind „grid“, sanitizeGridTarget).
  * Scheiben alter Form ohne Maße (scaled: false) sind keine mehr → null.
  */
 export function sanitizeTarget(raw) {
   if (!raw || typeof raw !== 'object' || raw.scaled === false) return null;
+  if (raw.kind === 'grid') return sanitizeGridTarget(raw);
   const name = cleanText(raw.name, 60);
   if (!name) return null;
   const rings = clampInt(raw.rings, 1, MAX_TARGET_RINGS, 10);
@@ -86,6 +88,54 @@ export function sanitizeTarget(raw) {
 export function sanitizeTargetList(list) {
   return sanitizeList(list, sanitizeTarget, { newId: newTargetId });
 }
+
+/* ------------------------------ Rasterscheiben ------------------------------ */
+// Nutzer 2027-01-02 (Fleck-Assistent E5 A): Scheibe mit Zentimeter-Raster und Mittelmarke (Raute mit Ring) zum Einschießen, ohne
+// Ringe und ohne Punkte. Vorerst nur im Fleck-Assistenten; im Tagebuch braucht jede Scheibe eine Ringwertung (eigenes Thema), daher
+// bieten Wertungsmodi und Foto-Link sie nicht an (ringTargets). Maße in mm: halfMm = Raster von der Mitte bis zum Rand,
+// stepMm = Rasterweite, boldEvery = dicke Linie alle n Felder (0 = keine), diamondMm/diamondInnerMm = schwarze Raute bzw. weiße
+// Innenraute von Spitze zu Spitze (0 = keine), ringMm = Ø des weißen Rings in der Raute (0 = keiner).
+
+/** Vorlagen: X-Targets „MRAD Target“ 26 × 26 cm, 1 cm Raster (Nutzer 2027-01-02, an der echten Scheibe nachgemessen). */
+export const GRID_TARGET_TEMPLATES = [
+  { id: 'tg_mrad_grid', kind: 'grid', name: 'MRAD-Raster 26 × 26 cm', code: 'mradraster', halfMm: 90, stepMm: 10, boldEvery: 5, diamondMm: 52, diamondInnerMm: 23, ringMm: 30, caliber: 5.6 }
+];
+
+export const isGridTarget = (t) => Boolean(t) && t.kind === 'grid';
+/** Nur Ringscheiben (Wertung, Tagebuch, Foto-Link). */
+export const ringTargets = (list) => (list || []).filter(t => !isGridTarget(t));
+
+function sanitizeGridTarget(raw) {
+  const name = cleanText(raw.name, 60);
+  if (!name) return null;
+  const halfMm = num(raw.halfMm, 10, 500, 90);
+  const diamondMm = num(raw.diamondMm, 0, 2 * halfMm, 0);
+  return {
+    id: cleanText(raw.id, 80) || newTargetId(),
+    kind: 'grid',
+    name,
+    code: targetCodeFromName(raw.code) || targetCodeFromName(name) || 'raster',
+    halfMm,
+    stepMm: num(raw.stepMm, 1, 100, 10),
+    boldEvery: clampInt(raw.boldEvery, 0, 50, 5),
+    diamondMm,
+    diamondInnerMm: num(raw.diamondInnerMm, 0, diamondMm, 0),
+    ringMm: num(raw.ringMm, 0, diamondMm || 2 * halfMm, 0),
+    caliber: isBlank(raw.caliber) ? DEFAULT_TARGET_CALIBER : num(raw.caliber, 4, 13, DEFAULT_TARGET_CALIBER)
+  };
+}
+
+/** Zeichnung und Ausschnitt einer Rasterscheibe: { kind: 'grid', id, half, step, bold, diamond, inner, ring, caliber } (Radien/halbe Maße in mm). */
+export function getGridGeometry(target) {
+  if (!isGridTarget(target)) return null;
+  return {
+    kind: 'grid', id: target.id, half: target.halfMm, step: target.stepMm, bold: target.boldEvery,
+    diamond: target.diamondMm / 2, inner: target.diamondInnerMm / 2, ring: target.ringMm / 2, caliber: target.caliber
+  };
+}
+
+/** Maße für die Zeichnung: Ringscheibe (getTargetGeometry) bzw. Rasterscheibe (getGridGeometry) oder null. */
+export const getFaceOf = (target) => (isGridTarget(target) ? getGridGeometry(target) : getTargetGeometry(target));
 
 /* ------------------------------ Punkte einer Ringwertung ------------------------------ */
 
@@ -144,6 +194,10 @@ export function getTargetGeometry(target, innerScoring = 'x') {
 /** Eine Zeile für Listen: Maße und Ringe. */
 export function describeTarget(target) {
   if (!target) return '';
+  if (isGridTarget(target)) {
+    const side = round1((2 * target.halfMm) / 10);
+    return `Raster ${formatPlain(side)} × ${formatPlain(side)} cm, Rasterweite ${formatPlain(target.stepMm)} mm${target.diamondMm ? ' · Raute in der Mitte' : ''}`;
+  }
   const outer = target.topDiameter + 2 * (target.rings - 1) * target.ringWidth;
   return `Ø ${formatPlain(round1(outer))} mm, Ringbreite ${formatPlain(target.ringWidth)} mm · ${target.rings} Ringe`;
 }

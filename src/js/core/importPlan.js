@@ -23,6 +23,8 @@ export const SHARE_FIELD_LABELS = {
   code: 'Kennung', ringMax: 'Höchstwert', innerLabel: 'Bezeichnung Mitte', innerScoring: 'Punkte',
   rings: 'Ringe', topDiameter: 'Durchmesser (mm)', ringWidth: 'Ringbreite (mm)', innerDiameter: 'Innenzehner (mm)',
   blackFrom: 'Spiegel ab Ring',
+  kind: 'Art der Scheibe', halfMm: 'Raster von der Mitte (mm)', stepMm: 'Rasterweite (mm)', boldEvery: 'Dicke Linie alle (Felder)',
+  diamondMm: 'Raute (mm)', diamondInnerMm: 'Innenraute (mm)', ringMm: 'Ring in der Raute (mm)',
   mode: 'Wertung', ipscFactor: 'IPSC-Faktor', targetType: 'Zielscheiben-Art', targetId: 'Scheibe', profileId: 'Wertungsmodus',
   sortRoundHitsDesc: 'Treffer absteigend sortieren', showXCount: 'Innenzehner zählen'
 };
@@ -67,6 +69,7 @@ export const fieldLabel = (field) => FIELD_LABELS[field] || SHARE_FIELD_LABELS[f
 // Wert für die Anzeige; Verweise (Waffe, Optik, Munition, Scheibe, Wertungsmodus, Schießstand) mit Namen; Objekte/Listen von Objekten nur als „vorhanden“
 // refs: { weapons, optics, reticles, ammo, targets, profiles, ranges } (Listen zum Nachschlagen der Namen)
 export function formatValue(field, value, refs = {}) {
+  if (field === 'kind' && (value === 'grid' || value === undefined)) return value === 'grid' ? 'Raster' : 'Ringe'; // Art der Scheibe
   if (field === 'truing') {
     const t = sanitizeTruing(value);
     if (!t) return 'kein Abgleich';

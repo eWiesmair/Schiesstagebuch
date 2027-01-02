@@ -428,7 +428,15 @@ welche Datei was macht in der [README](../README.md#struktur).
   der Abweichung zählen mit, neue Serie, frühere blass (E2); der Sollpunkt bleibt. Scheibe aus den Stammdaten, zuletzt gewählte nur auf
   diesem Gerät (`ballisticsCalc.wizardTargetId`, E4); „+ Neue Scheibe …“ öffnet das Formular, danach geht der Assistent bei Schritt 3
   weiter (✕ verwirft). Umstellen erst nach Häkchen „Türme stehen auf 0“ (ohne weitere Rückfrage). Schild am Sollpunkt („Soll (Fleck 100 m)“)
-  auch im Eintrag. Rasterscheibe (MRAD-Raster 26 × 26 cm) folgt als eigener PR (E5, E6).
+  auch im Eintrag.
+- **Rasterscheibe** (Nutzer 2027-01-02, E5 A, E6 A: eigener PR nach dem Assistenten): Scheibenart `kind: 'grid'` in den Stammdaten
+  (`halfMm`, `stepMm`, `boldEvery`, `diamondMm`, `diamondInnerMm`, `ringMm`, `caliber`, `code`), Vorlage „MRAD-Raster 26 × 26 cm“ nach
+  X-Targets „MRAD Target“, vom Nutzer an der echten Scheibe nachgemessen (Raster ±9 cm, 1 cm, dicke Linien bei 0 und ±5 cm, Raute 5,2 cm,
+  Innenraute 2,3 cm, Ring Ø 3,0 cm, Raster läuft weiß durch das Schwarze). Vorerst nur im Fleck-Assistenten (dort zuerst, „+ Neue
+  Rasterscheibe …“); Wertungsmodi, Einträge und Foto-Link nehmen nur Ringscheiben (`ringTargets`), im Tagebuch später eigenes Thema.
+  Die Art einer gespeicherten Scheibe bleibt (Wertungsmodi verweisen auf Ringscheiben); die letzte Ringscheibe lässt sich nicht löschen.
+  Datenformat 23: ältere Versionen übernehmen sie aus der Cloud nicht, aus Backup oder Datei als Ringscheibe mit Standardmaßen
+  (verworfen: Rasterscheibe als Ringscheibe ohne Maße tarnen, damit ältere sie verwerfen – verwirrt die Umwandlung alter Scheiben).
 - Constantine 1-8x24 (`core/optics.js`, #272): Sehfeld 4,5 m/100 m bei 8× laut Hersteller; Absehen VCO-1 anhand der Maßzeichnung nachgemessen.
 
 ## Sensor und Import

@@ -1,6 +1,6 @@
 // Zielscheibe als SVG (Maße in mm, Mitte = 0/0, y nach oben) mit Treffern und mittlerem Treffpunkt.
 import { TARGET_COLORS, describeTargetFace, getViewRadius } from '../core/shotPlot.js';
-import { getTargetGeometry } from '../core/targets.js';
+import { getFaceOf } from '../core/targets.js';
 
 export const SHOT_COLORS = {
   active: '#38bdf8',   // Treffer der gewählten Runde
@@ -24,18 +24,22 @@ const n3 = (v) => Math.round(v * 1000) / 1000; // Ausschnitt beim Verschieben oh
 export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm = 9, mean = null, meanScale = 1, thumbnail = false, before = null, aim = null, aimLabel = null, id = '', className = '' } = {}) {
   const parts = [];
   const fs = n1(face.step * 0.42);
-  const { black, rings, numbers } = describeTargetFace(face, { R: R + Math.max(Math.abs(cx), Math.abs(cy)), numberSize: fs });
   const [left, top, size] = cx || cy ? [cx - R, -cy - R, 2 * R].map(n3) : [n1(-R), n1(-R), n1(2 * R)];
-  parts.push(`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="${TARGET_COLORS.paper}"/>`);
-  if (black !== null) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${TARGET_COLORS.black}"/>`);
-  const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
-  rings.forEach(({ r, color, inner }) => {
-    parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${color}" stroke-width="${n1(inner ? lineW * 0.8 : lineW)}"/>`);
-  });
-  // Ringzahlen links und rechts
-  if (!thumbnail) numbers.forEach(({ text, r, color }) => {
-    [r, -r].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${color}" font-family="Barlow Condensed, sans-serif" font-weight="600">${text}</text>`));
-  });
+  if (face.kind === 'grid') {
+    parts.push(...gridParts(face, { left, top, size, thumbnail }));
+  } else {
+    const { black, rings, numbers } = describeTargetFace(face, { R: R + Math.max(Math.abs(cx), Math.abs(cy)), numberSize: fs });
+    parts.push(`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="${TARGET_COLORS.paper}"/>`);
+    if (black !== null) parts.push(`<circle cx="0" cy="0" r="${black}" fill="${TARGET_COLORS.black}"/>`);
+    const lineW = Math.max(face.step * 0.024, R / 260); // Präzision mind. 0,6 mm, Luftpistole dünner
+    rings.forEach(({ r, color, inner }) => {
+      parts.push(`<circle cx="0" cy="0" r="${r}" fill="none" stroke="${color}" stroke-width="${n1(inner ? lineW * 0.8 : lineW)}"/>`);
+    });
+    // Ringzahlen links und rechts
+    if (!thumbnail) numbers.forEach(({ text, r, color }) => {
+      [r, -r].forEach(x => parts.push(`<text x="${n1(x)}" y="${n1(fs * 0.36)}" font-size="${fs}" text-anchor="middle" fill="${color}" font-family="Barlow Condensed, sans-serif" font-weight="600">${text}</text>`));
+    });
+  }
   // Sollpunkt (Kontrolle nach dem Drehen): goldener Ring mit Kreuz unter den Treffern, dunkel umrandet für Papier und Spiegel
   if (aim) {
     const r = n1(R * 0.06);
@@ -73,6 +77,48 @@ export function renderTargetSvg(face, { R, cx = 0, cy = 0, shots = [], caliberMm
   return `<svg ${attrs} viewBox="${left} ${top} ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${aim ? 'Trefferbild mit Sollpunkt' : 'Trefferbild'}">${parts.join('')}</svg>`;
 }
 
+// Rasterscheibe (core/targets.js getGridGeometry): weißes Papier, Raster mit dicken Linien (alle face.bold Felder) und Mittelkreuz,
+// Zahlen je Feld am Rand, Rahmen; Mittelmarke: schwarze Raute mit weißer Innenraute und weißem Ring, das Raster läuft weiß hindurch
+let gridClip = 0;
+function gridParts(face, { left, top, size, thumbnail }) {
+  const { half, step, bold, diamond, inner, ring } = face;
+  const n = Math.floor(half / step + 1e-9);
+  const out = [`<rect x="${left}" y="${top}" width="${size}" height="${size}" fill="#f6f4ef"/>`];
+  const lines = (color, scale = 1) => {
+    const g = [];
+    for (let i = -n; i <= n; i++) {
+      const w = i === 0 ? 0.9 : bold && i % bold === 0 ? 0.6 : 0.25;
+      const p = n1(i * step);
+      g.push(`<line x1="${p}" y1="${-half}" x2="${p}" y2="${half}" stroke-width="${n1(w * scale)}"/><line x1="${-half}" y1="${p}" x2="${half}" y2="${p}" stroke-width="${n1(w * scale)}"/>`);
+    }
+    return `<g stroke="${color}" pointer-events="none">${g.join('')}</g>`;
+  };
+  out.push(lines('#16181c'));
+  if (diamond > 0) {
+    const rhomb = (r) => `M0 ${n1(-r)} L${n1(r)} 0 L0 ${n1(r)} L${n1(-r)} 0Z`;
+    const id = `gridClip${++gridClip}`;
+    out.push(`<path d="${rhomb(diamond)}" fill="#16181c"/>`);
+    if (inner > 0) out.push(`<path d="${rhomb(inner)}" fill="#f6f4ef"/>`);
+    if (ring > 0) out.push(`<circle cx="0" cy="0" r="${n1(ring)}" fill="none" stroke="#f6f4ef" stroke-width="0.6"/>`);
+    out.push(`<clipPath id="${id}"><path d="${rhomb(diamond)}"/></clipPath><g clip-path="url(#${id})">${lines('#f6f4ef', 0.8)}</g>`);
+  }
+  const edge = half + step;
+  out.push(`<rect x="${n1(-edge)}" y="${n1(-edge)}" width="${n1(2 * edge)}" height="${n1(2 * edge)}" fill="none" stroke="#16181c" stroke-width="${n1(step * 0.12)}"/>`);
+  if (!thumbnail) {
+    const fs = n1(step * 0.5);
+    const at = n1(half + step * 0.5);
+    const t = [];
+    for (let i = -n; i <= n; i++) {
+      const p = n1(i * step);
+      const label = Math.abs(i);
+      t.push(`<text x="${p}" y="${n1(-at + fs * 0.36)}">${label}</text><text x="${p}" y="${n1(at + fs * 0.36)}">${label}</text>`);
+      t.push(`<text x="${-at}" y="${n1(p + fs * 0.36)}">${label}</text><text x="${at}" y="${n1(p + fs * 0.36)}">${label}</text>`);
+    }
+    out.push(`<g font-size="${fs}" text-anchor="middle" fill="#16181c" font-family="Barlow Condensed, sans-serif" font-weight="600" pointer-events="none">${t.join('')}</g>`);
+  }
+  return out;
+}
+
 // Schild am Sollpunkt: rechts daneben, am rechten Rand links daneben; dunkle Schrift mit hellem Rand (Papier und Spiegel)
 function aimLabelSvg(aim, [title, sub], { R, cx, arm }) {
   const fs = n1(R * 0.055);
@@ -88,7 +134,7 @@ function aimLabelSvg(aim, [title, sub], { R, cx, arm }) {
 
 /** Scheibe aus den Stammdaten als Bild: ganze Scheibe (maßstabsgetreu); ohne Scheibe (null) ein Symbol „0–N“ mit dem Höchstwert. */
 export function renderTargetPreview(target, { ringMax = 10, className = 'w-full h-full block' } = {}) {
-  const geo = getTargetGeometry(target);
+  const geo = getFaceOf(target);
   if (!geo) {
     return `<svg class="${className}" viewBox="0 0 64 64" role="img" aria-label="Ohne Scheibe"><rect width="64" height="64" fill="#1b1e24"/><circle cx="32" cy="32" r="24" fill="none" stroke="#C2A478" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="37" font-size="13" text-anchor="middle" fill="#C2A478" font-family="Barlow Condensed, sans-serif" font-weight="700">0–${ringMax}</text></svg>`;
   }

@@ -7,7 +7,15 @@
             <span class="field-label">Name *</span>
             <input id="targetFormName" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Präzision" class="field-input bg-tactical-950" />
           </label>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1">
+            <span class="field-label" id="targetFormKindLabel">Art</span>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="targetFormKindLabel">
+              <button type="button" data-target-kind="rings" class="target-kind-btn icon-choice-btn chip p-2.5 text-xs">Ringe</button>
+              <button type="button" data-target-kind="grid" class="target-kind-btn icon-choice-btn chip p-2.5 text-xs">Raster</button>
+            </div>
+            <span id="targetFormKindHint" class="field-hint hidden">Rasterscheiben gibt es vorerst nur im Fleck-Assistenten, nicht im Tagebuch.</span>
+          </div>
+          <div id="targetFormRingFields" class="grid grid-cols-2 gap-2">
             <label class="block space-y-1">
               <span class="field-label">Höchster Ring</span>
               <input id="targetFormRings" type="text" inputmode="numeric" autocomplete="off" class="field-input bg-tactical-950" />
@@ -29,12 +37,40 @@
               <input id="targetFormBlackFrom" type="text" inputmode="numeric" autocomplete="off" aria-describedby="targetFormBlackFromHint" class="field-input bg-tactical-950" /><span id="targetFormBlackFromHint" class="field-hint">0 = keiner</span>
             </label>
             <label class="block space-y-1">
-              <span class="field-label">Übliches Kaliber<span class="sr-only"> (mm)</span></span>
-              <span class="field-affix"><input id="targetFormCaliber" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span>
-            </label>
-            <label class="block space-y-1">
               <span class="field-label">Name Innenzone</span>
               <input id="targetFormInnerLabel" type="text" maxlength="20" autocomplete="off" placeholder="z. B. Mitte" class="field-input bg-tactical-950" />
+            </label>
+          </div>
+          <div id="targetFormGridFields" class="hidden grid grid-cols-2 gap-2">
+            <label class="block space-y-1">
+              <span class="field-label">Rasterweite<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormStep" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span>
+            </label>
+            <label class="block space-y-1">
+              <span class="field-label">Raster von der Mitte<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormHalf" type="text" inputmode="decimal" autocomplete="off" aria-describedby="targetFormHalfHint" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span><span id="targetFormHalfHint" class="field-hint">bis zur letzten Linie</span>
+            </label>
+            <label class="block space-y-1">
+              <span class="field-label">Dicke Linie alle</span>
+              <input id="targetFormBoldEvery" type="text" inputmode="numeric" autocomplete="off" aria-describedby="targetFormBoldEveryHint" class="field-input bg-tactical-950" /><span id="targetFormBoldEveryHint" class="field-hint">Felder, 0 = keine</span>
+            </label>
+            <label class="block space-y-1">
+              <span class="field-label">Raute in der Mitte<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormDiamond" type="text" inputmode="decimal" autocomplete="off" aria-describedby="targetFormDiamondHint" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span><span id="targetFormDiamondHint" class="field-hint">Spitze zu Spitze, 0 = keine</span>
+            </label>
+            <label class="block space-y-1">
+              <span class="field-label">Innenraute (weiß)<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormDiamondInner" type="text" inputmode="decimal" autocomplete="off" aria-describedby="targetFormDiamondInnerHint" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span><span id="targetFormDiamondInnerHint" class="field-hint">0 = keine</span>
+            </label>
+            <label class="block space-y-1">
+              <span class="field-label">Ring in der Raute<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormRing" type="text" inputmode="decimal" autocomplete="off" aria-describedby="targetFormRingHint" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span><span id="targetFormRingHint" class="field-hint">Ø, 0 = keiner</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1">
+              <span class="field-label">Übliches Kaliber<span class="sr-only"> (mm)</span></span>
+              <span class="field-affix"><input id="targetFormCaliber" type="text" inputmode="decimal" autocomplete="off" class="field-input bg-tactical-950" /><span class="field-suffix" aria-hidden="true">mm</span></span>
             </label>
             <label class="block space-y-1">
               <span class="field-label">Kennung</span>

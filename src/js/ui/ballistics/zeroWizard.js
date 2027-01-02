@@ -15,18 +15,18 @@ import {
 import { comboLabel } from '../../core/combos.js';
 import { createPlotView, MAX_PLOT_ZOOM, stepZoom, viewHalf, zoomText } from '../../core/plotView.js';
 import { getViewRadius, parseCaliberMm } from '../../core/shotPlot.js';
-import { getTargetGeometry } from '../../core/targets.js';
+import { getFaceOf, isGridTarget } from '../../core/targets.js';
 import { toNumberOrNull } from '../../core/util.js';
 import { store } from '../../store.js';
 import { comboRefs } from '../comboStore.js';
 import { showToast } from '../dialogs.js';
 import { byId } from '../dom.js';
-import { newRecord } from '../itemPage.js';
 import { hideModal, showModal } from '../modal.js';
 import { bindPlotGestures } from '../plotGestures.js';
 import { renderTargetSvg } from '../targetSvg.js';
 import { currentCombo, distanceOf, opticOf, saveSoon, state } from './calcState.js';
 import { switchZero } from './zeroSwitch.js';
+import { newTarget } from '../master/targets.js';
 
 const NEW_TARGET = '__new';
 const MODAL = 'zeroWizardModal';
@@ -34,7 +34,7 @@ const MODAL = 'zeroWizardModal';
 // Arbeitsstand (null = zu): { comboId, toM, step, shots: [{ x, y }] (aktuelle Serie, mm), past: frühere Serien, selected,
 // extra: { up, right } (nachgedrehte Klicks), zeroReset, full }
 let wz = null;
-// „+ Neue Scheibe …“: Stand, mit dem der Assistent nach dem Anlegen weitergeht, und die Scheiben davor
+// „+ Neue Rasterscheibe …“: Stand, mit dem der Assistent nach dem Anlegen weitergeht, und die Scheiben davor
 let resume = null;
 let view = createPlotView();
 let gestures = null;
@@ -47,8 +47,8 @@ function context() {
   const optic = opticOf(combo);
   const zeroM = combo.zeroDistanceM;
   const aim = aimOf(combo, wz.toM);
-  const target = store.targets.find(t => t.id === state.wizardTargetId) || store.targets[0] || null;
-  const face = target ? getTargetGeometry(target) : null;
+  const target = store.targets.find(t => t.id === state.wizardTargetId) || store.targets.find(isGridTarget) || store.targets[0] || null;
+  const face = target ? getFaceOf(target) : null;
   return { combo, optic, zeroM, aim, target, face, caliber: parseCaliberMm(combo.caliber) || (face && face.caliber) || 5.6 };
 }
 
@@ -150,7 +150,9 @@ const renderStep2 = (ctx) => renderTurn('Right', ctx.aim ? ctx.aim.rightClicks :
 
 function renderStep3(ctx) {
   const select = byId('zwTarget');
-  select.replaceChildren(...[...store.targets.map(t => [t.id, t.name]), [NEW_TARGET, '+ Neue Scheibe …']].map(([value, label]) => {
+  // Rasterscheiben zuerst (zum Einschießen gedacht), dann die Ringscheiben
+  const list = [...store.targets.filter(isGridTarget), ...store.targets.filter(t => !isGridTarget(t))];
+  select.replaceChildren(...[...list.map(t => [t.id, t.name]), [NEW_TARGET, '+ Neue Rasterscheibe …']].map(([value, label]) => {
     const o = document.createElement('option');
     o.value = value;
     o.textContent = label;
@@ -174,7 +176,7 @@ function renderStep3(ctx) {
 function renderTarget(ctx = context()) {
   const wrap = byId('zwTargetWrap');
   if (!ctx.face) {
-    wrap.innerHTML = '<p class="p-4 text-sm text-slate-300">Leg zuerst eine Scheibe an („+ Neue Scheibe …“).</p>';
+    wrap.innerHTML = '<p class="p-4 text-sm text-slate-300">Leg zuerst eine Scheibe an („+ Neue Rasterscheibe …“).</p>';
     return;
   }
   const aim = ctx.aim ? { x: ctx.aim.rightCm * 10, y: ctx.aim.upCm * 10 } : null;
@@ -274,12 +276,12 @@ async function next() {
   if (await switchZero(ctx.combo, wz.toM)) closeZeroWizard();
 }
 
-function newTarget() {
+function leaveForNewTarget() {
   resume = { run: wz, targetIds: store.targets.map(t => t.id) };
   hideModal(MODAL);
   wz = null;
   showToast('Leg die Scheibe an und öffne danach den Fleck-Assistenten wieder: Er macht bei den Kontrollschüssen weiter.');
-  newRecord('target');
+  newTarget('grid');
 }
 
 export function bindZeroWizardEvents() {
@@ -301,7 +303,7 @@ export function bindZeroWizardEvents() {
   }));
   byId('zwTarget').addEventListener('change', (e) => {
     if (!wz) return;
-    if (e.target.value === NEW_TARGET) return newTarget();
+    if (e.target.value === NEW_TARGET) return leaveForNewTarget();
     state.wizardTargetId = e.target.value;
     saveSoon();
     view = createPlotView();

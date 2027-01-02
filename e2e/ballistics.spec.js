@@ -1583,13 +1583,15 @@ test('Auf 25 m einschießen: Kontrolle im Rechner, Sollpunkt im Trefferbild, Fle
   await expect.poll(async () => (await readMeta(page, 'customCombos'))[0].zeroDistanceM).toBe(25);
   expect((await readMeta(page, 'customCombos'))[0].dope || []).toHaveLength(0);
 
-  // „+ Neue Scheibe …“: Formular, danach geht der Assistent bei den Kontrollschüssen weiter; ✕ verwirft
+  // „+ Neue Rasterscheibe …“: Formular, danach geht der Assistent bei den Kontrollschüssen weiter; ✕ verwirft
   await page.click('#btnBalWizard');
   await page.click('#btnZwNext');
   await page.click('#btnZwNext');
   await tapMm(page, '#zwTargetWrap', 0, y);
   await page.selectOption('#zwTarget', '__new');
   await visible(page, 'viewItem');
+  await expect(page.locator('#targetFormGridFields')).toBeVisible(); // startet als Rasterscheibe
+  await expect(page.locator('#targetFormDiamond')).toHaveValue('52');
   await page.goBack();
   await visible(page, 'viewBallistics');
   await page.click('#btnBalWizard');

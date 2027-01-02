@@ -446,6 +446,36 @@ test('Stammdaten: Scheiben – nur Maße, Vorlagen mit Bild, neue Scheibe aus Vo
   await expect(masterSummary(page, 'targets')).toHaveText('5');
 });
 
+test('Stammdaten: Rasterscheibe (Fleck-Assistent) – Vorlage, eigene Felder, nicht im Wertungsmodus', async ({ page }) => {
+  await newItem(page, 'targets');
+  await visible(page, 'targetForm');
+  await expect(page.locator('#targetFormGridFields')).toBeHidden();
+  await page.selectOption('#targetFormTemplate', 'tg_mrad_grid');
+  await expect(page.locator('#targetFormName')).toHaveValue('MRAD-Raster 26 × 26 cm');
+  await expect(page.locator('#targetFormRingFields')).toBeHidden();
+  await expect(page.locator('#targetFormStep')).toHaveValue('10');
+  await expect(page.locator('#targetFormDiamond')).toHaveValue('52');
+  await expect(page.locator('#targetFormKindHint')).toContainText('nur im Fleck-Assistenten');
+  await expect(page.locator('#targetFormSummary')).toHaveText('Raster 18 × 18 cm, Rasterweite 10 mm · Raute in der Mitte');
+  await expect(page.locator('#targetFormPreview svg path[d="M0 -26 L26 0 L0 26 L-26 0Z"]')).toHaveCount(2); // Raute + Schnittmaske
+  await page.fill('#targetFormStep', '5');
+  await expect(page.locator('#targetFormSummary')).toHaveText('Raster 18 × 18 cm, Rasterweite 5 mm · Raute in der Mitte');
+  await page.fill('#targetFormStep', '10');
+  await page.click('#btnTargetFormSave');
+  await expect(page.locator('#itemFacts')).toContainText('Raster (nur Fleck-Assistent)');
+  await page.click('#btnItemEdit');
+  await expect(page.locator('[data-target-kind="rings"]')).toBeDisabled(); // die Art bleibt
+  await expect(page.locator('#targetFormTemplate option')).toHaveCount(2); // – keine – und das Raster
+  await page.click('#btnTargetFormCancel');
+  await backToList(page);
+  await expect(masterSummary(page, 'targets')).toHaveText('5');
+
+  // Wertungsmodus: nur Ringscheiben zur Wahl
+  await newItem(page, 'profiles');
+  await expect(page.locator('#profileFormTarget option')).toHaveCount(5); // ohne Scheibe + 4 Ringscheiben
+  await expect(page.locator('#profileFormTarget')).not.toContainText('MRAD');
+});
+
 test('Stammdaten: Wertungsmodus ohne Scheibe hat einen Höchstwert und kein Trefferbild', async ({ page }) => {
   await openMaster(page);
   await newItem(page, 'profiles');

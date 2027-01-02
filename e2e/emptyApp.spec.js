@@ -43,13 +43,13 @@ test('Neue App: keine Datensätze, Auswahl statt der Startseite, Vorlage laden �
   expect(await journalCount(page)).toBe(0);
   await page.click('#btnWelcomeTemplate');
   await visible(page, 'sharedImportModal');
-  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 4/4');
+  await expect(page.locator('#sharedImportCats [data-category="targets"]')).toHaveText('Scheiben 5/5'); // mit MRAD-Raster
   await expect(page.locator('#sharedImportCats [data-category="profiles"]')).toHaveText('Wertungsmodi 3/3');
   await page.click('#btnSharedImportOk');
-  await expect(page.locator('#toast')).toContainText('Stammdaten: 7 neu, 0 aktualisiert');
+  await expect(page.locator('#toast')).toContainText('Stammdaten: 8 neu, 0 aktualisiert');
   await visible(page, 'homeContent');
   await expect(page.locator('#homeWelcome')).toBeHidden();
-  expect(await journalCount(page)).toBe(7);
+  expect(await journalCount(page)).toBe(8);
 
   // Erfassen: erster Wertungsmodus der Vorlage ist gewählt
   await page.click('#homeTileEditor');
